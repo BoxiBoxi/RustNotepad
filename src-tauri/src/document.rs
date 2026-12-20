@@ -229,6 +229,23 @@ pub fn save(path: &str, text: &str, encoding: &str, bom: bool, line_ending: &str
     })
 }
 
+/// Thư mục, kể cả liên kết tới thư mục (symlink, junction trên Windows) mà đích không đọc được:
+/// `Path::is_dir` đi theo liên kết nên trả về false khi đích hỏng hoặc bị chặn quyền.
+fn entry_is_dir(e: &fs::DirEntry) -> bool {
+    if e.path().is_dir() {
+        return true;
+    }
+    let Ok(ft) = e.file_type() else { return false };
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::FileTypeExt;
+        if ft.is_symlink_dir() {
+            return true;
+        }
+    }
+    ft.is_dir()
+}
+
 pub fn list_dir(path: &str) -> Result<Vec<DirEntry>, String> {
     let entries = fs::read_dir(path).map_err(|e| format!("Không đọc được thư mục: {e}"))?;
     let mut list: Vec<DirEntry> = entries
@@ -239,7 +256,7 @@ pub fn list_dir(path: &str) -> Result<Vec<DirEntry>, String> {
                 return None;
             }
             let path = e.path();
-            Some(DirEntry { is_dir: path.is_dir(), path: path.to_string_lossy().into_owned(), name })
+            Some(DirEntry { is_dir: entry_is_dir(&e), path: path.to_string_lossy().into_owned(), name })
         })
         .collect();
     list.sort_by(|a, b| {

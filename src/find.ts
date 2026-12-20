@@ -6,6 +6,7 @@ import { api, SearchOptions } from "./api";
 import { addMarks, bookmarkLines, clearMarks, markedRanges, setHighlightQuery, toggleBookmarks } from "./decorations";
 import { clipboardWrite, confirmDialog, dirname, pickFolder } from "./platform";
 import { fileBadge } from "./badge";
+import { icon } from "./icons";
 
 export type FindMode = "find" | "replace" | "files" | "mark";
 type SearchMode = "normal" | "extended" | "regex";
@@ -631,9 +632,8 @@ function showResults(title: string, groups: ResultGroup[], summary: string) {
   for (const g of groups) {
     const head = document.createElement("div");
     head.className = "rgroup";
-    const chev = document.createElement("span");
-    chev.className = "chev";
-    chev.textContent = "▾";
+    const chev = icon("chevron", 12, 2.5);
+    chev.classList.add("chev", "open");
     const label = document.createElement("span");
     label.className = "rlabel";
     label.textContent = g.label;
@@ -645,7 +645,7 @@ function showResults(title: string, groups: ResultGroup[], summary: string) {
     body.className = "rbody";
     head.onclick = () => {
       body.hidden = !body.hidden;
-      chev.textContent = body.hidden ? "▸" : "▾";
+      chev.classList.toggle("open", !body.hidden);
     };
     for (const hit of g.hits) {
       const row = document.createElement("div");

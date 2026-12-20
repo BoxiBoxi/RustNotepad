@@ -1,6 +1,7 @@
 // Cây thư mục ở thanh bên (nạp từng cấp khi mở)
 import { api } from "./api";
 import { fileBadge } from "./badge";
+import { icon } from "./icons";
 
 interface Node {
   name: string;
@@ -100,12 +101,15 @@ export class FileTree {
     row.style.paddingLeft = `${12 + depth * 14}px`;
     row.title = node.path;
     if (node.isDir) {
-      const chev = document.createElement("span");
-      chev.className = "chev";
-      chev.textContent = node.open ? "▾" : "▸";
-      row.append(chev);
+      const chev = icon("chevron", 12, 2.5);
+      chev.classList.add("chev");
+      if (node.open) chev.classList.add("open");
+      row.append(chev, icon(node.open ? "folderOpen" : "folder", 15, 1.8));
     } else {
-      row.append(fileBadge(node.name));
+      // chừa chỗ bằng mũi tên để nhãn file thẳng hàng với icon thư mục
+      const pad = document.createElement("span");
+      pad.className = "chev";
+      row.append(pad, fileBadge(node.name));
     }
     const label = document.createElement("span");
     label.className = "name";

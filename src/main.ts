@@ -5,6 +5,7 @@ import {
   runCommand, saveSessionNow, showPalette, toggleSidebar, view,
 } from "./app";
 import { isOpen as paletteOpen } from "./palette";
+import { iconSvg } from "./icons";
 import { isWindows, listenEvent, onCloseRequested, onDropPaths } from "./platform";
 
 document.body.classList.add(isMac ? "mac" : isWindows ? "win" : "linux");
@@ -57,6 +58,9 @@ window.addEventListener(
   true,
 );
 
+for (const id of ["btn-open-folder", "btn-open-file"]) document.getElementById(id)!.innerHTML = iconSvg("plus", 14, 2);
+for (const id of ["results-close"]) document.getElementById(id)!.innerHTML = iconSvg("x", 14, 2);
+document.querySelector("#find .x")!.innerHTML = iconSvg("x", 14, 2);
 document.getElementById("btn-palette")!.onclick = showPalette;
 document.getElementById("btn-sidebar")!.onclick = toggleSidebar;
 document.getElementById("btn-open-folder")!.onclick = () => runCommand("open-folder");
