@@ -88,7 +88,10 @@ pub fn transform(tool: &str, text: &str) -> Result<String, String> {
         // JSON
         "json_format" => serde_json::to_string_pretty(&parse_json(text)?).map_err(|e| e.to_string())?,
         "json_minify" => serde_json::to_string(&parse_json(text)?).map_err(|e| e.to_string())?,
-        _ => return Err(format!("Không có công cụ \"{tool}\"")),
+        _ => match crate::dev_tools::transform(tool, arg, text) {
+            Some(r) => r?,
+            None => return Err(format!("Không có công cụ \"{tool}\"")),
+        },
     })
 }
 

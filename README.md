@@ -25,6 +25,10 @@ Viết bằng **Tauri 2** (lõi Rust) và **CodeMirror 6**. Gõ tiếng Việt (
 - Công cụ text chạy bằng Rust: sắp xếp dòng, xoá dòng trùng/trống, đổi kiểu chữ (camelCase, snake_case…), Base64, URL, JSON format/minify, chuẩn hoá Unicode NFC/NFD, bỏ dấu tiếng Việt, tạo slug
 - Thanh bên có cây thư mục và danh sách tab đang mở (chưa mở thư mục thì cây hiện thư mục chứa file đang mở, bấm "Mở làm thư mục" để giữ lại); thanh trạng thái hiện dòng/cột, số từ, bảng mã, kiểu xuống dòng, ngôn ngữ (bấm vào để đổi)
 - **Thanh công cụ** (mặc định bật trên Windows/Linux): nút một chạm cho lệnh hay dùng và nút thả xuống cho Đổi kiểu chữ, Thao tác dòng, Khoảng trắng, Chèn, Tiếng Việt, Mã hoá, JSON; tắt hoặc chọn nút trong Cài đặt, hay chuột phải vào thanh
+- **Công cụ cho dev**: kiểm tra JSON (nhảy tới chỗ lỗi), sắp key JSON, escape/unescape (JSON, JS/C, \uXXXX, regex, SQL), giải mã JWT, Base64URL, Hex, SHA-512, CRC32
+- **Lọc và biến đổi dòng**: giữ/xoá dòng theo chữ hoặc /regex/, thêm tiền tố/hậu tố, bọc dòng, nối bằng / tách theo dấu phân cách, dòng → SQL IN (…) / mảng JSON, đếm dòng lặp, trích email / URL / IP / số
+- **Tính nhanh** biểu thức (`Ctrl/⌘+Shift+Y`), ô Σ tổng / trung bình các số đang chọn ở thanh trạng thái, đổi hệ số 10 ↔ 16 ↔ 2
+- **Mở rộng / thu hẹp vùng chọn** (`Shift+Alt+→ / ←`), gập / mở tất cả, đường kẻ thụt lề
 - **CSV / TSV**: tô màu từng cột, xem dạng bảng (tiêu đề dính, bấm để sắp xếp, bấm hàng để nhảy tới dòng), tự nhận dấu phân cách, căn thẳng cột, chuyển sang JSON / bảng Markdown
 - **So sánh file** (Công cụ › So sánh với…): hai bên cạnh nhau, tô chữ thay đổi trong dòng; so với bản đã lưu, một tab khác hoặc file trên đĩa; F7 / Shift+F7 nhảy giữa các chỗ khác, ẩn đoạn giống nhau
 - **Xem trước Markdown / HTML** (`⌘⇧V`): chia đôi màn hình, cập nhật khi gõ; Markdown cuộn theo editor, HTML chạy trong khung cách ly (JavaScript tắt mặc định)

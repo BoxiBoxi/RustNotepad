@@ -7,7 +7,7 @@ import {
   toggleBlockComment, toggleComment, undo,
 } from "@codemirror/commands";
 import { startCompletion } from "@codemirror/autocomplete";
-import { LanguageDescription } from "@codemirror/language";
+import { foldAll, LanguageDescription, unfoldAll } from "@codemirror/language";
 import { api, ENCODINGS, LineEnding, OpenedDoc } from "./api";
 import {
   autocompleteConf, autocompleteExtension, bracketsConf, bracketsExtension, createState, languageByName,
@@ -23,6 +23,9 @@ import { addCursorVertical, cursorsAtLineEnds, duplicate, gotoBookmark, insertLi
 import { MenuItem, showContextMenu } from "./contextmenu";
 import { closeCompare, openCompare, type CompareSide } from "./compare";
 import { alignColumns, compactColumns, csvToJson, csvToMarkdown, delimiterFor } from "./csv";
+import { askText } from "./ask";
+import { evaluate, formatNumber, numbersIn } from "./calc";
+import { expandSelection, shrinkSelection } from "./editing";
 import { initPreview, isPreviewOn, previewKind, refreshPreview, schedulePreview, togglePreview } from "./preview";
 import { hooks } from "./hooks";
 import { initToolbar, refreshToolbar, ToolbarItem } from "./toolbar";
@@ -415,11 +418,29 @@ const TOOLS: [id: string, title: string, category: string][] = [
   ["slug", t("Tạo slug URL"), t("Tiếng Việt")],
   ["json_format", "Format JSON", "JSON"],
   ["json_minify", "Minify JSON", "JSON"],
+  ["json_sort_keys", t("Sắp xếp key JSON A → Z"), "JSON"],
+  ["json_escape", t("Escape thành chuỗi JSON"), "JSON"],
+  ["json_unescape", t("Bỏ escape chuỗi JSON"), "JSON"],
+  ["base64url_encode", t("Mã hoá Base64URL"), t("Mã hoá")],
+  ["base64url_decode", t("Giải mã Base64URL"), t("Mã hoá")],
+  ["hex_encode", t("Mã hoá Hex"), t("Mã hoá")],
+  ["hex_decode", t("Giải mã Hex"), t("Mã hoá")],
+  ["sha512", t("Băm SHA-512"), t("Mã hoá")],
+  ["crc32", "CRC32", t("Mã hoá")],
+  ["js_escape", t("Escape chuỗi JS / C (\\n \\t \\\" …)"), t("Escape")],
+  ["js_unescape", t("Bỏ escape chuỗi JS / C"), t("Escape")],
+  ["unicode_escape", t("Ký tự ngoài ASCII → \\uXXXX"), t("Escape")],
+  ["unicode_unescape", t("\\uXXXX → ký tự"), t("Escape")],
+  ["regex_escape", t("Escape cho regex"), t("Escape")],
+  ["sql_escape", t("Escape dấu nháy SQL (' → '')"), t("Escape")],
+  ["sql_in", t("Dòng → danh sách SQL IN (…)"), t("Dòng")],
+  ["json_array", t("Dòng → mảng JSON"), t("Dòng")],
 ];
 const toolTitle = new Map(TOOLS.map(([id, title]) => [id, title]));
 
 /** Công cụ làm việc theo dòng: vùng chọn dở dang được mở rộng ra trọn dòng. */
 const LINE_TOOLS = new Set([
+  "sql_in", "json_array", "prefix", "suffix", "wrap", "join_with", "filter_keep", "filter_remove",
   "sort_asc", "sort_desc", "sort_asc_cs", "sort_desc_cs", "sort_num_asc", "sort_num_desc", "sort_len_asc",
   "sort_len_desc", "reverse", "shuffle", "unique", "unique_consecutive", "remove_empty", "trim_trailing",
   "trim_leading", "trim_both", "eol_to_space", "tabs_to_spaces", "spaces_to_tabs_leading", "spaces_to_tabs_all",
@@ -434,8 +455,9 @@ const CASE_TOOLS = new Set([
 async function runTool(tool: string, title = toolTitle.get(tool) ?? tool) {
   const st = view.state;
   const doc = st.doc;
+  const baseId = tool.split(":")[0];
   let picked = st.selection.ranges.filter((r) => !r.empty).map((r) => ({ from: r.from, to: r.to }));
-  if (LINE_TOOLS.has(tool)) {
+  if (LINE_TOOLS.has(baseId)) {
     picked = picked.map((r) => {
       const first = doc.lineAt(r.from);
       let last = doc.lineAt(r.to);
@@ -444,7 +466,7 @@ async function runTool(tool: string, title = toolTitle.get(tool) ?? tool) {
     });
     // chọn trong một dòng thì làm trên cả văn bản (sắp xếp một dòng là vô nghĩa)
     if (picked.length === 1 && doc.lineAt(picked[0].from).number === doc.lineAt(picked[0].to).number) picked = [];
-  } else if (!picked.length && CASE_TOOLS.has(tool)) {
+  } else if (!picked.length && CASE_TOOLS.has(baseId)) {
     // đổi kiểu chữ khi không chọn gì: chỉ áp lên từ dưới con trỏ, tránh bấm nhầm làm hỏng cả file
     picked = st.selection.ranges.map((r) => st.wordAt(r.head)).filter((w) => w !== null).map((w) => ({ from: w!.from, to: w!.to }));
     if (!picked.length) return toast(t("Hãy chọn đoạn cần đổi kiểu chữ"), "warn");
@@ -471,6 +493,7 @@ async function runTool(tool: string, title = toolTitle.get(tool) ?? tool) {
   }
 }
 hooks.runTool = (id) => void runTool(id);
+hooks.runCommand = (id) => runCommand(id);
 
 function insertText(text: string) {
   view.dispatch(view.state.replaceSelection(text));
@@ -870,6 +893,29 @@ const commands: Command[] = [
   ...(isMac ? [] : [{ id: "toggle-menubar", title: t("Ẩn/hiện thanh menu"), category: t("Xem"), run: toggleMenubar }]),
   { id: "settings", title: t("Cài đặt…"), category: t("Tệp"), hint: `${MOD},`, run: () => showPrefs() },
   { id: "compare", title: t("So sánh với…"), category: t("Công cụ"), run: compareWith },
+  { id: "json-validate", title: t("Kiểm tra JSON (nhảy tới chỗ lỗi)"), category: "JSON", run: validateJson },
+  { id: "jwt-decode", title: t("Giải mã JWT (tab mới)"), category: t("Mã hoá"), run: () => toolToTab("jwt_decode", "jwt.json") },
+  { id: "count-dupes", title: t("Đếm số lần lặp mỗi dòng (tab mới)"), category: t("Dòng"), run: () => toolToTab("count_dupes", "dem-dong.txt") },
+  { id: "extract-emails", title: t("Trích email"), category: t("Trích xuất"), run: () => toolToTab("extract_emails", "emails.txt") },
+  { id: "extract-urls", title: t("Trích URL"), category: t("Trích xuất"), run: () => toolToTab("extract_urls", "urls.txt") },
+  { id: "extract-ips", title: t("Trích địa chỉ IP"), category: t("Trích xuất"), run: () => toolToTab("extract_ips", "ips.txt") },
+  { id: "extract-numbers", title: t("Trích các số"), category: t("Trích xuất"), run: () => toolToTab("extract_numbers", "numbers.txt") },
+  { id: "filter-keep", title: t("Chỉ giữ dòng chứa…"), category: t("Dòng"), run: () => toolWithArg("filter_keep", t("Chỉ giữ dòng chứa…"), { placeholder: "error", hint: t("Không phân biệt hoa/thường. Dùng /regex/ cho biểu thức chính quy, vd /^\\d+$/") }) },
+  { id: "filter-remove", title: t("Xoá dòng chứa…"), category: t("Dòng"), run: () => toolWithArg("filter_remove", t("Xoá dòng chứa…"), { placeholder: "debug", hint: t("Không phân biệt hoa/thường. Dùng /regex/ cho biểu thức chính quy, vd /^\\d+$/") }) },
+  { id: "prefix", title: t("Thêm vào đầu mỗi dòng…"), category: t("Dòng"), run: () => toolWithArg("prefix", t("Thêm vào đầu mỗi dòng…"), { placeholder: "- " }) },
+  { id: "suffix", title: t("Thêm vào cuối mỗi dòng…"), category: t("Dòng"), run: () => toolWithArg("suffix", t("Thêm vào cuối mỗi dòng…"), { placeholder: "," }) },
+  { id: "wrap", title: t("Bọc mỗi dòng bằng…"), category: t("Dòng"), run: () => toolWithArg("wrap", t("Bọc mỗi dòng bằng…"), { initial: '"', hint: t("Nhập \" ' ` hoặc ( [ { < để bọc hai đầu") }) },
+  { id: "join-with", title: t("Nối các dòng bằng…"), category: t("Dòng"), run: () => toolWithArg("join_with", t("Nối các dòng bằng…"), { initial: ", ", hint: t("Hiểu \\n \\t") }) },
+  { id: "split-by", title: t("Tách thành nhiều dòng theo…"), category: t("Dòng"), run: () => toolWithArg("split_by", t("Tách thành nhiều dòng theo…"), { initial: ",", hint: t("Hiểu \\n \\t") }) },
+  { id: "calc", title: t("Tính nhanh biểu thức"), category: t("Công cụ"), hint: `${MOD}${SHIFT}Y`, run: quickCalc },
+  { id: "dec-hex", title: t("Thập phân → Hex"), category: t("Đổi hệ số"), run: () => convertBase(10, 16) },
+  { id: "hex-dec", title: t("Hex → Thập phân"), category: t("Đổi hệ số"), run: () => convertBase(16, 10) },
+  { id: "dec-bin", title: t("Thập phân → Nhị phân"), category: t("Đổi hệ số"), run: () => convertBase(10, 2) },
+  { id: "bin-dec", title: t("Nhị phân → Thập phân"), category: t("Đổi hệ số"), run: () => convertBase(2, 10) },
+  { id: "fold-all", title: t("Gập tất cả"), category: t("Xem"), hint: isMac ? "⌃⌥[" : "Ctrl+Alt+[", run: () => void foldAll(view) },
+  { id: "unfold-all", title: t("Mở tất cả"), category: t("Xem"), hint: isMac ? "⌃⌥]" : "Ctrl+Alt+]", run: () => void unfoldAll(view) },
+  { id: "expand-selection", title: t("Mở rộng vùng chọn"), category: t("Chọn"), hint: isMac ? "⌃⇧⌘→" : "Shift+Alt+→", run: () => void expandSelection(view) },
+  { id: "shrink-selection", title: t("Thu hẹp vùng chọn"), category: t("Chọn"), hint: isMac ? "⌃⇧⌘←" : "Shift+Alt+←", run: () => void shrinkSelection(view) },
   { id: "preview", title: t("Xem trước Markdown / HTML"), category: t("Xem"), hint: `${MOD}${SHIFT}V`, run: runPreview },
   { id: "fullscreen", title: t("Toàn màn hình"), category: t("Xem"), hint: isMac ? "⌃⌘F" : "F11", run: toggleFullscreen },
   { id: "theme-auto", title: t("Giao diện theo hệ thống"), category: t("Xem"), run: () => setTheme("auto") },
@@ -979,6 +1025,7 @@ const lineMenu = (): MenuItem[] => [
   cmd("copy-line-up"), cmd("copy-line-down"), cmd("line-above"), SEP,
   ...tools("sort_asc", "sort_desc", "sort_asc_cs", "sort_desc_cs", "sort_num_asc", "sort_num_desc", "sort_len_asc",
     "sort_len_desc", "-", "reverse", "shuffle", "unique", "unique_consecutive", "remove_empty"),
+  SEP, { label: t("Lọc và biến đổi dòng"), submenu: transformLinesMenu() },
 ];
 
 const autoMenu = (): MenuItem[] => [
@@ -999,9 +1046,25 @@ const whitespaceMenu = (): MenuItem[] =>
 
 const multiMenu = (): MenuItem[] => [cmd("select-next"), cmd("select-all-matches"), cmd("cursor-above"), cmd("cursor-below"), cmd("cursor-line-ends")];
 const vnMenu = (): MenuItem[] => tools("nfc", "nfd", "-", "remove_diacritics", "slug");
-const encodeMenu = (): MenuItem[] =>
-  tools("base64_encode", "base64_decode", "url_encode", "url_decode", "html_encode", "html_decode", "-", "md5", "sha1", "sha256");
-const jsonMenu = (): MenuItem[] => tools("json_format", "json_minify");
+const encodeMenu = (): MenuItem[] => [
+  ...tools("base64_encode", "base64_decode", "base64url_encode", "base64url_decode", "url_encode", "url_decode",
+    "html_encode", "html_decode", "hex_encode", "hex_decode", "-", "md5", "sha1", "sha256", "sha512", "crc32"),
+  SEP, cmd("jwt-decode"),
+];
+const escapeMenu = (): MenuItem[] => tools("js_escape", "js_unescape", "-", "unicode_escape", "unicode_unescape", "-", "json_escape", "json_unescape", "-", "regex_escape", "sql_escape");
+const jsonMenu = (): MenuItem[] => [cmd("json-validate"), SEP, ...tools("json_format", "json_minify", "json_sort_keys"), SEP, ...tools("json_escape", "json_unescape"), SEP, cmd("jwt-decode")];
+const transformLinesMenu = (): MenuItem[] => [
+  cmd("filter-keep"), cmd("filter-remove"), SEP, cmd("prefix"), cmd("suffix"), cmd("wrap"), SEP,
+  cmd("join-with"), cmd("split-by"), SEP, ...tools("sql_in", "json_array"), SEP, cmd("count-dupes"),
+];
+const extractMenu = (): MenuItem[] => [cmd("extract-emails"), cmd("extract-urls"), cmd("extract-ips"), cmd("extract-numbers")];
+const devMenu = (): MenuItem[] => [
+  cmd("calc"), SEP,
+  { label: t("Đổi hệ số"), submenu: [cmd("dec-hex"), cmd("hex-dec"), cmd("dec-bin"), cmd("bin-dec")] },
+  { label: "Escape", submenu: escapeMenu() },
+  { label: t("Trích xuất"), submenu: extractMenu() },
+  SEP, cmd("expand-selection"), cmd("shrink-selection"), cmd("fold-all"), cmd("unfold-all"),
+];
 
 // ---- CSV: căn cột (trên vùng chọn hoặc cả file), chuyển sang JSON / bảng Markdown (mở tab mới)
 function csvSource() {
@@ -1065,6 +1128,7 @@ function editorContextMenu(x: number, y: number) {
     { label: t("Mã hoá"), submenu: encodeMenu() },
     { label: "JSON", submenu: jsonMenu() },
     ...(isCsv() ? [{ label: "CSV", submenu: csvMenu() }] : []),
+    { label: "Dev", submenu: devMenu() },
     { label: t("Trên vùng chọn"), submenu: selectionMenu() },
     SEP,
     cmd("find"), cmd("replace"),
@@ -1165,7 +1229,12 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
         { label: t("Mã hoá"), submenu: encodeMenu() },
         { label: "JSON", submenu: jsonMenu() },
         { label: "CSV", submenu: csvMenu() },
+        { label: "Escape", submenu: escapeMenu() },
+        { label: t("Lọc và biến đổi dòng"), submenu: transformLinesMenu() },
+        { label: t("Trích xuất"), submenu: extractMenu() },
+        { label: t("Đổi hệ số"), submenu: [cmd("dec-hex"), cmd("hex-dec"), cmd("dec-bin"), cmd("bin-dec")] },
         { label: t("Trên vùng chọn"), submenu: selectionMenu() },
+        SEP, cmd("calc"),
         SEP, cmd("timestamp-convert"), cmd("insert-uuid"), cmd("insert-sequence"),
         SEP, cmd("settings"),
       ],
@@ -1399,6 +1468,104 @@ function compareWith() {
   openPalette(items, t("So sánh {0} với…", cur.name), afterPalette);
 }
 
+// ---------------------------------------------------------------- công cụ dev
+
+/** Vùng chọn chính, hoặc cả văn bản nếu không chọn gì. */
+function selectionOrDoc() {
+  const st = view.state;
+  const m = st.selection.main;
+  return m.empty ? { from: 0, to: st.doc.length, text: st.doc.toString(), whole: true } : { from: m.from, to: m.to, text: st.sliceDoc(m.from, m.to), whole: false };
+}
+
+/** Chạy công cụ Rust và mở kết quả trong tab mới (JWT, trích xuất, đếm dòng trùng). */
+async function toolToTab(tool: string, name: string) {
+  const src = selectionOrDoc();
+  try {
+    const out = await api.transformText(tool, src.text);
+    if (!out.trim()) return toast(t("Không tìm thấy gì"), "warn");
+    const tab = addTab({ doc: out, name });
+    void applyLanguage(tab, languageForFile(name));
+  } catch (e) {
+    toast(String(e), "error");
+  }
+}
+
+async function validateJson() {
+  const src = selectionOrDoc();
+  try {
+    await api.transformText("json_validate", src.text);
+    toast(t("JSON hợp lệ ✓"));
+  } catch (e) {
+    const msg = String(e);
+    const m = /dòng (\d+), cột (\d+)/.exec(msg);
+    if (m) {
+      // nhảy tới chỗ lỗi (tính từ đầu vùng đang kiểm tra)
+      const doc = view.state.doc;
+      const baseLine = doc.lineAt(src.from).number;
+      const line = doc.line(Math.min(doc.lines, baseLine + +m[1] - 1));
+      const col = (+m[1] === 1 ? src.from - doc.lineAt(src.from).from : 0) + +m[2] - 1;
+      const pos = Math.min(line.to, line.from + Math.max(0, col));
+      view.dispatch({ selection: { anchor: pos }, scrollIntoView: true });
+      view.focus();
+    }
+    toast(msg, "error");
+  }
+}
+
+/** Công cụ cần một tham số: hỏi trước rồi chạy, ví dụ "prefix:- ". */
+async function toolWithArg(tool: string, title: string, ask: { placeholder?: string; hint?: string; initial?: string }) {
+  const arg = await askText(title, ask);
+  if (arg === null) return;
+  await runTool(`${tool}:${arg}`, title);
+}
+
+/** Tính biểu thức đang chọn (hoặc cả dòng hiện tại); thêm " = kết quả" phía sau. */
+function quickCalc() {
+  const st = view.state;
+  const ranges = st.selection.ranges.map((r) => (r.empty ? { from: st.doc.lineAt(r.head).from, to: st.doc.lineAt(r.head).to } : { from: r.from, to: r.to }));
+  const changes: { from: number; insert: string }[] = [];
+  let last = "";
+  for (const r of ranges) {
+    const raw = st.sliceDoc(r.from, r.to);
+    const expr = raw.replace(/\s*=\s*[^=]*$/, (m) => (/=\s*$/.test(raw) ? "" : m)).trim();
+    if (!expr) continue;
+    try {
+      last = formatNumber(evaluate(expr));
+      changes.push({ from: r.to, insert: /=\s*$/.test(raw) ? (raw.endsWith(" ") ? "" : " ") + last : ` = ${last}` });
+    } catch (e) {
+      return toast(t("Không tính được: {0}", (e as Error).message), "warn");
+    }
+  }
+  if (!changes.length) return toast(t("Hãy chọn một biểu thức, vd 12*3+4"), "warn");
+  view.dispatch({ changes, userEvent: "input.calc" });
+  void clipboardWrite(last);
+  toast(t("= {0} (đã copy)", last));
+}
+
+/** Đổi hệ số cho số đang chọn (hoặc từ dưới con trỏ). */
+function convertBase(from: number, to: number) {
+  const st = view.state;
+  const changes: { from: number; to: number; insert: string }[] = [];
+  for (const r of st.selection.ranges) {
+    const w = r.empty ? st.wordAt(r.head) : r;
+    if (!w) continue;
+    const raw = st.sliceDoc(w.from, w.to).trim();
+    const clean = raw.replace(/^(0x|#|0b|0o)/i, "").replace(/[_\s]/g, "");
+    const digits = { 2: /^[01]+$/, 8: /^[0-7]+$/, 10: /^\d+$/, 16: /^[0-9a-f]+$/i }[from as 2 | 8 | 10 | 16];
+    if (!digits.test(clean)) continue;
+    let v: bigint;
+    try {
+      v = BigInt((from === 16 ? "0x" : from === 2 ? "0b" : from === 8 ? "0o" : "") + clean);
+    } catch {
+      continue;
+    }
+    const out = v.toString(to);
+    changes.push({ from: w.from, to: w.to, insert: to === 16 ? "0x" + out.toUpperCase() : to === 2 ? "0b" + out : out });
+  }
+  if (!changes.length) return toast(t("Hãy chọn một số hợp lệ"), "warn");
+  view.dispatch({ changes, userEvent: "input.convert" });
+}
+
 function runPreview() {
   if (!togglePreview()) toast(t("Chỉ xem trước được file Markdown, HTML và CSV"));
 }
@@ -1537,6 +1704,18 @@ function renderStatus() {
   else if (!sel.empty) {
     const lines = st.doc.lineAt(sel.to).number - st.doc.lineAt(sel.from).number + 1;
     parts.push(statusItem(t("Đã chọn {0} ký tự{1}", sel.to - sel.from, lines > 1 ? t(", {0} dòng", lines) : "")));
+    if (sel.to - sel.from < 200_000) {
+      const nums = view.state.selection.ranges.flatMap((r) => numbersIn(view.state.sliceDoc(r.from, r.to)));
+      if (nums.length >= 2) {
+        const sum = nums.reduce((a, b) => a + b, 0);
+        const fmt = (v: number) => (LOCALE === "vi-VN" ? v.toLocaleString("vi-VN", { maximumFractionDigits: 6 }) : v.toLocaleString("en-US", { maximumFractionDigits: 6 }));
+        const item = statusItem(`Σ ${fmt(sum)} · ${t("TB")} ${fmt(sum / nums.length)} · ${nums.length} ${t("số")}`, () => {
+          void clipboardWrite(formatNumber(sum));
+          toast(t("Đã copy tổng: {0}", formatNumber(sum)));
+        }, t("Tổng, trung bình các số trong vùng chọn (bấm để copy tổng)"));
+        parts.push(item);
+      }
+    }
     const n = countSelectionMatches(st);
     if (n > 1) parts.push(statusItem(t("{0} chỗ trùng", n), () => selectSelectionMatches(view), t("Chọn cả {0} chỗ ({1}{2}L)", n, MOD, SHIFT)));
   }

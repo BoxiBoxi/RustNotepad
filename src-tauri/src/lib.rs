@@ -4,6 +4,7 @@ mod commands;
 mod document;
 mod menu;
 mod search;
+mod dev_tools;
 mod session;
 mod text_tools;
 

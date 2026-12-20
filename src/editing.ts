@@ -1,7 +1,7 @@
 // Lệnh sửa văn bản kiểu Notepad++ / VS Code và bảng phím tắt của editor.
-import { EditorSelection, Prec, SelectionRange } from "@codemirror/state";
+import { EditorSelection, Prec, SelectionRange, StateEffect, StateField } from "@codemirror/state";
 import { EditorView, KeyBinding, keymap } from "@codemirror/view";
-import { insertBlankLine, moveLineDown, moveLineUp } from "@codemirror/commands";
+import { insertBlankLine, moveLineDown, moveLineUp, selectParentSyntax } from "@codemirror/commands";
 import { selectNextOccurrence, selectSelectionMatches } from "@codemirror/search";
 import { startCompletion } from "@codemirror/autocomplete";
 import { bookmarkLines, toggleBookmarks } from "./decorations";
@@ -116,6 +116,60 @@ export function gotoBookmark(view: EditorView, dir: 1 | -1): boolean {
   return true;
 }
 
+// ---- mở rộng / thu hẹp vùng chọn (Shift+Alt+→ / ←): từ → chuỗi → ngoặc → khối…
+const pushSel = StateEffect.define<EditorSelection>();
+const clearSel = StateEffect.define<null>();
+/** Các vùng chọn trước mỗi lần mở rộng, để thu hẹp lại đúng thứ tự. */
+export const selectionStack = StateField.define<EditorSelection[]>({
+  create: () => [],
+  update(stack, tr) {
+    for (const e of tr.effects) {
+      if (e.is(pushSel)) return [...stack, e.value];
+      if (e.is(clearSel)) return stack.slice(0, -1);
+    }
+    // gõ chữ hoặc tự di chuyển con trỏ thì bỏ lịch sử
+    return tr.docChanged || (tr.selection && !tr.effects.length) ? [] : stack;
+  },
+});
+
+export function expandSelection(view: EditorView): boolean {
+  const before = view.state.selection;
+  const main = before.main;
+  // lần đầu: chọn từ dưới con trỏ trước khi leo lên cây cú pháp
+  if (main.empty) {
+    const w = view.state.wordAt(main.head);
+    if (w) {
+      view.dispatch({ selection: EditorSelection.single(w.from, w.to), effects: pushSel.of(before) });
+      return true;
+    }
+  }
+  let next: EditorSelection | null = null;
+  selectParentSyntax({ state: view.state, dispatch: (tr) => (next = tr.state.selection) });
+  const sel = next as EditorSelection | null;
+  if (!sel || sel.eq(before)) {
+    // hết cây cú pháp: chọn cả dòng, rồi cả văn bản
+    const line = view.state.doc.lineAt(main.from);
+    const target = main.from === line.from && main.to >= line.to ? EditorSelection.single(0, view.state.doc.length) : EditorSelection.single(line.from, line.to);
+    if (target.eq(before)) return true;
+    view.dispatch({ selection: target, effects: pushSel.of(before) });
+    return true;
+  }
+  view.dispatch({ selection: sel, effects: pushSel.of(before) });
+  return true;
+}
+
+export function shrinkSelection(view: EditorView): boolean {
+  const stack = view.state.field(selectionStack, false) ?? [];
+  if (!stack.length) return false;
+  view.dispatch({ selection: stack[stack.length - 1], effects: clearSel.of(null) });
+  return true;
+}
+
+const command = (id: string) => () => {
+  hooks.runCommand(id);
+  return true;
+};
+
 const tool = (id: string) => () => {
   hooks.runTool(id);
   return true;
@@ -147,6 +201,12 @@ export const editingKeymap: KeyBinding[] = [
   { key: "F2", run: (v) => gotoBookmark(v, 1), preventDefault: true },
   { key: "Shift-F2", run: (v) => gotoBookmark(v, -1), preventDefault: true },
   { key: "Ctrl-Space", run: startCompletion },
+  // Mở rộng / thu hẹp vùng chọn (VS Code)
+  { key: "Shift-Alt-ArrowRight", mac: "Ctrl-Shift-Cmd-ArrowRight", run: expandSelection, preventDefault: true },
+  { key: "Shift-Alt-ArrowLeft", mac: "Ctrl-Shift-Cmd-ArrowLeft", run: shrinkSelection, preventDefault: true },
+  // Tính nhanh biểu thức đang chọn
+  { key: "Mod-Shift-y", run: command("calc"), preventDefault: true },
 ];
 
-export const editingKeys = Prec.high(keymap.of(editingKeymap));
+export const editingKeys = [selectionStack, Prec.high(keymap.of(editingKeymap))];
+

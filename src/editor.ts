@@ -18,6 +18,7 @@ import {
 } from "@codemirror/language";
 import { languages as builtinLanguages } from "@codemirror/language-data";
 import { csvLanguages } from "./csv";
+import { indentationMarkers } from "@replit/codemirror-indentation-markers";
 
 const languages = [...builtinLanguages, ...csvLanguages];
 import { tags as t } from "@lezer/highlight";
@@ -163,6 +164,7 @@ export function createState(doc: string, opts: EditorOptions): EditorState {
       highlightActiveLine(),
       editorDecorations,
       editingKeys,
+      indentationMarkers({ thickness: 1, colors: { light: "#00000014", dark: "#ffffff14", activeLight: "#00000033", activeDark: "#ffffff38" } }),
       keymap.of([...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
       EditorState.languageData.of(() => [{ autocomplete: wordCompletion }]),
       autocompleteConf.of(autocompleteExtension(opts.autocomplete)),
