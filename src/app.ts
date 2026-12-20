@@ -68,6 +68,7 @@ export const settings = {
   find: defaultFindSettings(),
   /** Thanh công cụ: mặc định bật trên Windows/Linux, tắt trên macOS */
   toolbar: !isMac,
+  menubar: true,
   toolbarHidden: [] as string[],
   accent: null as string | null,
   editorFont: null as string | null,
@@ -859,6 +860,7 @@ const commands: Command[] = [
   { id: "toggle-wrap", title: t("Bật/tắt tự xuống dòng"), category: t("Xem"), hint: `${ALT}Z`, run: () => toggleSetting("wrap") },
   { id: "toggle-whitespace", title: t("Hiện/ẩn ký tự ẩn"), category: t("Xem"), run: () => toggleSetting("whitespace") },
   { id: "toggle-toolbar", title: t("Ẩn/hiện thanh công cụ"), category: t("Xem"), run: toggleToolbar },
+  ...(isMac ? [] : [{ id: "toggle-menubar", title: t("Ẩn/hiện thanh menu"), category: t("Xem"), run: toggleMenubar }]),
   { id: "settings", title: t("Cài đặt…"), category: t("Tệp"), hint: `${MOD},`, run: () => showPrefs() },
   { id: "fullscreen", title: t("Toàn màn hình"), category: t("Xem"), hint: isMac ? "⌃⌘F" : "F11", run: toggleFullscreen },
   { id: "theme-auto", title: t("Giao diện theo hệ thống"), category: t("Xem"), run: () => setTheme("auto") },
@@ -1088,6 +1090,7 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
       label: t("Xem"), items: () => [
         cmd("palette"), SEP,
         { label: t("Thanh bên"), hint: `${MOD}B`, checked: settings.sidebar, run: toggleSidebar },
+        { label: t("Thanh menu"), checked: settings.menubar, hint: "Alt", run: toggleMenubar },
         { label: t("Thanh công cụ"), checked: settings.toolbar, run: toggleToolbar },
         { label: t("Tự xuống dòng"), hint: `${ALT}Z`, checked: settings.wrap, run: () => toggleSetting("wrap") },
         { label: t("Hiện ký tự ẩn"), checked: settings.whitespace, run: () => toggleSetting("whitespace") },
@@ -1146,6 +1149,7 @@ export function applySettings() {
   applyAccent(settings.accent);
   document.body.classList.toggle("no-sidebar", !settings.sidebar);
   document.body.classList.toggle("no-toolbar", !settings.toolbar);
+  document.body.classList.toggle("no-menubar", !settings.menubar);
 }
 
 const ACCENT_VARS = ["--accent", "--accent-soft", "--sel", "--mark", "--mark-b"];
@@ -1226,6 +1230,13 @@ function buildToolbar() {
     { label: t("Ẩn thanh công cụ"), run: toggleToolbar },
     { label: t("Tuỳ chỉnh thanh công cụ…"), run: () => showPrefs("toolbar") },
   ]);
+}
+
+function toggleMenubar() {
+  settings.menubar = !settings.menubar;
+  applySettings();
+  scheduleSession();
+  if (!settings.menubar) toast(t("Đã ẩn thanh menu. Nhấn Alt để hiện tạm, hoặc bật lại trong Cài đặt."));
 }
 
 function toggleToolbar() {

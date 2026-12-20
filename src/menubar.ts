@@ -17,6 +17,8 @@ function buttons() {
 
 function setOpen(i: number) {
   openIndex = i;
+  // khi thanh menu đang ẩn (Cài đặt), hiện tạm trong lúc có menu mở
+  document.body.classList.toggle("menubar-peek", i >= 0);
   buttons().forEach((b, j) => b.classList.toggle("on", j === i));
 }
 
@@ -24,11 +26,10 @@ function open(i: number, focusFirst = false) {
   const list = menus();
   const n = list.length;
   i = ((i % n) + n) % n;
-  const btn = buttons()[i];
-  const r = btn.getBoundingClientRect();
   // đóng menu cũ trước khi đánh dấu mục mới, vì onClose của menu cũ sẽ xoá trạng thái mở
   closeContextMenu();
   setOpen(i);
+  const r = buttons()[i].getBoundingClientRect();
   showContextMenu(r.left, r.bottom + 2, list[i].items(), {
     focusFirst,
     onClose: () => {

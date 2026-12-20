@@ -392,3 +392,4 @@ body.mac .pf-group { background: var(--pop); border: 1px solid var(--pop-b); bor
 body.mac .pf-group .pf-row:last-child { border-bottom: 0; }
 body.mac .pf-sub { margin: 18px 4px 6px; }
 body.mac .pf-tblist { background: var(--pop); border: 1px solid var(--pop-b); border-radius: 10px; padding: 8px 10px; }
+body.no-menubar:not(.menubar-peek) #menubar { display: none; }

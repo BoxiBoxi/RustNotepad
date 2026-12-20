@@ -20,6 +20,7 @@ export interface PrefsValues {
   closeBrackets: boolean;
   sidebar: boolean;
   toolbar: boolean;
+  menubar: boolean;
   toolbarHidden: string[];
 }
 
@@ -92,7 +93,7 @@ function row(label: string, control: Node, note?: string) {
   return h("div", { class: "pf-row" }, h("div", { class: "pf-label" }, label, ...(note ? [h("small", {}, note)] : [])), control);
 }
 
-function toggle(ctx: PrefsContext, key: "wrap" | "whitespace" | "autocomplete" | "closeBrackets" | "sidebar" | "toolbar") {
+function toggle(ctx: PrefsContext, key: "wrap" | "whitespace" | "autocomplete" | "closeBrackets" | "sidebar" | "toolbar" | "menubar") {
   const input = h("input", { type: "checkbox", checked: ctx.values[key] }) as HTMLInputElement;
   input.addEventListener("change", () => {
     ctx.values[key] = input.checked;
@@ -177,6 +178,7 @@ function appearancePage(ctx: PrefsContext) {
       ctx.changed("uiFontSize");
     }), t("Menu, thanh bên, thanh trạng thái")),
     row(t("Thanh bên"), toggle(ctx, "sidebar")),
+    ...(document.body.classList.contains("mac") ? [] : [row(t("Thanh menu"), toggle(ctx, "menubar"), t("Khi ẩn, nhấn Alt để hiện tạm"))]),
   ];
 }
 
