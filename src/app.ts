@@ -21,6 +21,7 @@ import {
 import { bookmarkLines, clearBookmarks, countSelectionMatches } from "./decorations";
 import { addCursorVertical, cursorsAtLineEnds, duplicate, gotoBookmark, insertLineAbove, joinLines, toggleBookmark } from "./editing";
 import { MenuItem, showContextMenu } from "./contextmenu";
+import { closeCompare, openCompare, type CompareSide } from "./compare";
 import { initPreview, isPreviewOn, previewKind, refreshPreview, schedulePreview, togglePreview } from "./preview";
 import { hooks } from "./hooks";
 import { initToolbar, refreshToolbar, ToolbarItem } from "./toolbar";
@@ -176,6 +177,7 @@ function addTab(init: NewTab, activate = true): Tab {
 }
 
 function activateTab(tab: Tab) {
+  const switching = active !== tab;
   if (active && active !== tab) active.scrollTop = view.scrollDOM.scrollTop;
   active = tab;
   view.setState(tab.state);
@@ -189,6 +191,7 @@ function activateTab(tab: Tab) {
   });
   onTabSwitched();
   refreshPreview();
+  if (switching) closeCompare(); // so sánh gắn với tab cũ
   const top = tab.scrollTop;
   requestAnimationFrame(() => (view.scrollDOM.scrollTop = top));
   tree.setActive(tab.path);
@@ -865,6 +868,7 @@ const commands: Command[] = [
   { id: "toggle-toolbar", title: t("Ẩn/hiện thanh công cụ"), category: t("Xem"), run: toggleToolbar },
   ...(isMac ? [] : [{ id: "toggle-menubar", title: t("Ẩn/hiện thanh menu"), category: t("Xem"), run: toggleMenubar }]),
   { id: "settings", title: t("Cài đặt…"), category: t("Tệp"), hint: `${MOD},`, run: () => showPrefs() },
+  { id: "compare", title: t("So sánh với…"), category: t("Công cụ"), run: compareWith },
   { id: "preview", title: t("Xem trước Markdown / HTML"), category: t("Xem"), hint: `${MOD}${SHIFT}V`, run: runPreview },
   { id: "fullscreen", title: t("Toàn màn hình"), category: t("Xem"), hint: isMac ? "⌃⌘F" : "F11", run: toggleFullscreen },
   { id: "theme-auto", title: t("Giao diện theo hệ thống"), category: t("Xem"), run: () => setTheme("auto") },
@@ -1124,6 +1128,8 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
     },
     {
       label: t("Công cụ"), items: () => [
+        { label: t("So sánh với…"), run: compareWith },
+        { sep: true },
         { label: t("Tiếng Việt"), submenu: vnMenu() },
         { label: t("Mã hoá"), submenu: encodeMenu() },
         { label: "JSON", submenu: jsonMenu() },
@@ -1217,7 +1223,8 @@ function toolbarDefs(): ToolbarDef[] {
     m("vietnamese", "languages", t("Tiếng Việt"), vnMenu),
     m("encode", "binary", t("Mã hoá"), encodeMenu),
     m("json", "braces", "JSON", jsonMenu),
-    { id: "preview", group: true, item: { icon: "eye", title: t("Xem trước Markdown / HTML"), hint: `${MOD}${SHIFT}V`, run: runPreview, active: () => isPreviewOn() } },
+    { id: "compare", group: true, item: { icon: "diff", title: t("So sánh với…"), run: compareWith } },
+    { id: "preview", item: { icon: "eye", title: t("Xem trước Markdown / HTML"), hint: `${MOD}${SHIFT}V`, run: runPreview, active: () => isPreviewOn() } },
     b("palette", "command", "palette", true),
   ];
 }
@@ -1300,6 +1307,64 @@ function showPrefs(page?: string) {
     },
     page,
   );
+}
+
+// ---------------------------------------------------------------- so sánh file
+async function sideOf(name: string, text: string, language: string | null): Promise<CompareSide> {
+  const desc = (language ? languageByName(language) : null) ?? languageForFile(name);
+  return { name, text, language: await loadLanguage(desc).catch(() => []) };
+}
+
+async function startCompare(other: Promise<CompareSide | null>) {
+  if (!active) return;
+  const cur = active;
+  const a = await other;
+  if (!a || cur !== active) return;
+  const b = await sideOf(cur.name, cur.state.doc.toString(), cur.language);
+  openCompare(document.getElementById("editor-wrap")!, a, b, () => view.focus());
+}
+
+/** Chọn văn bản để so với file đang mở: bản đã lưu, một tab khác, hoặc một file trên đĩa. */
+function compareWith() {
+  if (!active) return;
+  const cur = active;
+  const items: PaletteItem[] = [];
+  if (isDirty(cur) && cur.path) {
+    items.push({
+      category: t("So sánh"),
+      label: t("Bản đã lưu trên đĩa"),
+      hint: t("xem đã sửa những gì"),
+      run: () => void startCompare(sideOf(t("{0} (đã lưu)", cur.name), cur.saved.toString(), cur.language)),
+    });
+  }
+  for (const tb of tabs) {
+    if (tb === cur) continue;
+    items.push({
+      category: t("Đang mở"),
+      label: tb.name + (isDirty(tb) ? " ●" : ""),
+      hint: tb.path ? dirname(tb.path) : "",
+      run: () => void startCompare(sideOf(tb.name, tb.state.doc.toString(), tb.language)),
+    });
+  }
+  items.push({
+    category: t("File"),
+    label: t("Chọn file trên đĩa…"),
+    run: () =>
+      void startCompare(
+        (async () => {
+          const [path] = await pickFiles(cur.path ? dirname(cur.path) : browseRoot() ?? undefined);
+          if (!path) return null;
+          try {
+            const doc = await api.openFile(path);
+            return sideOf(doc.name, doc.text, null);
+          } catch (e) {
+            toast(String(e));
+            return null;
+          }
+        })(),
+      ),
+  });
+  openPalette(items, t("So sánh {0} với…", cur.name), afterPalette);
 }
 
 function runPreview() {

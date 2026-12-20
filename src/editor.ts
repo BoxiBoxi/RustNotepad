@@ -191,3 +191,18 @@ export function languageForFile(filename: string): LanguageDescription | null {
 export function languageByName(name: string): LanguageDescription | null {
   return languages.find((l) => l.name === name) ?? null;
 }
+
+/** Phần mở rộng cho một bên của khung so sánh: tô màu cú pháp, số dòng, chỉ đọc. */
+export function compareExtensions(language: Extension, wrap: boolean): Extension[] {
+  return [
+    lineNumbers(),
+    highlightSpecialChars({ addSpecialChars: /[\u00a0\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060\ufeff]/ }),
+    drawSelection(),
+    syntaxHighlighting(highlight),
+    EditorState.readOnly.of(true),
+    wrap ? EditorView.lineWrapping : [],
+    language,
+    phrases,
+    theme,
+  ];
+}

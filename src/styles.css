@@ -454,3 +454,31 @@ body:not(.mac) ::-webkit-scrollbar-corner, body:not(.mac) ::-webkit-scrollbar-tr
 body:not(.mac) ::-webkit-scrollbar-button { display: none; }
 /* viền cực dày lấp kín con trượt, màu kế thừa border-color của khung cuộn */
 body:not(.mac) ::-webkit-scrollbar-thumb { border-radius: 4px; border-right: calc(100vw + 100vh) inset; border-color: inherit; }
+
+/* ===== So sánh file ===== */
+#compare { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; background: var(--win); }
+.cmp-head { display: flex; align-items: center; gap: 4px; height: 34px; flex: none; padding: 0 6px 0 12px; border-bottom: 1px solid var(--line); background: var(--tab-off); font-size: 12px; }
+.cmp-names { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; }
+.cmp-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-arrow { color: var(--muted); font-weight: 400; }
+.cmp-stats { color: var(--muted); margin-right: 8px; white-space: nowrap; }
+.cmp-stats .add { color: var(--ok); font-weight: 600; }
+.cmp-stats .del { color: var(--del); font-weight: 600; }
+.cmp-stats.same { color: var(--ok); }
+.cmp-btn { height: 24px; min-width: 24px; padding: 0 8px; border-radius: 5px; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+.cmp-btn:hover { background: var(--btn); color: var(--text); }
+.cmp-btn.on { color: var(--accent); background: var(--accent-soft); }
+.cmp-close { padding: 0; }
+.cmp-body { flex: 1; min-height: 0; position: relative; }
+.cmp-body .cm-mergeView { position: absolute; inset: 0; overflow-y: auto; }
+.cmp-body .cm-editor { height: auto; }
+.cmp-body .cm-mergeViewEditor + .cm-mergeViewEditor, .cmp-body .cm-merge-revert + .cm-mergeViewEditor { border-left: 1px solid var(--line); }
+.cmp-body .cm-changedLine, .cmp-body .cm-merge-b .cm-changedLine { background: rgba(47, 154, 70, 0.1); }
+.cmp-body .cm-merge-a .cm-changedLine { background: rgba(200, 53, 42, 0.09); }
+.cmp-body .cm-merge-b .cm-changedText { background: rgba(47, 154, 70, 0.3); }
+.cmp-body .cm-merge-a .cm-changedText { background: rgba(200, 53, 42, 0.26); }
+.cmp-body .cm-deletedChunk { background: rgba(200, 53, 42, 0.09); }
+.cmp-body .cm-changeGutter { width: 3px; padding: 0; }
+.cmp-body .cm-merge-b .cm-changedLineGutter { background: var(--ok); }
+.cmp-body .cm-merge-a .cm-changedLineGutter { background: var(--del); }
+.cmp-body .cm-collapsedLines { background: var(--side); color: var(--muted); font: 11.5px var(--ui); padding: 4px 10px; cursor: pointer; }

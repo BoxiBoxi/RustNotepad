@@ -85,7 +85,7 @@
 - [x] Đếm từ, đếm ký tự chính xác với tiếng Việt
 
 ### Nhóm C (phần 1)
-- [ ] So sánh 2 file (diff đặt cạnh nhau)
+- [x] So sánh 2 file (diff đặt cạnh nhau)
 - [x] Xem trước Markdown trực tiếp (kèm xem trước HTML)
 - [ ] Xem CSV dạng bảng, tô màu từng cột
 
