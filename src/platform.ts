@@ -1,0 +1,82 @@
+// Hộp thoại, cửa sổ, sự kiện của Tauri, có phương án dự phòng khi chạy trong trình duyệt
+// thường (npm run dev) để xem giao diện mà không cần build Rust.
+import { isTauri } from "./api";
+
+export const isMac = navigator.userAgent.includes("Mac");
+export const isWindows = navigator.userAgent.includes("Windows");
+/** Ký hiệu phím tắt hiển thị: ⌘ trên Mac, Ctrl+ trên Windows/Linux */
+export const MOD = isMac ? "⌘" : "Ctrl+";
+export const SHIFT = isMac ? "⇧" : "Shift+";
+export const ALT = isMac ? "⌥" : "Alt+";
+
+export async function pickFiles(defaultPath?: string): Promise<string[]> {
+  if (!isTauri) {
+    const p = prompt("Đường dẫn file (chế độ trình duyệt):", "/demo/ghi-chu.md");
+    return p ? [p] : [];
+  }
+  const { open } = await import("@tauri-apps/plugin-dialog");
+  const r = await open({ multiple: true, directory: false, defaultPath });
+  if (!r) return [];
+  return Array.isArray(r) ? r : [r];
+}
+
+export async function pickFolder(defaultPath?: string): Promise<string | null> {
+  if (!isTauri) return prompt("Đường dẫn thư mục (chế độ trình duyệt):", "/demo");
+  const { open } = await import("@tauri-apps/plugin-dialog");
+  const r = await open({ directory: true, multiple: false, defaultPath });
+  return typeof r === "string" ? r : null;
+}
+
+export async function pickSavePath(defaultPath: string): Promise<string | null> {
+  if (!isTauri) return prompt("Lưu thành (chế độ trình duyệt):", "/demo/" + defaultPath);
+  const { save } = await import("@tauri-apps/plugin-dialog");
+  return save({ defaultPath });
+}
+
+export async function confirmDialog(message: string, okLabel: string): Promise<boolean> {
+  if (!isTauri) return confirm(message);
+  const { ask } = await import("@tauri-apps/plugin-dialog");
+  return ask(message, { title: "RustNotepad", kind: "warning", okLabel, cancelLabel: "Huỷ" });
+}
+
+export async function setWindowTitle(title: string) {
+  document.title = title;
+  if (!isTauri) return;
+  const { getCurrentWindow } = await import("@tauri-apps/api/window");
+  await getCurrentWindow().setTitle(title).catch(() => {});
+}
+
+export async function onCloseRequested(fn: () => Promise<void>) {
+  if (!isTauri) {
+    window.addEventListener("beforeunload", () => void fn());
+    return;
+  }
+  const { getCurrentWindow } = await import("@tauri-apps/api/window");
+  await getCurrentWindow().onCloseRequested(async () => {
+    await fn();
+  });
+}
+
+export async function onDropPaths(fn: (paths: string[]) => void) {
+  if (!isTauri) return;
+  const { getCurrentWebview } = await import("@tauri-apps/api/webview");
+  await getCurrentWebview().onDragDropEvent((e) => {
+    if (e.payload.type === "drop") fn(e.payload.paths);
+  });
+}
+
+export async function listenEvent<T>(name: string, fn: (payload: T) => void) {
+  if (!isTauri) return;
+  const { listen } = await import("@tauri-apps/api/event");
+  await listen<T>(name, (e) => fn(e.payload));
+}
+
+export function basename(path: string) {
+  return path.split(/[\\/]/).filter(Boolean).pop() ?? path;
+}
+
+export function dirname(path: string) {
+  const parts = path.split(/[\\/]/);
+  parts.pop();
+  return parts.join(path.includes("\\") ? "\\" : "/");
+}

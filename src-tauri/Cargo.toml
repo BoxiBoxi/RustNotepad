@@ -1,0 +1,31 @@
+[package]
+name = "rustnotepad"
+version = "0.1.0"
+description = "RustNotepad — text editor nhẹ, đa nền tảng, ưu tiên macOS"
+edition = "2021"
+rust-version = "1.80"
+
+[lib]
+name = "rustnotepad_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+encoding_rs = "0.8"
+chardetng = "0.1"
+unicode-normalization = "0.1"
+heck = "0.5"
+base64 = "0.22"
+percent-encoding = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

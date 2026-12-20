@@ -1,0 +1,186 @@
+/* RustNotepad — màu và bố cục lấy từ design/mockup */
+
+:root {
+  --ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", Inter, Roboto, "Noto Sans", sans-serif;
+  --mono: "SF Mono", ui-monospace, "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  --font-size: 13px;
+  --sidebar-w: 220px;
+
+  /* sáng */
+  --win: #fffdfb; --side: #f6f2ee; --bar: #efe9e4; --tab-off: #efe9e4; --btn: #f3ede8;
+  --line: #e4dbd4; --text: #2a211c; --muted: #8a7c73; --faint: #b7aaa1;
+  --cur-line: #fbf3ec; --sel: rgba(234, 88, 12, 0.2); --mark: rgba(234, 88, 12, 0.1); --mark-b: rgba(234, 88, 12, 0.45);
+  --accent: #e0560a; --accent-soft: rgba(224, 86, 10, 0.1);
+  --k: #c2410c; --s: #3f7d20; --f: #0b66b0; --t: #946200; --n: #8a3fc0; --c: #a0928a; --m: #c3245a; --p: #5b4636; --del: #c8352a;
+  --pop: #ffffff; --pop-b: #e4dbd4; --shadow: 0 18px 50px rgba(60, 30, 10, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --ok: #2f9a46;
+  color-scheme: light;
+}
+
+/* tối: theo hệ thống, hoặc chọn tay */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --win: #1c1917; --side: #171412; --bar: #13100f; --tab-off: #13100f; --btn: #26201d;
+    --line: #2c2522; --text: #e9e0da; --muted: #8f817a; --faint: #5d524c;
+    --cur-line: #26201d; --sel: rgba(234, 88, 12, 0.3); --mark: rgba(251, 138, 60, 0.16); --mark-b: rgba(251, 138, 60, 0.5);
+    --accent: #f26a1b; --accent-soft: rgba(242, 106, 27, 0.14);
+    --k: #ff8a4c; --s: #b5d88a; --f: #82c6f5; --t: #f2cc7a; --n: #d4a6f2; --c: #7a6c64; --m: #ff86a5; --p: #e6c9b5; --del: #ff7a6b;
+    --pop: #221d1a; --pop-b: #3a312c; --shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --ok: #3fcf5a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --win: #1c1917; --side: #171412; --bar: #13100f; --tab-off: #13100f; --btn: #26201d;
+  --line: #2c2522; --text: #e9e0da; --muted: #8f817a; --faint: #5d524c;
+  --cur-line: #26201d; --sel: rgba(234, 88, 12, 0.3); --mark: rgba(251, 138, 60, 0.16); --mark-b: rgba(251, 138, 60, 0.5);
+  --accent: #f26a1b; --accent-soft: rgba(242, 106, 27, 0.14);
+  --k: #ff8a4c; --s: #b5d88a; --f: #82c6f5; --t: #f2cc7a; --n: #d4a6f2; --c: #7a6c64; --m: #ff86a5; --p: #e6c9b5; --del: #ff7a6b;
+  --pop: #221d1a; --pop-b: #3a312c; --shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --ok: #3fcf5a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+  background: var(--win); color: var(--text);
+  font: 13px/1.45 var(--ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none; -webkit-user-select: none;
+  cursor: default;
+}
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; }
+
+#app { display: grid; grid-template-rows: 1fr 24px; height: 100%; }
+body.mac #app { grid-template-rows: 38px 1fr 24px; }
+
+/* ---------- thanh tiêu đề (macOS) ---------- */
+#titlebar { display: none; }
+body.mac #titlebar {
+  display: flex; align-items: center; gap: 8px; height: 38px;
+  padding: 0 10px 0 84px; background: var(--bar); border-bottom: 1px solid var(--line);
+}
+#titlebar .title {
+  flex: 1; text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 500;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;
+}
+#titlebar .title b { color: var(--text); font-weight: 600; }
+.tb-icons { display: flex; gap: 2px; }
+.tb-icons button { width: 28px; height: 24px; border-radius: 6px; display: grid; place-items: center; color: var(--muted); }
+.tb-icons button:hover { background: var(--accent-soft); color: var(--accent); }
+.tb-icons svg { width: 16px; height: 16px; }
+
+/* ---------- thân ---------- */
+#body { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 0; }
+body.no-sidebar #body { grid-template-columns: 0 1fr; }
+body.no-sidebar #sidebar { visibility: hidden; }
+
+#sidebar { background: var(--side); border-right: 1px solid var(--line); overflow: auto; padding: 8px 0 16px; min-width: 0; }
+#sidebar h4 {
+  margin: 4px 12px 6px 14px; font-size: 10.5px; letter-spacing: 0.1em; color: var(--muted); font-weight: 600;
+  display: flex; justify-content: space-between; align-items: center;
+}
+#sidebar h4 button { width: 20px; height: 18px; border-radius: 4px; font-size: 14px; line-height: 1; color: var(--muted); }
+#sidebar h4 button:hover { background: var(--accent-soft); color: var(--accent); }
+#sidebar .sep { height: 1px; background: var(--line); margin: 10px 0; }
+.tree .row {
+  display: flex; align-items: center; gap: 6px; padding: 3px 10px 3px 14px; font-size: 12.5px;
+  white-space: nowrap; border-radius: 0; position: relative;
+}
+.tree .row:hover { background: var(--accent-soft); }
+.tree .row.on { background: var(--accent-soft); color: var(--accent); }
+.tree .row.dir { color: var(--muted); }
+.tree .row .name { overflow: hidden; text-overflow: ellipsis; flex: 1; }
+.tree .chev { width: 14px; text-align: center; font-size: 9px; color: var(--faint); flex: none; }
+.tree .empty { padding: 6px 14px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.tree .empty a { color: var(--accent); cursor: pointer; }
+#open-list .row .close { margin-left: auto; }
+
+.badge {
+  width: 14px; height: 14px; border-radius: 3px; flex: none;
+  display: grid; place-items: center; color: #fff; font-size: 7.5px; font-weight: 700; letter-spacing: -0.02em;
+  font-family: var(--ui);
+}
+
+/* ---------- tab ---------- */
+#main { display: grid; grid-template-rows: 36px 1fr; min-width: 0; min-height: 0; }
+#tabs {
+  display: flex; align-items: stretch; background: var(--tab-off); border-bottom: 1px solid var(--line);
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+}
+#tabs::-webkit-scrollbar { display: none; }
+.tab {
+  display: flex; align-items: center; gap: 7px; padding: 0 8px 0 12px; min-width: 110px; max-width: 220px;
+  font-size: 12.5px; color: var(--muted); border-right: 1px solid var(--line); position: relative; flex: none;
+}
+.tab .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.tab:hover { color: var(--text); }
+.tab.on { background: var(--win); color: var(--text); }
+.tab.on::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--accent); }
+.close {
+  width: 18px; height: 18px; border-radius: 4px; flex: none; display: grid; place-items: center;
+  color: var(--faint); visibility: hidden;
+}
+.close::before { content: "×"; font-size: 15px; line-height: 1; }
+.tab:hover .close, .tab.on .close, .row:hover .close { visibility: visible; }
+.close:hover { background: var(--line); color: var(--text); }
+.dirty .close { visibility: visible; }
+.dirty .close::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.dirty .close:hover::before { content: "×"; width: auto; height: auto; background: none; border-radius: 0; }
+#tabs .plus { padding: 0 12px; color: var(--muted); font-size: 17px; flex: none; }
+#tabs .plus:hover { color: var(--accent); }
+
+#editor { min-height: 0; min-width: 0; overflow: hidden; }
+#editor .cm-editor { height: 100%; }
+#editor .cm-editor.cm-focused { outline: none; }
+#editor .cm-content, #editor .cm-line { user-select: text; -webkit-user-select: text; }
+
+/* ---------- thanh trạng thái ---------- */
+#status {
+  display: flex; align-items: center; gap: 1px; padding: 0 6px; background: var(--bar);
+  border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden;
+}
+#status > * { padding: 0 8px; height: 20px; display: flex; align-items: center; border-radius: 4px; }
+#status button:hover { background: var(--accent-soft); color: var(--accent); }
+#status .grow { flex: 1; }
+#status .session { color: var(--ok); }
+#status .sidebar-toggle { width: 26px; padding: 0; justify-content: center; }
+#status .sidebar-toggle::before {
+  content: ""; width: 13px; height: 10px; border: 1.3px solid currentColor; border-radius: 2px;
+  background: linear-gradient(to right, transparent 3px, currentColor 3px, currentColor 4.3px, transparent 4.3px);
+}
+
+/* ---------- bảng lệnh ---------- */
+#palette { position: fixed; inset: 0; z-index: 50; background: rgba(0, 0, 0, 0.08); }
+#palette .box {
+  position: absolute; top: 72px; left: 50%; transform: translateX(-50%); width: min(600px, calc(100vw - 40px));
+  background: var(--pop); border: 1px solid var(--pop-b); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden;
+}
+#palette input {
+  width: 100%; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text);
+  padding: 13px 16px; font: 15px var(--ui); outline: none;
+}
+#palette input::placeholder { color: var(--faint); }
+#palette-list { max-height: min(420px, 60vh); overflow-y: auto; padding: 6px; }
+#palette-list .item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 7px; font-size: 13px; }
+#palette-list .item .cat { color: var(--muted); flex: none; }
+#palette-list .item .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#palette-list .item kbd {
+  margin-left: auto; font: 11px var(--mono); color: var(--faint); max-width: 45%;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left;
+}
+#palette-list .item.on { background: var(--accent); color: #fff; }
+#palette-list .item.on .cat, #palette-list .item.on kbd { color: rgba(255, 255, 255, 0.8); }
+#palette-list .empty { padding: 14px; color: var(--muted); text-align: center; }
+#palette .foot { display: flex; gap: 14px; padding: 7px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+
+/* ---------- thông báo ---------- */
+#toast {
+  position: fixed; right: 16px; bottom: 34px; z-index: 60; max-width: min(520px, calc(100vw - 32px));
+  background: var(--pop); color: var(--text); border: 1px solid var(--pop-b); border-left: 3px solid var(--ok);
+  border-radius: 8px; box-shadow: var(--shadow); padding: 9px 14px; font-size: 12.5px; line-height: 1.5;
+}
+#toast.warn { border-left-color: #e5a50a; }
+#toast.error { border-left-color: var(--del); }

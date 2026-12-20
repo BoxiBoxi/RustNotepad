@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RustNotepad · Mockup v1</title>
+<style>
+  /* ---------- Theme tokens ---------- */
+  .theme-dark {
+    --win: #1c1917; --side: #171412; --bar: #13100f; --tab: #1c1917; --tab-off: #13100f;
+    --line: #2c2522; --text: #e9e0da; --muted: #8f817a; --faint: #5d524c;
+    --cur-line: #26201d; --sel: rgba(234,88,12,.28); --mark: rgba(251,138,60,.18); --mark-b: rgba(251,138,60,.55);
+    --accent: #f26a1b; --accent-soft: rgba(242,106,27,.14);
+    --k: #ff8a4c; --s: #b5d88a; --f: #82c6f5; --t: #f2cc7a; --n: #d4a6f2; --c: #7a6c64; --m: #ff86a5;
+    --pop: #221d1a; --pop-b: #3a312c; --shadow: 0 24px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06);
+    --add: rgba(120,200,90,.14); --add-s: #8fd16a; --del: rgba(255,95,80,.14); --del-s: #ff7a6b;
+  }
+  .theme-light {
+    --win: #fffdfb; --side: #f6f2ee; --bar: #efe9e4; --tab: #fffdfb; --tab-off: #efe9e4;
+    --line: #e4dbd4; --text: #2a211c; --muted: #8a7c73; --faint: #b7aaa1;
+    --cur-line: #fbf3ec; --sel: rgba(234,88,12,.2); --mark: rgba(234,88,12,.1); --mark-b: rgba(234,88,12,.5);
+    --accent: #e0560a; --accent-soft: rgba(224,86,10,.1);
+    --k: #c2410c; --s: #3f7d20; --f: #0b66b0; --t: #946200; --n: #8a3fc0; --c: #a0928a; --m: #c3245a;
+    --pop: #ffffff; --pop-b: #e4dbd4; --shadow: 0 24px 70px rgba(60,30,10,.22), 0 0 0 1px rgba(0,0,0,.06);
+    --add: rgba(60,160,40,.1); --add-s: #2f8a1c; --del: rgba(220,50,40,.09); --del-s: #c8352a;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh; color: #f5ede8;
+    font: 13px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, sans-serif;
+    background: radial-gradient(1200px 700px at 15% 0%, #5a2a12 0%, transparent 60%),
+                radial-gradient(900px 600px at 100% 100%, #2a1b3d 0%, transparent 60%), #120e0c;
+  }
+  .mono { font-family: "SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace; }
+
+  /* ---------- Page chrome ---------- */
+  header.page { max-width: 1240px; margin: 0 auto; padding: 26px 24px 14px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  header.page > svg { width: 40px; height: 40px; flex: none; }
+  header.page h1 { font-size: 18px; margin: 0; letter-spacing: -.01em; }
+  header.page h1 span { color: #a8988f; font-weight: 400; }
+  .spacer { flex: 1; }
+  .seg { display: inline-flex; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); border-radius: 10px; padding: 3px; flex-wrap: wrap; }
+  .seg button { all: unset; cursor: pointer; padding: 6px 12px; border-radius: 7px; color: #bfb1a9; font-size: 12.5px; }
+  .seg button.on { background: #f26a1b; color: #fff; }
+  .caption { max-width: 1240px; margin: 0 auto; padding: 0 24px 16px; color: #c9bbb3; font-size: 13.5px; min-height: 42px; }
+  .caption b { color: #fff; }
+
+  /* ---------- Window ---------- */
+  .stage { max-width: 1240px; margin: 0 auto; padding: 0 24px 60px; }
+  .win {
+    height: 760px; border-radius: 12px; overflow: hidden; background: var(--win); color: var(--text);
+    box-shadow: var(--shadow); display: grid; grid-template-rows: 38px 36px 1fr 26px; position: relative;
+  }
+  .titlebar { background: var(--bar); display: flex; align-items: center; padding: 0 14px; gap: 8px; border-bottom: 1px solid var(--line); }
+  .lights { display: flex; gap: 8px; margin-right: 10px; }
+  .lights i { width: 12px; height: 12px; border-radius: 50%; display: block; }
+  .lights i:nth-child(1) { background: #ff5f57; } .lights i:nth-child(2) { background: #febc2e; } .lights i:nth-child(3) { background: #28c840; }
+  .title { flex: 1; text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 500; }
+  .title b { color: var(--text); font-weight: 600; }
+  .tb-icons { display: flex; gap: 4px; }
+  .tb-icons span { width: 28px; height: 24px; border-radius: 6px; display: grid; place-items: center; color: var(--muted); }
+  .tb-icons span.on { background: var(--accent-soft); color: var(--accent); }
+  .tb-icons svg { width: 16px; height: 16px; }
+
+  .tabs { background: var(--tab-off); display: flex; align-items: stretch; border-bottom: 1px solid var(--line); padding-left: 220px; }
+  .tab { display: flex; align-items: center; gap: 7px; padding: 0 14px; font-size: 12.5px; color: var(--muted); border-right: 1px solid var(--line); min-width: 120px; position: relative; white-space: nowrap; }
+  .tab.on { background: var(--tab); color: var(--text); }
+  .tab.on::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--accent); }
+  .tab .x { margin-left: auto; color: var(--faint); font-size: 14px; }
+  .tab .dot { margin-left: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .tab .live { font-size: 10px; padding: 1px 6px; border-radius: 999px; background: rgba(40,200,64,.15); color: #3fcf5a; }
+  .tab .fi { width: 14px; height: 14px; border-radius: 3px; font-size: 8.5px; font-weight: 700; display: grid; place-items: center; color: #fff; }
+  .tabs .plus { padding: 0 12px; display: grid; place-items: center; color: var(--muted); font-size: 16px; }
+
+  .body { display: grid; grid-template-columns: 220px 1fr; min-height: 0; }
+  .side { background: var(--side); border-right: 1px solid var(--line); padding: 10px 0; overflow: hidden; margin-top: -36px; position: relative; z-index: 2; }
+  .side h4 { margin: 4px 14px 8px; font-size: 10.5px; letter-spacing: .1em; color: var(--muted); font-weight: 600; display: flex; justify-content: space-between; }
+  .tree div { padding: 3px 14px; display: flex; align-items: center; gap: 6px; color: var(--text); font-size: 12.5px; white-space: nowrap; }
+  .tree div.dir { color: var(--muted); }
+  .tree div.on { background: var(--accent-soft); color: var(--accent); }
+  .tree .i1 { padding-left: 28px; } .tree .i2 { padding-left: 42px; }
+  .tree .chev { width: 10px; color: var(--faint); font-size: 9px; }
+  .tree .fi { width: 14px; height: 14px; border-radius: 3px; font-size: 8.5px; font-weight: 700; display: grid; place-items: center; color: #fff; flex: none; }
+  .side .sep { height: 1px; background: var(--line); margin: 12px 0; }
+  .side .search { margin: 0 12px 8px; }
+  .side .search .in { border: 1px solid var(--line); background: var(--win); border-radius: 6px; padding: 5px 8px; font-size: 12px; display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .side .search .in.focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .side .search .opts { display: flex; gap: 4px; margin-left: auto; }
+  .side .search .opts i { font-style: normal; font-size: 10.5px; padding: 0 4px; border-radius: 4px; color: var(--muted); }
+  .side .search .opts i.on { background: var(--accent-soft); color: var(--accent); }
+  .side .res { font-size: 12px; }
+  .side .res .file { padding: 4px 12px; display: flex; gap: 6px; align-items: center; color: var(--text); font-weight: 500; }
+  .side .res .file em { margin-left: auto; font-style: normal; font-size: 10.5px; background: var(--line); color: var(--muted); padding: 0 6px; border-radius: 999px; }
+  .side .res .hit { padding: 2px 12px 2px 32px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; }
+  .side .res .hit.on { background: var(--accent-soft); color: var(--text); }
+  .side .res .hit mark { background: var(--mark); color: var(--text); border-bottom: 1px solid var(--mark-b); border-radius: 2px; }
+  .side .summary { color: var(--muted); font-size: 11.5px; padding: 0 12px 8px; }
+
+  .main { position: relative; min-width: 0; display: grid; grid-template-columns: 1fr; }
+  .pane { display: grid; grid-template-columns: 52px 1fr 86px; min-height: 0; overflow: hidden; position: relative; }
+  .gutter { color: var(--faint); text-align: right; padding: 10px 12px 0 0; font-size: 12.5px; line-height: 21px; user-select: none; }
+  .gutter div.cur { color: var(--text); }
+  .gutter div.fold::after { content: " ▾"; font-size: 9px; color: var(--faint); }
+  .gutter div.bm { position: relative; }
+  .gutter div.bm::before { content: ""; position: absolute; left: 8px; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+  .code { padding-top: 10px; font-size: 13px; line-height: 21px; white-space: pre; overflow: hidden; position: relative; }
+  .code .ln { padding-left: 6px; position: relative; }
+  .code .ln.cur { background: var(--cur-line); }
+  .code .tok-k { color: var(--k); } .code .tok-s { color: var(--s); } .code .tok-f { color: var(--f); }
+  .code .tok-t { color: var(--t); } .code .tok-n { color: var(--n); } .code .tok-c { color: var(--c); font-style: italic; } .code .tok-m { color: var(--m); }
+  .code .tok-h { color: var(--k); font-weight: 700; } .code .tok-b { color: var(--muted); }
+  .mk { background: var(--mark); outline: 1px solid var(--mark-b); border-radius: 2px; }
+  .sel { background: var(--sel); border-radius: 2px; }
+  .caret { display: inline-block; width: 2px; height: 17px; background: var(--accent); vertical-align: -3px; margin: 0 -1px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .ws { color: var(--faint); }
+  .minimap { border-left: 1px solid var(--line); padding: 10px 8px; position: relative; }
+  .minimap i { display: block; height: 2px; margin: 0 0 2px; border-radius: 1px; background: var(--faint); opacity: .55; }
+  .minimap .view { position: absolute; left: 0; right: 0; top: 8px; height: 150px; background: var(--accent-soft); border-top: 1px solid var(--mark-b); border-bottom: 1px solid var(--mark-b); }
+
+  /* split panes for diff / preview */
+  .split { display: grid; grid-template-columns: 1fr 1fr; min-height: 0; }
+  .split > * + * { border-left: 1px solid var(--line); }
+  .pane.nomap { grid-template-columns: 44px 1fr; }
+  .phead { height: 30px; display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--side); }
+  .phead b { color: var(--text); font-weight: 600; }
+  .phead .pill { font-size: 10.5px; padding: 1px 7px; border-radius: 999px; }
+  .wrapcol { display: grid; grid-template-rows: 30px 1fr; min-height: 0; }
+  .ln.add { background: var(--add); } .ln.add::before { content: "+"; position: absolute; left: -12px; color: var(--add-s); }
+  .ln.del { background: var(--del); } .ln.del::before { content: "−"; position: absolute; left: -12px; color: var(--del-s); }
+  .ln.pad { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px); }
+  .wd { background: rgba(120,200,90,.3); border-radius: 2px; } .wdd { background: rgba(255,95,80,.3); border-radius: 2px; }
+
+  .preview { padding: 20px 28px; overflow: hidden; font-size: 14px; line-height: 1.65; }
+  .preview h1 { font-size: 22px; margin: 0 0 12px; letter-spacing: -.01em; }
+  .preview h2 { font-size: 15px; margin: 18px 0 8px; }
+  .preview ul { padding-left: 4px; margin: 0; list-style: none; }
+  .preview li { display: flex; gap: 8px; align-items: center; }
+  .preview li i { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--faint); display: grid; place-items: center; font-style: normal; font-size: 10px; }
+  .preview li i.ok { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .preview li.done span { color: var(--muted); text-decoration: line-through; }
+  .preview blockquote { margin: 10px 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 6px 6px 0; }
+
+  /* bottom panel */
+  .panel { position: absolute; left: 0; right: 0; bottom: 0; height: 210px; background: var(--side); border-top: 1px solid var(--line); display: grid; grid-template-rows: 30px 1fr; }
+  .panel .ptabs { display: flex; gap: 2px; padding: 0 10px; align-items: center; border-bottom: 1px solid var(--line); }
+  .panel .ptabs span { padding: 4px 10px; font-size: 11.5px; color: var(--muted); border-radius: 5px; }
+  .panel .ptabs span.on { color: var(--text); background: var(--line); }
+  .panel .tools { padding: 12px 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .tcard { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--win); }
+  .tcard h5 { margin: 0 0 6px; font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .tcard div { font-size: 12px; padding: 2px 0; display: flex; justify-content: space-between; }
+  .tcard kbd { font: 10.5px "SF Mono", ui-monospace, Menlo, monospace; color: var(--faint); }
+
+  /* status bar */
+  .status { background: var(--bar); border-top: 1px solid var(--line); display: flex; align-items: center; font-size: 11.5px; color: var(--muted); padding: 0 6px; }
+  .status span { padding: 0 9px; display: flex; align-items: center; gap: 5px; border-radius: 4px; height: 20px; }
+  .status span.acc { color: var(--accent); }
+  .status .grow { flex: 1; }
+  .status .live { color: #3fcf5a; }
+
+  /* overlays */
+  .palette { position: absolute; top: 84px; left: 50%; transform: translateX(-50%); width: 580px; background: var(--pop); border: 1px solid var(--pop-b); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; z-index: 10; }
+  .palette .q { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .palette .q .gt { color: var(--accent); font-weight: 700; }
+  .palette .list { padding: 6px; }
+  .palette .grp { font-size: 10.5px; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; padding: 8px 10px 4px; font-weight: 600; }
+  .palette .it { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 7px; font-size: 13px; }
+  .palette .it.on { background: var(--accent); color: #fff; }
+  .palette .it.on .cat, .palette .it.on kbd { color: rgba(255,255,255,.8); }
+  .palette .it .cat { color: var(--muted); }
+  .palette .it u { text-decoration: none; font-weight: 700; }
+  .palette .it kbd { margin-left: auto; font: 11px "SF Mono", ui-monospace, Menlo, monospace; color: var(--faint); }
+  .palette .foot { display: flex; gap: 14px; padding: 8px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+
+  .ctx { position: absolute; z-index: 10; background: var(--pop); border: 1px solid var(--pop-b); border-radius: 9px; box-shadow: var(--shadow); padding: 5px; min-width: 220px; font-size: 13px; }
+  .ctx div { padding: 5px 10px; border-radius: 5px; display: flex; justify-content: space-between; gap: 18px; white-space: nowrap; }
+  .ctx div.on { background: var(--accent); color: #fff; }
+  .ctx div kbd { font: 11px "SF Mono", ui-monospace, Menlo, monospace; color: var(--faint); }
+  .ctx div.on kbd { color: rgba(255,255,255,.8); }
+  .ctx hr { border: 0; border-top: 1px solid var(--line); margin: 4px 6px; }
+  .ctx .h { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; padding: 6px 10px 2px; }
+
+  .toast { position: absolute; right: 100px; top: 14px; z-index: 11; background: var(--pop); border: 1px solid var(--pop-b); border-left: 3px solid #3fcf5a; border-radius: 8px; box-shadow: var(--shadow); padding: 9px 14px; font-size: 12.5px; display: flex; gap: 10px; align-items: center; }
+  .toast u { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+  .findbar { position: absolute; top: 8px; right: 100px; z-index: 5; background: var(--pop); border: 1px solid var(--pop-b); border-radius: 8px; box-shadow: var(--shadow); padding: 6px; display: grid; gap: 5px; font-size: 12px; width: 330px; }
+  .findbar .row { display: flex; gap: 5px; align-items: center; }
+  .findbar .in { flex: 1; border: 1px solid var(--line); background: var(--win); border-radius: 5px; padding: 3px 7px; display: flex; gap: 4px; }
+  .findbar .in.focus { border-color: var(--accent); }
+  .findbar .cnt { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  .findbar .b { padding: 2px 7px; border-radius: 4px; color: var(--muted); border: 1px solid var(--line); font-size: 11px; }
+
+  [data-show] { display: none !important; }
+</style>
+</head>
+<body class="theme-dark">
+<header class="page">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="40" height="40">
+  <defs>
+    <linearGradient id="abg" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0" stop-color="#FB8A3C"/>
+      <stop offset="0.55" stop-color="#EA580C"/>
+      <stop offset="1" stop-color="#9A3412"/>
+    </linearGradient>
+    <radialGradient id="aglow" cx="0.28" cy="0.12" r="0.75">
+      <stop offset="0" stop-color="#FFD3A8" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#FFD3A8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="apage" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFCF8"/>
+      <stop offset="1" stop-color="#FCEBDD"/>
+    </linearGradient>
+    <clipPath id="aclip"><path d="M924.00,500.00 L923.94,595.95 L923.77,626.60 L923.49,648.85 L923.10,666.95 L922.59,682.46 L921.96,696.17 L921.23,708.52 L920.37,719.81 L919.41,730.23 L918.33,739.94 L917.13,749.02 L915.81,757.57 L914.38,765.64 L912.83,773.29 L911.16,780.56 L909.36,787.49 L907.45,794.10 L905.41,800.41 L903.25,806.45 L900.96,812.24 L898.55,817.78 L896.00,823.10 L893.32,828.21 L890.51,833.11 L887.56,837.81 L884.48,842.33 L881.25,846.67 L877.87,850.83 L874.34,854.83 L870.67,858.67 L866.83,862.34 L862.83,865.87 L858.67,869.25 L854.33,872.48 L849.81,875.56 L845.11,878.51 L840.21,881.32 L835.10,884.00 L829.78,886.55 L824.24,888.96 L818.45,891.25 L812.41,893.41 L806.10,895.45 L799.49,897.36 L792.56,899.16 L785.29,900.83 L777.64,902.38 L769.57,903.81 L761.02,905.13 L751.94,906.33 L742.23,907.41 L731.81,908.37 L720.52,909.23 L708.17,909.96 L694.46,910.59 L678.95,911.10 L660.85,911.49 L638.60,911.77 L607.95,911.94 L512.00,912.00 L416.05,911.94 L385.40,911.77 L363.15,911.49 L345.05,911.10 L329.54,910.59 L315.83,909.96 L303.48,909.23 L292.19,908.37 L281.77,907.41 L272.06,906.33 L262.98,905.13 L254.43,903.81 L246.36,902.38 L238.71,900.83 L231.44,899.16 L224.51,897.36 L217.90,895.45 L211.59,893.41 L205.55,891.25 L199.76,888.96 L194.22,886.55 L188.90,884.00 L183.79,881.32 L178.89,878.51 L174.19,875.56 L169.67,872.48 L165.33,869.25 L161.17,865.87 L157.17,862.34 L153.33,858.67 L149.66,854.83 L146.13,850.83 L142.75,846.67 L139.52,842.33 L136.44,837.81 L133.49,833.11 L130.68,828.21 L128.00,823.10 L125.45,817.78 L123.04,812.24 L120.75,806.45 L118.59,800.41 L116.55,794.10 L114.64,787.49 L112.84,780.56 L111.17,773.29 L109.62,765.64 L108.19,757.57 L106.87,749.02 L105.67,739.94 L104.59,730.23 L103.63,719.81 L102.77,708.52 L102.04,696.17 L101.41,682.46 L100.90,666.95 L100.51,648.85 L100.23,626.60 L100.06,595.95 L100.00,500.00 L100.06,404.05 L100.23,373.40 L100.51,351.15 L100.90,333.05 L101.41,317.54 L102.04,303.83 L102.77,291.48 L103.63,280.19 L104.59,269.77 L105.67,260.06 L106.87,250.98 L108.19,242.43 L109.62,234.36 L111.17,226.71 L112.84,219.44 L114.64,212.51 L116.55,205.90 L118.59,199.59 L120.75,193.55 L123.04,187.76 L125.45,182.22 L128.00,176.90 L130.68,171.79 L133.49,166.89 L136.44,162.19 L139.52,157.67 L142.75,153.33 L146.13,149.17 L149.66,145.17 L153.33,141.33 L157.17,137.66 L161.17,134.13 L165.33,130.75 L169.67,127.52 L174.19,124.44 L178.89,121.49 L183.79,118.68 L188.90,116.00 L194.22,113.45 L199.76,111.04 L205.55,108.75 L211.59,106.59 L217.90,104.55 L224.51,102.64 L231.44,100.84 L238.71,99.17 L246.36,97.62 L254.43,96.19 L262.98,94.87 L272.06,93.67 L281.77,92.59 L292.19,91.63 L303.48,90.77 L315.83,90.04 L329.54,89.41 L345.05,88.90 L363.15,88.51 L385.40,88.23 L416.05,88.06 L512.00,88.00 L607.95,88.06 L638.60,88.23 L660.85,88.51 L678.95,88.90 L694.46,89.41 L708.17,90.04 L720.52,90.77 L731.81,91.63 L742.23,92.59 L751.94,93.67 L761.02,94.87 L769.57,96.19 L777.64,97.62 L785.29,99.17 L792.56,100.84 L799.49,102.64 L806.10,104.55 L812.41,106.59 L818.45,108.75 L824.24,111.04 L829.78,113.45 L835.10,116.00 L840.21,118.68 L845.11,121.49 L849.81,124.44 L854.33,127.52 L858.67,130.75 L862.83,134.13 L866.83,137.66 L870.67,141.33 L874.34,145.17 L877.87,149.17 L881.25,153.33 L884.48,157.67 L887.56,162.19 L890.51,166.89 L893.32,171.79 L896.00,176.90 L898.55,182.22 L900.96,187.76 L903.25,193.55 L905.41,199.59 L907.45,205.90 L909.36,212.51 L911.16,219.44 L912.83,226.71 L914.38,234.36 L915.81,242.43 L917.13,250.98 L918.33,260.06 L919.41,269.77 L920.37,280.19 L921.23,291.48 L921.96,303.83 L922.59,317.54 L923.10,333.05 L923.49,351.15 L923.77,373.40 L923.94,404.05 Z"/></clipPath>
+    <filter id="ads" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="14"/>
+      <feOffset dy="12" result="b"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.32"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g filter="url(#ads)">
+    <path d="M924.00,500.00 L923.94,595.95 L923.77,626.60 L923.49,648.85 L923.10,666.95 L922.59,682.46 L921.96,696.17 L921.23,708.52 L920.37,719.81 L919.41,730.23 L918.33,739.94 L917.13,749.02 L915.81,757.57 L914.38,765.64 L912.83,773.29 L911.16,780.56 L909.36,787.49 L907.45,794.10 L905.41,800.41 L903.25,806.45 L900.96,812.24 L898.55,817.78 L896.00,823.10 L893.32,828.21 L890.51,833.11 L887.56,837.81 L884.48,842.33 L881.25,846.67 L877.87,850.83 L874.34,854.83 L870.67,858.67 L866.83,862.34 L862.83,865.87 L858.67,869.25 L854.33,872.48 L849.81,875.56 L845.11,878.51 L840.21,881.32 L835.10,884.00 L829.78,886.55 L824.24,888.96 L818.45,891.25 L812.41,893.41 L806.10,895.45 L799.49,897.36 L792.56,899.16 L785.29,900.83 L777.64,902.38 L769.57,903.81 L761.02,905.13 L751.94,906.33 L742.23,907.41 L731.81,908.37 L720.52,909.23 L708.17,909.96 L694.46,910.59 L678.95,911.10 L660.85,911.49 L638.60,911.77 L607.95,911.94 L512.00,912.00 L416.05,911.94 L385.40,911.77 L363.15,911.49 L345.05,911.10 L329.54,910.59 L315.83,909.96 L303.48,909.23 L292.19,908.37 L281.77,907.41 L272.06,906.33 L262.98,905.13 L254.43,903.81 L246.36,902.38 L238.71,900.83 L231.44,899.16 L224.51,897.36 L217.90,895.45 L211.59,893.41 L205.55,891.25 L199.76,888.96 L194.22,886.55 L188.90,884.00 L183.79,881.32 L178.89,878.51 L174.19,875.56 L169.67,872.48 L165.33,869.25 L161.17,865.87 L157.17,862.34 L153.33,858.67 L149.66,854.83 L146.13,850.83 L142.75,846.67 L139.52,842.33 L136.44,837.81 L133.49,833.11 L130.68,828.21 L128.00,823.10 L125.45,817.78 L123.04,812.24 L120.75,806.45 L118.59,800.41 L116.55,794.10 L114.64,787.49 L112.84,780.56 L111.17,773.29 L109.62,765.64 L108.19,757.57 L106.87,749.02 L105.67,739.94 L104.59,730.23 L103.63,719.81 L102.77,708.52 L102.04,696.17 L101.41,682.46 L100.90,666.95 L100.51,648.85 L100.23,626.60 L100.06,595.95 L100.00,500.00 L100.06,404.05 L100.23,373.40 L100.51,351.15 L100.90,333.05 L101.41,317.54 L102.04,303.83 L102.77,291.48 L103.63,280.19 L104.59,269.77 L105.67,260.06 L106.87,250.98 L108.19,242.43 L109.62,234.36 L111.17,226.71 L112.84,219.44 L114.64,212.51 L116.55,205.90 L118.59,199.59 L120.75,193.55 L123.04,187.76 L125.45,182.22 L128.00,176.90 L130.68,171.79 L133.49,166.89 L136.44,162.19 L139.52,157.67 L142.75,153.33 L146.13,149.17 L149.66,145.17 L153.33,141.33 L157.17,137.66 L161.17,134.13 L165.33,130.75 L169.67,127.52 L174.19,124.44 L178.89,121.49 L183.79,118.68 L188.90,116.00 L194.22,113.45 L199.76,111.04 L205.55,108.75 L211.59,106.59 L217.90,104.55 L224.51,102.64 L231.44,100.84 L238.71,99.17 L246.36,97.62 L254.43,96.19 L262.98,94.87 L272.06,93.67 L281.77,92.59 L292.19,91.63 L303.48,90.77 L315.83,90.04 L329.54,89.41 L345.05,88.90 L363.15,88.51 L385.40,88.23 L416.05,88.06 L512.00,88.00 L607.95,88.06 L638.60,88.23 L660.85,88.51 L678.95,88.90 L694.46,89.41 L708.17,90.04 L720.52,90.77 L731.81,91.63 L742.23,92.59 L751.94,93.67 L761.02,94.87 L769.57,96.19 L777.64,97.62 L785.29,99.17 L792.56,100.84 L799.49,102.64 L806.10,104.55 L812.41,106.59 L818.45,108.75 L824.24,111.04 L829.78,113.45 L835.10,116.00 L840.21,118.68 L845.11,121.49 L849.81,124.44 L854.33,127.52 L858.67,130.75 L862.83,134.13 L866.83,137.66 L870.67,141.33 L874.34,145.17 L877.87,149.17 L881.25,153.33 L884.48,157.67 L887.56,162.19 L890.51,166.89 L893.32,171.79 L896.00,176.90 L898.55,182.22 L900.96,187.76 L903.25,193.55 L905.41,199.59 L907.45,205.90 L909.36,212.51 L911.16,219.44 L912.83,226.71 L914.38,234.36 L915.81,242.43 L917.13,250.98 L918.33,260.06 L919.41,269.77 L920.37,280.19 L921.23,291.48 L921.96,303.83 L922.59,317.54 L923.10,333.05 L923.49,351.15 L923.77,373.40 L923.94,404.05 Z" fill="url(#abg)"/>
+    <g clip-path="url(#aclip)">
+      <rect width="1024" height="1024" fill="url(#aglow)"/>
+      <g transform="translate(100 88) scale(0.8046875)">
+        <!-- page shadow -->
+        <path d="M318 226 H630 L770 366 V794 Q770 846 718 846 H318 Q266 846 266 794 V278 Q266 226 318 226 Z" fill="#5A1A06" opacity="0.28" transform="translate(10 26)"/>
+        <!-- page -->
+        <path d="M318 196 H630 L770 336 V794 Q770 846 718 846 H318 Q266 846 266 794 V248 Q266 196 318 196 Z" fill="url(#apage)"/>
+        <!-- fold -->
+        <path d="M630 196 V300 Q630 336 666 336 H770 Z" fill="#F6C9A6"/>
+        <path d="M630 196 L770 336 H666 Q630 336 630 300 Z" fill="#FFE4CC" opacity="0.6"/>
+        <!-- text lines -->
+        <rect x="336" y="300" width="214" height="40" rx="20" fill="#F2C6A4"/>
+        <rect x="336" y="384" width="330" height="40" rx="20" fill="#F2C6A4"/>
+        <rect x="336" y="726" width="250" height="40" rx="20" fill="#F2C6A4"/>
+        <!-- active line (the horizontal of the plus) -->
+        <rect x="336" y="535" width="364" height="60" rx="30" fill="#EA580C"/>
+        <!-- caret I-beam (vertical of the plus) -->
+        <g fill="#431407">
+          <rect x="489" y="452" width="56" height="226" rx="14"/>
+          <rect x="445" y="440" width="144" height="40" rx="20"/>
+          <rect x="445" y="650" width="144" height="40" rx="20"/>
+        </g>
+      </g>
+      <!-- subtle top edge highlight -->
+      <path d="M924.00,500.00 L923.94,595.95 L923.77,626.60 L923.49,648.85 L923.10,666.95 L922.59,682.46 L921.96,696.17 L921.23,708.52 L920.37,719.81 L919.41,730.23 L918.33,739.94 L917.13,749.02 L915.81,757.57 L914.38,765.64 L912.83,773.29 L911.16,780.56 L909.36,787.49 L907.45,794.10 L905.41,800.41 L903.25,806.45 L900.96,812.24 L898.55,817.78 L896.00,823.10 L893.32,828.21 L890.51,833.11 L887.56,837.81 L884.48,842.33 L881.25,846.67 L877.87,850.83 L874.34,854.83 L870.67,858.67 L866.83,862.34 L862.83,865.87 L858.67,869.25 L854.33,872.48 L849.81,875.56 L845.11,878.51 L840.21,881.32 L835.10,884.00 L829.78,886.55 L824.24,888.96 L818.45,891.25 L812.41,893.41 L806.10,895.45 L799.49,897.36 L792.56,899.16 L785.29,900.83 L777.64,902.38 L769.57,903.81 L761.02,905.13 L751.94,906.33 L742.23,907.41 L731.81,908.37 L720.52,909.23 L708.17,909.96 L694.46,910.59 L678.95,911.10 L660.85,911.49 L638.60,911.77 L607.95,911.94 L512.00,912.00 L416.05,911.94 L385.40,911.77 L363.15,911.49 L345.05,911.10 L329.54,910.59 L315.83,909.96 L303.48,909.23 L292.19,908.37 L281.77,907.41 L272.06,906.33 L262.98,905.13 L254.43,903.81 L246.36,902.38 L238.71,900.83 L231.44,899.16 L224.51,897.36 L217.90,895.45 L211.59,893.41 L205.55,891.25 L199.76,888.96 L194.22,886.55 L188.90,884.00 L183.79,881.32 L178.89,878.51 L174.19,875.56 L169.67,872.48 L165.33,869.25 L161.17,865.87 L157.17,862.34 L153.33,858.67 L149.66,854.83 L146.13,850.83 L142.75,846.67 L139.52,842.33 L136.44,837.81 L133.49,833.11 L130.68,828.21 L128.00,823.10 L125.45,817.78 L123.04,812.24 L120.75,806.45 L118.59,800.41 L116.55,794.10 L114.64,787.49 L112.84,780.56 L111.17,773.29 L109.62,765.64 L108.19,757.57 L106.87,749.02 L105.67,739.94 L104.59,730.23 L103.63,719.81 L102.77,708.52 L102.04,696.17 L101.41,682.46 L100.90,666.95 L100.51,648.85 L100.23,626.60 L100.06,595.95 L100.00,500.00 L100.06,404.05 L100.23,373.40 L100.51,351.15 L100.90,333.05 L101.41,317.54 L102.04,303.83 L102.77,291.48 L103.63,280.19 L104.59,269.77 L105.67,260.06 L106.87,250.98 L108.19,242.43 L109.62,234.36 L111.17,226.71 L112.84,219.44 L114.64,212.51 L116.55,205.90 L118.59,199.59 L120.75,193.55 L123.04,187.76 L125.45,182.22 L128.00,176.90 L130.68,171.79 L133.49,166.89 L136.44,162.19 L139.52,157.67 L142.75,153.33 L146.13,149.17 L149.66,145.17 L153.33,141.33 L157.17,137.66 L161.17,134.13 L165.33,130.75 L169.67,127.52 L174.19,124.44 L178.89,121.49 L183.79,118.68 L188.90,116.00 L194.22,113.45 L199.76,111.04 L205.55,108.75 L211.59,106.59 L217.90,104.55 L224.51,102.64 L231.44,100.84 L238.71,99.17 L246.36,97.62 L254.43,96.19 L262.98,94.87 L272.06,93.67 L281.77,92.59 L292.19,91.63 L303.48,90.77 L315.83,90.04 L329.54,89.41 L345.05,88.90 L363.15,88.51 L385.40,88.23 L416.05,88.06 L512.00,88.00 L607.95,88.06 L638.60,88.23 L660.85,88.51 L678.95,88.90 L694.46,89.41 L708.17,90.04 L720.52,90.77 L731.81,91.63 L742.23,92.59 L751.94,93.67 L761.02,94.87 L769.57,96.19 L777.64,97.62 L785.29,99.17 L792.56,100.84 L799.49,102.64 L806.10,104.55 L812.41,106.59 L818.45,108.75 L824.24,111.04 L829.78,113.45 L835.10,116.00 L840.21,118.68 L845.11,121.49 L849.81,124.44 L854.33,127.52 L858.67,130.75 L862.83,134.13 L866.83,137.66 L870.67,141.33 L874.34,145.17 L877.87,149.17 L881.25,153.33 L884.48,157.67 L887.56,162.19 L890.51,166.89 L893.32,171.79 L896.00,176.90 L898.55,182.22 L900.96,187.76 L903.25,193.55 L905.41,199.59 L907.45,205.90 L909.36,212.51 L911.16,219.44 L912.83,226.71 L914.38,234.36 L915.81,242.43 L917.13,250.98 L918.33,260.06 L919.41,269.77 L920.37,280.19 L921.23,291.48 L921.96,303.83 L922.59,317.54 L923.10,333.05 L923.49,351.15 L923.77,373.40 L923.94,404.05 Z" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="3"/>
+    </g>
+  </g>
+</svg>
+  <h1>RustNotepad <span>· Mockup giao diện v1</span></h1>
+  <div class="spacer"></div>
+  <div class="seg" id="scenes">
+    <button data-s="editor" class="on">Soạn thảo</button>
+    <button data-s="palette">Command palette</button>
+    <button data-s="find">Tìm trong thư mục</button>
+    <button data-s="viet">Tiếng Việt & công cụ</button>
+    <button data-s="diff">So sánh file</button>
+    <button data-s="md">Xem Markdown</button>
+  </div>
+  <div class="seg" id="themes">
+    <button data-t="dark" class="on">Tối</button>
+    <button data-t="light">Sáng</button>
+  </div>
+</header>
+<p class="caption" id="caption"></p>
+
+<div class="stage">
+  <div class="win" id="win">
+    <!-- Title bar -->
+    <div class="titlebar">
+      <div class="lights"><i></i><i></i><i></i></div>
+      <div class="title" id="title"></div>
+      <div class="tb-icons">
+        <span class="on" title="Thanh bên"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 2.5v11"/></svg></span>
+        <span title="Chia đôi"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M8 2.5v11"/></svg></span>
+        <span title="Tìm"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg></span>
+        <span title="Công cụ"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4h12M2 8h8M2 12h10"/></svg></span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs" id="tabs"></div>
+
+    <!-- Body -->
+    <div class="body">
+      <aside class="side">
+        <!-- explorer -->
+        <div data-scene="editor palette viet diff md">
+          <h4><span>THƯ MỤC</span><span>⋯</span></h4>
+          <div class="tree" id="tree"></div>
+          <div class="sep"></div>
+          <h4><span>ĐANG MỞ</span><span>4</span></h4>
+          <div class="tree">
+            <div><span class="fi" style="background:#e5631c">RS</span>main.rs</div>
+            <div><span class="fi" style="background:#4b8fe0">MD</span>ghi-chu.md <span style="margin-left:auto;color:var(--accent)">●</span></div>
+            <div><span class="fi" style="background:#c9a227">{}</span>config.json</div>
+            <div><span class="fi" style="background:#6f7a86">LOG</span>server.log</div>
+          </div>
+        </div>
+        <!-- search -->
+        <div data-scene="find">
+          <h4><span>TÌM TRONG THƯ MỤC</span><span>⋯</span></h4>
+          <div class="search">
+            <div class="in focus mono">encoding<span class="opts"><i>Aa</i><i class="on">ab</i><i class="on">.*</i></span></div>
+            <div class="in mono" style="color:var(--muted)">Thay bằng…</div>
+            <div class="in" style="color:var(--muted)">Thư mục: <span class="mono" style="color:var(--text)">~/dev/rustnotepad</span></div>
+            <div class="in mono" style="color:var(--muted)">*.rs, *.toml · bỏ qua target/</div>
+          </div>
+          <div class="summary">14 kết quả trong 4 file · 18 ms</div>
+          <div class="res">
+            <div class="file"><span class="fi" style="background:#e5631c;width:14px;height:14px;border-radius:3px;font-size:8.5px;color:#fff;display:grid;place-items:center;font-weight:700">RS</span>main.rs<em>6</em></div>
+            <div class="hit">2 &nbsp;use <mark>encoding</mark>_rs::WINDOWS_1258;</div>
+            <div class="hit on">7 &nbsp;let <mark>encoding</mark> = detect_<mark>encoding</mark>(&amp;bytes);</div>
+            <div class="hit">8 &nbsp;let (text, _, had_errors) = <mark>encoding</mark>.decode…</div>
+            <div class="hit">17 &nbsp;<mark>encoding</mark>,</div>
+            <div class="file"><span class="fi" style="background:#e5631c;width:14px;height:14px;border-radius:3px;font-size:8.5px;color:#fff;display:grid;place-items:center;font-weight:700">RS</span>encoding.rs<em>5</em></div>
+            <div class="hit">1 &nbsp;pub mod <mark>encoding</mark>;</div>
+            <div class="hit">14 &nbsp;pub fn to_utf8(<mark>encoding</mark>: &amp;Encoding…</div>
+            <div class="hit">31 &nbsp;// TCVN3, VNI → Unicode <mark>encoding</mark> map</div>
+            <div class="file"><span class="fi" style="background:#c9a227;width:14px;height:14px;border-radius:3px;font-size:8.5px;color:#fff;display:grid;place-items:center;font-weight:700">{}</span>Cargo.toml<em>2</em></div>
+            <div class="hit">9 &nbsp;<mark>encoding</mark>_rs = "0.8"</div>
+            <div class="file"><span class="fi" style="background:#e5631c;width:14px;height:14px;border-radius:3px;font-size:8.5px;color:#fff;display:grid;place-items:center;font-weight:700">RS</span>search.rs<em>1</em></div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="main" id="main">
+        <!-- single editor pane -->
+        <div class="pane" data-scene="editor palette find viet">
+          <div class="gutter mono" id="gutter"></div>
+          <div class="code mono" id="code"></div>
+          <div class="minimap" id="minimap"><div class="view"></div></div>
+          <div class="findbar" data-scene="editor">
+            <div class="row"><div class="in focus mono">encoding</div><span class="cnt">2 / 6</span><span class="b">Aa</span><span class="b">ab</span><span class="b">.*</span></div>
+            <div class="row"><div class="in mono" style="color:var(--muted)">Thay bằng</div><span class="b">Thay</span><span class="b">Thay hết</span></div>
+          </div>
+        </div>
+
+        <!-- diff -->
+        <div class="split" data-scene="diff">
+          <div class="wrapcol">
+            <div class="phead"><b>config.json</b> · bản đã lưu (hôm qua) <span class="pill" style="background:var(--del);color:var(--del-s)">−3</span></div>
+            <div class="pane nomap"><div class="gutter mono" id="dg1"></div><div class="code mono" id="dc1" style="padding-left:12px"></div></div>
+          </div>
+          <div class="wrapcol">
+            <div class="phead"><b>config.json</b> · đang sửa <span class="pill" style="background:var(--add);color:var(--add-s)">+5</span><span style="margin-left:auto">↑ ↓ chuyển thay đổi · 3 khối</span></div>
+            <div class="pane nomap"><div class="gutter mono" id="dg2"></div><div class="code mono" id="dc2" style="padding-left:12px"></div></div>
+          </div>
+        </div>
+
+        <!-- markdown preview -->
+        <div class="split" data-scene="md">
+          <div class="wrapcol">
+            <div class="phead"><b>ghi-chu.md</b> · nguồn</div>
+            <div class="pane nomap"><div class="gutter mono" id="mg"></div><div class="code mono" id="mc"></div></div>
+          </div>
+          <div class="wrapcol">
+            <div class="phead"><b>Xem trước</b> · cuộn theo nguồn</div>
+            <div class="preview">
+              <h1>Ghi chú họp dự án, 20/12</h1>
+              <h2>Việc cần làm</h2>
+              <ul>
+                <li class="done"><i class="ok">✓</i><span>Chốt tên app: <b>RustNotepad</b></span></li>
+                <li class="done"><i class="ok">✓</i><span>Làm logo</span></li>
+                <li><i></i><span>Làm mockup giao diện</span></li>
+                <li><i></i><span>Dựng khung Tauri + CodeMirror</span></li>
+              </ul>
+              <h2>Ghi chú</h2>
+              <p style="margin:0">Văn bản cũ gửi sang bị lỗi font TCVN3:</p>
+              <blockquote>Cộng hoà xã hội chủ nghĩa Việt Nam</blockquote>
+              <p style="margin:0">Đã sửa bằng <b>Công cụ › Tiếng Việt › TCVN3 → Unicode</b>.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- bottom tools panel (viet scene) -->
+        <div class="panel" data-scene="viet">
+          <div class="ptabs"><span class="on">Hộp công cụ</span><span>Kết quả tìm</span><span>Nhật ký</span><span style="margin-left:auto">⌥T để mở / đóng</span></div>
+          <div class="tools">
+            <div class="tcard"><h5>Tiếng Việt</h5><div>TCVN3 → Unicode<kbd>⌃⌥3</kbd></div><div>VNI-Windows → Unicode</div><div>Chuẩn hoá NFC<kbd>⌃⌥N</kbd></div><div>Bỏ dấu · tạo slug</div></div>
+            <div class="tcard"><h5>Dòng</h5><div>Sắp xếp A → Z<kbd>F9</kbd></div><div>Xoá dòng trùng</div><div>Xoá dòng trống</div><div>Trim cuối dòng</div></div>
+            <div class="tcard"><h5>Chuyển đổi</h5><div>Base64 mã hoá / giải</div><div>URL encode / decode</div><div>camelCase · snake_case</div><div>JWT decode</div></div>
+            <div class="tcard"><h5>Dữ liệu</h5><div>Format JSON<kbd>⌥⇧F</kbd></div><div>Minify JSON / XML</div><div>SHA-256 · MD5 · UUID</div><div>Tính biểu thức<kbd>⌘=</kbd></div></div>
+          </div>
+        </div>
+
+        <!-- context menu (viet scene) -->
+        <div data-scene="viet">
+          <div class="ctx" style="left:150px; top:238px;">
+            <div>Cắt<kbd>⌘X</kbd></div><div>Sao chép<kbd>⌘C</kbd></div><div>Dán<kbd>⌘V</kbd></div>
+            <hr>
+            <div class="on">Tiếng Việt<kbd>▸</kbd></div>
+            <div>Đổi kiểu chữ<kbd>▸</kbd></div>
+            <div>Mã hoá / giải mã<kbd>▸</kbd></div>
+            <div>Dòng<kbd>▸</kbd></div>
+          </div>
+          <div class="ctx" style="left:376px; top:250px;">
+            <div class="h">Bảng mã cũ</div>
+            <div class="on">TCVN3 (ABC) → Unicode<kbd>⌃⌥3</kbd></div>
+            <div>VNI-Windows → Unicode</div>
+            <div>Unicode → TCVN3</div>
+            <hr>
+            <div class="h">Chuẩn hoá</div>
+            <div>Unicode dựng sẵn (NFC)<kbd>⌃⌥N</kbd></div>
+            <div>Unicode tổ hợp (NFD)</div>
+            <hr>
+            <div>Bỏ dấu tiếng Việt</div>
+            <div>Tạo slug URL</div>
+            <div>Đếm từ & ký tự</div>
+          </div>
+          <div class="toast"><span style="color:#3fcf5a">✓</span> Đã chuẩn hoá 12 dòng sang NFC · tìm kiếm giờ khớp đúng <u>Hoàn tác</u></div>
+        </div>
+
+        <!-- command palette -->
+        <div class="palette" data-scene="palette">
+          <div class="q"><span class="gt">›</span><span>tieng viet<span class="caret"></span></span></div>
+          <div class="list">
+            <div class="grp">Tiếng Việt</div>
+            <div class="it on"><span class="cat">Tiếng Việt:</span><span>Chuyển <u>TCVN3</u> → Unicode</span><kbd>⌃⌥3</kbd></div>
+            <div class="it"><span class="cat">Tiếng Việt:</span><span>Chuẩn hoá Unicode (NFC)</span><kbd>⌃⌥N</kbd></div>
+            <div class="it"><span class="cat">Tiếng Việt:</span><span>Bỏ dấu</span></div>
+            <div class="it"><span class="cat">Tiếng Việt:</span><span>Tạo slug URL</span></div>
+            <div class="grp">Gần đây</div>
+            <div class="it"><span class="cat">Encoding:</span><span>Mở lại với bảng mã Windows-1258</span></div>
+            <div class="it"><span class="cat">Dòng:</span><span>Xoá dòng trùng</span><kbd>⌥⇧D</kbd></div>
+            <div class="it"><span class="cat">JSON:</span><span>Format tài liệu</span><kbd>⌥⇧F</kbd></div>
+          </div>
+          <div class="foot"><span>↑↓ chọn</span><span>↵ chạy</span><span>⌘P đi tới file</span><span>: đi tới dòng</span><span style="margin-left:auto">@ ký hiệu</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Status bar -->
+    <div class="status" id="status"></div>
+  </div>
+</div>
+
+<script>
+/* ---------- Content ---------- */
+const RUST = `use std::fs;
+use encoding_rs::WINDOWS_1258;
+
+/// Mở file và tự nhận diện bảng mã
+pub fn open_file(path: &str) -> Result<Document, Error> {
+    let bytes = fs::read(path)?;
+    let encoding = detect_encoding(&bytes);
+    let (text, _, had_errors) = encoding.decode(&bytes);
+
+    if had_errors {
+        log::warn!("Có ký tự không đọc được: {}", path);
+    }
+
+    Ok(Document {
+        path: path.into(),
+        text: text.into_owned(),
+        encoding,
+        line_ending: LineEnding::detect(&text),
+        dirty: false,
+    })
+}
+
+fn detect_encoding(bytes: &[u8]) -> &'static Encoding {
+    let mut det = chardetng::EncodingDetector::new();
+    det.feed(bytes, true);
+    det.guess(None, true)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn reads_vietnamese_1258() {
+        let doc = open_file("fixtures/tcvn.txt").unwrap();
+        assert_eq!(doc.encoding, WINDOWS_1258);
+    }
+}`;
+
+const MD = `# Ghi chú họp dự án, 20/12
+
+## Việc cần làm
+- [x] Chốt tên app: **RustNotepad**
+- [x] Làm logo
+- [ ] Làm mockup giao diện
+- [ ] Dựng khung Tauri + CodeMirror
+
+## Ghi chú
+Văn bản cũ gửi sang bị lỗi font TCVN3:
+> Céng hoµ x· héi chñ nghÜa ViÖt Nam
+
+Đã sửa bằng **Công cụ › Tiếng Việt › TCVN3 → Unicode**.
+Tên file copy từ Finder (NFD): Báo cáo.docx
+Tên file gõ tay (NFC):         Báo cáo.docx
+→ Chuẩn hoá NFC để tìm kiếm khớp nhau.`;
+
+const DIFF_L = [
+  ['', '{'],
+  ['', '  "theme": "auto",'],
+  ['del', '  "fontSize": 13,'],
+  ['', '  "tabSize": 4,'],
+  ['del', '  "wordWrap": false,'],
+  ['pad', ''],
+  ['pad', ''],
+  ['', '  "restoreSession": true,'],
+  ['', '  "encoding": {'],
+  ['del', '    "default": "utf-8"'],
+  ['pad', ''],
+  ['', '  },'],
+  ['', '  "cli": "rnp"'],
+  ['', '}'],
+];
+const DIFF_R = [
+  ['', '{'],
+  ['', '  "theme": "auto",'],
+  ['add', '  "fontSize": <ins>14</ins>,'],
+  ['', '  "tabSize": 4,'],
+  ['add', '  "wordWrap": <ins>true</ins>,'],
+  ['add', '  "minimap": true,'],
+  ['add', '  "vimMode": false,'],
+  ['', '  "restoreSession": true,'],
+  ['', '  "encoding": {'],
+  ['add', '    "default": "utf-8"<ins>,</ins>'],
+  ['add', '    "autoDetect": true'],
+  ['', '  },'],
+  ['', '  "cli": "rnp"'],
+  ['', '}'],
+];
+
+/* ---------- Tiny highlighters ---------- */
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const KW = new Set('use pub fn let mut if else return mod struct impl for in match true false Ok Err Some None as self Self static mod'.split(' '));
+function hlRust(line) {
+  if (/^\s*\/\//.test(line)) return `<span class="tok-c">${esc(line)}</span>`;
+  const re = /("(?:[^"\\]|\\.)*")|(#\[[^\]]*\])|('static)|\b([A-Za-z_][A-Za-z0-9_]*!)|\b(\d+)\b|\b([A-Za-z_][A-Za-z0-9_]*)\b(?=\s*\()|\b([A-Z][A-Za-z0-9_]*)\b|\b([a-z_]+)\b/g;
+  let out = '', last = 0, m;
+  while ((m = re.exec(line))) {
+    out += esc(line.slice(last, m.index));
+    const [t, str, attr, life, mac, num, fn, ty, word] = m;
+    if (str) out += `<span class="tok-s">${esc(t)}</span>`;
+    else if (attr) out += `<span class="tok-m">${esc(t)}</span>`;
+    else if (life) out += `<span class="tok-k">${t}</span>`;
+    else if (mac) out += `<span class="tok-m">${t}</span>`;
+    else if (num) out += `<span class="tok-n">${t}</span>`;
+    else if (fn) out += KW.has(fn) ? `<span class="tok-k">${t}</span>` : `<span class="tok-f">${t}</span>`;
+    else if (ty) out += KW.has(ty) ? `<span class="tok-k">${t}</span>` : `<span class="tok-t">${t}</span>`;
+    else if (word) out += KW.has(word) ? `<span class="tok-k">${t}</span>` : t;
+    last = m.index + t.length;
+  }
+  return out + esc(line.slice(last));
+}
+function hlMd(line) {
+  if (/^#{1,6} /.test(line)) return `<span class="tok-h">${esc(line)}</span>`;
+  let h = esc(line)
+    .replace(/^(&gt; )(.*)$/, '<span class="tok-b">$1</span><span class="tok-s">$2</span>')
+    .replace(/^- \[(x| )\]/, (m, c) => `<span class="tok-k">-</span> <span class="tok-b">[${c}]</span>`)
+    .replace(/\*\*(.+?)\*\*/g, '<span class="tok-b">**</span><b>$1</b><span class="tok-b">**</span>')
+    .replace(/^(→)/, '<span class="tok-k">$1</span>');
+  return h;
+}
+function hlJson(line) {
+  return esc(line)
+    .replace(/&lt;ins&gt;(.*?)&lt;\/ins&gt;/g, '\u0001$1\u0002')
+    .replace(/("[^"]*")(\s*:)/g, '<span class="tok-f">$1</span>$2')
+    .replace(/:\s*("[^"]*")/g, ': <span class="tok-s">$1</span>')
+    .replace(/\b(true|false|null)\b/g, '<span class="tok-k">$1</span>')
+    .replace(/\b(\d+)\b/g, '<span class="tok-n">$1</span>')
+    .replace(/\u0001(.*?)\u0002/g, '<span class="wd">$1</span>');
+}
+
+/* ---------- Render ---------- */
+function renderEditor(scene) {
+  const isMd = scene === 'viet';
+  const src = isMd ? MD : RUST;
+  const lines = src.split('\n');
+  const curLine = isMd ? 11 : 7;
+  const g = [], c = [];
+  lines.forEach((l, i) => {
+    const n = i + 1;
+    const cls = [n === curLine ? 'cur' : '', (!isMd && [5, 10, 14, 23, 28, 30].includes(n)) ? 'fold' : '', (!isMd && n === 23) || (isMd && n === 3) ? 'bm' : ''].join(' ');
+    g.push(`<div class="${cls}">${n}</div>`);
+    let h = isMd ? hlMd(l) : hlRust(l);
+    if (!isMd && scene === 'editor') {
+      // mark-all occurrences of "encoding" (not inside identifiers like encoding_rs / detect_encoding)
+      h = h.replace(/(^|[^_A-Za-z])(encoding)(?![_A-Za-z])/g, '$1<span class="mk">$2</span>');
+      if (n === 7) h = h.replace('<span class="mk">encoding</span>', '<span class="mk sel">encoding</span><span class="caret"></span>');
+    }
+    if (!isMd && scene === 'find' && n === 7) h = h.replace(/(^|[^_A-Za-z])(encoding)(?![_A-Za-z])/, '$1<span class="mk sel">$2</span>');
+    if (!isMd && scene === 'palette' && n === 7) h = h + '<span class="caret"></span>';
+    if (isMd && n === 11) h = `<span class="tok-b">&gt; </span><span class="sel">${esc(l.slice(2))}</span><span class="caret"></span>`;
+    if (isMd && (n === 14 || n === 15)) h = h.replace(/(Báo cáo\.docx)/, '<span class="mk">$1</span>');
+    c.push(`<div class="ln ${n === curLine ? 'cur' : ''}">${h || ' '}</div>`);
+  });
+  document.getElementById('gutter').innerHTML = g.join('');
+  document.getElementById('code').innerHTML = c.join('');
+  const mm = document.getElementById('minimap');
+  mm.querySelectorAll('i').forEach(e => e.remove());
+  const extra = isMd ? lines : lines.concat(lines, lines.slice(0, 20));
+  extra.forEach(l => {
+    const i = document.createElement('i');
+    const ind = (l.match(/^\s*/)[0].length) * 1.6;
+    i.style.marginLeft = ind + 'px';
+    i.style.width = Math.min(66 - ind, l.trim().length * 1.25) + 'px';
+    if (/^\s*(\/\/|#)/.test(l)) i.style.opacity = .3;
+    mm.appendChild(i);
+  });
+}
+function renderDiff() {
+  const side = (rows, gid, cid) => {
+    let n = 0;
+    document.getElementById(gid).innerHTML = rows.map(([k]) => `<div>${k === 'pad' ? '&nbsp;' : ++n}</div>`).join('');
+    document.getElementById(cid).innerHTML = rows.map(([k, t]) => `<div class="ln ${k}">${k === 'pad' ? '&nbsp;' : hlJson(t)}</div>`).join('');
+  };
+  side(DIFF_L, 'dg1', 'dc1');
+  side(DIFF_R, 'dg2', 'dc2');
+  document.querySelectorAll('#dc1 .ln.del').forEach(e => e.innerHTML = e.innerHTML.replace(/(<span class="tok-n">13<\/span>|<span class="tok-k">false<\/span>)/, '<span class="wdd">$1</span>'));
+}
+function renderMd() {
+  const lines = MD.split('\n');
+  document.getElementById('mg').innerHTML = lines.map((_, i) => `<div>${i + 1}</div>`).join('');
+  document.getElementById('mc').innerHTML = lines.map(l => `<div class="ln" style="padding-left:12px">${hlMd(l) || ' '}</div>`).join('');
+}
+
+const TREE = [
+  ['dir', 0, '▾', 'rustnotepad'],
+  ['dir', 1, '▾', 'src'],
+  ['f', 2, 'RS', 'main.rs', '#e5631c', 'main'],
+  ['f', 2, 'RS', 'editor.rs', '#e5631c'],
+  ['f', 2, 'RS', 'encoding.rs', '#e5631c'],
+  ['f', 2, 'RS', 'search.rs', '#e5631c'],
+  ['f', 2, 'RS', 'session.rs', '#e5631c'],
+  ['dir', 1, '▸', 'ui'],
+  ['dir', 1, '▸', 'fixtures'],
+  ['f', 1, '{}', 'Cargo.toml', '#c9a227'],
+  ['f', 1, '{}', 'config.json', '#c9a227', 'config'],
+  ['f', 1, 'MD', 'ROADMAP.md', '#4b8fe0'],
+  ['f', 1, 'MD', 'ghi-chu.md', '#4b8fe0', 'md'],
+  ['f', 1, 'LOG', 'server.log', '#6f7a86'],
+];
+function renderTree(scene) {
+  const active = { editor: 'main', palette: 'main', find: 'main', viet: 'md', md: 'md', diff: 'config' }[scene];
+  document.getElementById('tree').innerHTML = TREE.map(([k, ind, a, name, col, key]) =>
+    k === 'dir'
+      ? `<div class="dir i${ind}"><span class="chev">${a}</span>${name}</div>`
+      : `<div class="i${ind} ${key === active ? 'on' : ''}"><span class="fi" style="background:${col}">${a}</span>${name}</div>`
+  ).join('');
+}
+
+const SCENES = {
+  editor: {
+    title: '<b>main.rs</b> — rustnotepad', tab: 0,
+    status: ['Dòng 7, Cột 17', '6 vùng khớp', '|', 'UTF-8', 'LF', 'Rust', 'Dấu cách: 4'],
+    caption: '<b>Màn hình soạn thảo chính.</b> Thanh bên là cây thư mục, có tab, minimap, thanh tìm nhanh (⌘F) nổi góc phải. Bôi một từ thì tất cả chỗ trùng được đánh dấu (Mark All). Thanh trạng thái hiện encoding, kiểu xuống dòng, ngôn ngữ; bấm vào để đổi.'
+  },
+  palette: {
+    title: '<b>main.rs</b> — rustnotepad', tab: 0,
+    status: ['Dòng 7, Cột 52', '|', 'UTF-8', 'LF', 'Rust', 'Dấu cách: 4'],
+    caption: '<b>Command palette (⌘⇧P).</b> Gõ không dấu vẫn tìm ra lệnh có dấu ("tieng viet" khớp "Tiếng Việt"). Mọi công cụ text đều chạy được từ đây, không cần nhớ menu. ⌘P để đi tới file, ":" để nhảy dòng.'
+  },
+  find: {
+    title: '<b>Tìm trong thư mục</b> — rustnotepad', tab: 0,
+    status: ['Dòng 7, Cột 17', '14 kết quả · 4 file', '|', 'UTF-8', 'LF', 'Rust', 'Dấu cách: 4'],
+    caption: '<b>Find in Files (⌘⇧F).</b> Tìm theo regex, cả từ, phân biệt hoa thường; lọc theo đuôi file và tự bỏ qua thư mục trong .gitignore. Chạy bằng thư viện của ripgrep nên rất nhanh. Bấm một kết quả là nhảy tới dòng đó.'
+  },
+  viet: {
+    title: '<b>ghi-chu.md</b> — đã sửa', tab: 1,
+    status: ['Dòng 11, Cột 37', 'Đã chọn 34 ký tự', '|', 'UTF-8', 'LF', 'Markdown', '128 từ'],
+    caption: '<b>Tiếng Việt và hộp công cụ.</b> Chuột phải để chuyển TCVN3/VNI sang Unicode, chuẩn hoá NFC/NFD, bỏ dấu, tạo slug. Hộp công cụ phía dưới (⌥T) gom các lệnh dòng, chuyển đổi, JSON, hash. Mọi thao tác đều hoàn tác được.'
+  },
+  diff: {
+    title: '<b>So sánh</b> config.json — rustnotepad', tab: 2,
+    status: ['3 khối thay đổi', '+5 −3', '|', 'UTF-8', 'LF', 'JSON', 'Dấu cách: 2'],
+    caption: '<b>So sánh file.</b> Đặt hai bản cạnh nhau, tô màu dòng thêm/xoá và cả từng chữ thay đổi. So sánh được bản đang sửa với bản đã lưu, hoặc hai file bất kỳ (kéo thả file thứ hai vào).'
+  },
+  md: {
+    title: '<b>ghi-chu.md</b> — xem trước', tab: 1,
+    status: ['Dòng 1, Cột 1', '|', 'UTF-8', 'LF', 'Markdown', '128 từ'],
+    caption: '<b>Xem trước Markdown.</b> Chia đôi màn hình, bên phải cập nhật ngay khi gõ và cuộn theo bên trái. Checkbox bấm được trực tiếp trên bản xem trước.'
+  },
+};
+const TABS = [
+  ['RS', '#e5631c', 'main.rs', 'x'],
+  ['MD', '#4b8fe0', 'ghi-chu.md', 'dot'],
+  ['{}', '#c9a227', 'config.json', 'x'],
+  ['LOG', '#6f7a86', 'server.log', 'live'],
+];
+
+function setScene(s) {
+  const sc = SCENES[s];
+  document.querySelectorAll('#scenes button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+  document.querySelectorAll('[data-scene]').forEach(e => {
+    if (e.dataset.scene.split(' ').includes(s)) e.removeAttribute('data-show');
+    else e.setAttribute('data-show', '');
+  });
+  document.getElementById('title').innerHTML = sc.title;
+  document.getElementById('caption').innerHTML = sc.caption;
+  document.getElementById('tabs').innerHTML = TABS.map(([ic, col, name, extra], i) =>
+    `<div class="tab ${i === sc.tab ? 'on' : ''}"><span class="fi" style="background:${col}">${ic}</span>${name}${
+      extra === 'dot' ? '<span class="dot"></span>' : extra === 'live' ? '<span class="live">● theo dõi</span>' : '<span class="x">×</span>'}</div>`
+  ).join('') + '<div class="plus">+</div>';
+  const st = sc.status.map(x => x === '|' ? '<span class="grow"></span>' : `<span>${x}</span>`).join('');
+  document.getElementById('status').innerHTML =
+    `<span class="acc">⎇ main</span>` + st + `<span class="live">● Phiên đã lưu</span>`;
+  renderTree(s);
+  if (['editor', 'palette', 'find', 'viet'].includes(s)) renderEditor(s);
+}
+function setTheme(t) {
+  document.body.classList.remove('theme-dark', 'theme-light');
+  document.getElementById('win').className = 'win theme-' + t;
+  document.body.classList.add('theme-dark');
+  document.querySelectorAll('#themes button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+}
+document.getElementById('scenes').onclick = e => e.target.dataset.s && setScene(e.target.dataset.s);
+document.getElementById('themes').onclick = e => e.target.dataset.t && setTheme(e.target.dataset.t);
+renderDiff();
+renderMd();
+setTheme('dark');
+setScene(location.hash.slice(1) in SCENES ? location.hash.slice(1) : 'editor');
+</script>
+</body>
+</html>

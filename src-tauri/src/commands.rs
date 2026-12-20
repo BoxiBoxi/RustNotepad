@@ -1,0 +1,62 @@
+//! Các lệnh giao diện gọi qua `invoke`.
+
+use crate::{document, session, text_tools, PendingFiles};
+use tauri::{AppHandle, State};
+
+#[tauri::command]
+pub fn open_file(path: String) -> Result<document::OpenedDoc, String> {
+    document::open(&path, None)
+}
+
+#[tauri::command]
+pub fn reopen_with_encoding(path: String, encoding: String) -> Result<document::OpenedDoc, String> {
+    document::open(&path, Some(&encoding))
+}
+
+#[tauri::command]
+pub fn save_file(
+    path: String,
+    text: String,
+    encoding: String,
+    bom: bool,
+    line_ending: String,
+) -> Result<(), String> {
+    document::save(&path, &text, &encoding, bom, &line_ending)
+}
+
+#[tauri::command]
+pub fn read_dir(path: String) -> Result<Vec<document::DirEntry>, String> {
+    document::list_dir(&path)
+}
+
+#[tauri::command]
+pub fn path_kind(path: String) -> &'static str {
+    let p = std::path::Path::new(&path);
+    if p.is_dir() {
+        "dir"
+    } else if p.is_file() {
+        "file"
+    } else {
+        "missing"
+    }
+}
+
+#[tauri::command]
+pub fn load_session(app: AppHandle) -> Result<Option<String>, String> {
+    session::load(&app)
+}
+
+#[tauri::command]
+pub fn save_session(app: AppHandle, data: String) -> Result<(), String> {
+    session::save(&app, &data)
+}
+
+#[tauri::command]
+pub fn take_pending_files(state: State<PendingFiles>) -> Vec<String> {
+    std::mem::take(&mut *state.0.lock().unwrap())
+}
+
+#[tauri::command]
+pub fn transform_text(tool: String, text: String) -> Result<String, String> {
+    text_tools::transform(&tool, &text)
+}

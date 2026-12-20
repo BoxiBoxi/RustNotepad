@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RustNotepad</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Chỉ hiện trên macOS (thanh tiêu đề trong suốt, nút đèn giao thông nằm đè lên) -->
+      <header id="titlebar" data-tauri-drag-region>
+        <div id="win-title" class="title">RustNotepad</div>
+        <div class="tb-icons">
+          <button id="btn-sidebar" title="Ẩn/hiện thanh bên (⌘B)">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 2.5v11"/></svg>
+          </button>
+          <button id="btn-palette" title="Bảng lệnh (⌘⇧P)">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 4h12M2 8h8M2 12h10"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="body">
+        <aside id="sidebar">
+          <section>
+            <h4><span>THƯ MỤC</span><button id="btn-open-folder" title="Mở thư mục">+</button></h4>
+            <div id="tree" class="tree"></div>
+          </section>
+          <div class="sep"></div>
+          <section>
+            <h4><span>ĐANG MỞ</span><span id="open-count"></span></h4>
+            <div id="open-list" class="tree"></div>
+          </section>
+        </aside>
+        <main id="main">
+          <nav id="tabs"></nav>
+          <div id="editor"></div>
+        </main>
+      </div>
+
+      <footer id="status"></footer>
+    </div>
+
+    <div id="palette" hidden>
+      <div class="box">
+        <input id="palette-input" spellcheck="false" autocomplete="off" />
+        <div id="palette-list"></div>
+        <div class="foot"><span>↑↓ chọn</span><span>↵ chạy</span><span>esc đóng</span></div>
+      </div>
+    </div>
+    <div id="toast" hidden></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

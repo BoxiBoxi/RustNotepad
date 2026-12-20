@@ -1,0 +1,104 @@
+<p align="center"><img src="design/logo/icon-macos.svg" width="112" alt="RustNotepad"></p>
+
+<h1 align="center">RustNotepad</h1>
+
+<p align="center">Text editor nhẹ, miễn phí, đa nền tảng (ưu tiên macOS). Có sẵn bộ công cụ xử lý text và tiện ích tiếng Việt.</p>
+
+---
+
+Viết bằng **Tauri 2** (lõi Rust) và **CodeMirror 6**. Gõ tiếng Việt (Telex/VNI) chạy chuẩn trên Mac vì editor dùng WebKit của hệ điều hành.
+
+## Đã có trong v0.1 (khung app)
+
+- Tab, mở / lưu / lưu thành, kéo thả file hoặc thư mục vào cửa sổ, mở file từ Finder hoặc dòng lệnh
+- Nhận diện bảng mã khi mở (BOM → UTF-8 → đoán bằng `chardetng`), giữ nguyên bảng mã, BOM và kiểu xuống dòng khi lưu; đổi bảng mã khi lưu hoặc mở lại với bảng mã khác (có Windows-1258)
+- Lưu file an toàn (ghi file tạm rồi đổi tên, giữ quyền file và symlink)
+- **Khôi phục phiên**: tắt app vẫn giữ tab và nội dung chưa lưu
+- Tô màu cú pháp cho khoảng 100 ngôn ngữ, thu gọn code, multi-cursor (`⌘D`), chọn theo cột (Alt + kéo chuột)
+- Tìm / thay (regex, hoa thường, cả từ), đi tới dòng, đánh dấu mọi chỗ trùng với từ đang chọn
+- **Bảng lệnh** `⌘⇧P` (gõ không dấu vẫn tìm ra lệnh có dấu), **Đi tới file** `⌘P`
+- Công cụ text chạy bằng Rust: sắp xếp dòng, xoá dòng trùng/trống, đổi kiểu chữ (camelCase, snake_case…), Base64, URL, JSON format/minify, chuẩn hoá Unicode NFC/NFD, bỏ dấu tiếng Việt, tạo slug
+- Thanh bên có cây thư mục và danh sách tab đang mở; thanh trạng thái hiện dòng/cột, số từ, bảng mã, kiểu xuống dòng, ngôn ngữ (bấm vào để đổi)
+- Giao diện sáng / tối theo hệ thống hoặc chọn tay, phóng to/thu nhỏ chữ
+- Menu macOS bằng tiếng Việt
+
+Lộ trình các phiên bản tiếp theo: [ROADMAP.md](ROADMAP.md). Thiết kế: [logo](design/logo/index.html), [mockup](design/mockup/index.html).
+
+## Phím tắt
+
+Trên Windows/Linux thay `⌘` bằng `Ctrl`.
+
+| Phím | Việc |
+|---|---|
+| `⌘⇧P` / `F1` | Bảng lệnh |
+| `⌘P` | Đi tới file (tab đang mở, file gần đây, file trong thư mục) |
+| `⌘N` / `⌘O` / `⌘⇧O` | Tab mới / mở file / mở thư mục |
+| `⌘S` / `⌘⇧S` | Lưu / lưu thành |
+| `⌘W` | Đóng tab |
+| `Ctrl+Tab`, `⌘1`…`⌘9` | Chuyển tab |
+| `⌘F` | Tìm / thay |
+| `⌘⌥G` | Đi tới dòng |
+| `⌘D` | Chọn thêm chỗ trùng tiếp theo (multi-cursor) |
+| `⌘B` | Ẩn/hiện thanh bên |
+| `⌥Z` | Tự xuống dòng |
+| `⌘+` / `⌘-` / `⌘0` | Cỡ chữ |
+
+## Chạy từ mã nguồn
+
+### Cần cài
+
+- [Rust](https://rustup.rs) 1.80 trở lên
+- [Node.js](https://nodejs.org) 20 trở lên
+- **macOS**: Xcode Command Line Tools (`xcode-select --install`)
+- **Windows**: Visual Studio Build Tools (C++), WebView2 (có sẵn trên Windows 10/11)
+- **Linux**: các gói hệ thống trong [hướng dẫn của Tauri](https://v2.tauri.app/start/prerequisites/#linux)
+
+### Lệnh
+
+```sh
+npm install
+npm run tauri dev      # chạy app ở chế độ phát triển
+npm run tauri build    # đóng gói: .app/.dmg (macOS), .msi/.exe (Windows), .deb/.AppImage (Linux)
+```
+
+Chỉ xem giao diện trong trình duyệt (dữ liệu giả, không cần Rust): `npm run dev` rồi mở http://localhost:1420.
+
+Chạy test lõi Rust:
+
+```sh
+cd src-tauri && cargo test
+```
+
+### Mở file từ terminal (`rnp`)
+
+macOS, sau khi đã cài app vào Applications:
+
+```sh
+echo "alias rnp='open -a RustNotepad'" >> ~/.zshrc
+rnp ghi-chu.txt
+```
+
+Windows/Linux: gọi thẳng file chạy kèm đường dẫn file, ví dụ `rustnotepad ghi-chu.txt`.
+
+## Cấu trúc
+
+```
+src/                 giao diện (TypeScript + CodeMirror 6)
+  app.ts             tab, lệnh, thanh trạng thái, phiên làm việc
+  editor.ts          cấu hình CodeMirror, màu cú pháp, ngôn ngữ
+  palette.ts         bảng lệnh / chọn nhanh
+  sidebar.ts         cây thư mục
+  platform.ts        hộp thoại, cửa sổ, sự kiện Tauri
+  mock.ts            dữ liệu giả khi chạy trong trình duyệt
+src-tauri/src/       lõi Rust
+  document.rs        đọc/ghi file, bảng mã, BOM, kiểu xuống dòng
+  text_tools.rs      công cụ xử lý text
+  session.rs         lưu / khôi phục phiên
+  menu.rs            menu macOS
+  commands.rs        các lệnh giao diện gọi qua invoke
+design/              logo và mockup
+```
+
+## Giấy phép
+
+Chưa chọn giấy phép. RustNotepad không dùng mã nguồn của Notepad++.
