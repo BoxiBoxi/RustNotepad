@@ -11,6 +11,7 @@ import {
 } from "@codemirror/autocomplete";
 import { editorDecorations } from "./decorations";
 import { editingKeys } from "./editing";
+import { lang } from "./i18n";
 import {
   bracketMatching, foldGutter, foldKeymap, HighlightStyle, indentOnInput,
   LanguageDescription, syntaxHighlighting,
@@ -48,7 +49,7 @@ export function onEditorUpdate(fn: (u: ViewUpdate) => void) {
 }
 
 // Chữ tiếng Việt cho khung tìm/thay và "đi tới dòng" của CodeMirror
-const phrases = EditorState.phrases.of({
+const phrases = lang !== "vi" ? [] : EditorState.phrases.of({
   "Find": "Tìm",
   "Replace": "Thay bằng",
   "next": "Tiếp",

@@ -31,6 +31,9 @@ import {
   ALT, basename, clipboardRead, clipboardWrite, closeWindow, confirmDialog, dirname, isAbsolutePath, isMac, isWindows,
   MOD, openUrl, pickFiles, pickFolder, pickSavePath, revealInFolder, setWindowTitle, SHIFT, toggleFullscreen,
 } from "./platform";
+import { lang, LANGUAGES, Lang, setLang, t, translateError } from "./i18n";
+
+const LOCALE = lang === "vi" ? "vi-VN" : undefined;
 
 // ---------------------------------------------------------------- state
 
@@ -117,7 +120,7 @@ const isDirty = (t: Tab) => t.metaDirty || !t.state.doc.eq(t.saved);
 
 let toastTimer = 0;
 export function toast(message: string, kind: "info" | "warn" | "error" = "info") {
-  el.toast.textContent = message;
+  el.toast.textContent = translateError(message);
   el.toast.className = kind;
   el.toast.hidden = false;
   clearTimeout(toastTimer);
@@ -126,7 +129,7 @@ export function toast(message: string, kind: "info" | "warn" | "error" = "info")
 
 function untitledName() {
   for (let n = 1; ; n++) {
-    const name = `Chưa đặt tên ${n}`;
+    const name = t("Chưa đặt tên {0}", n);
     if (!tabs.some((t) => t.name === name && !t.path)) return name;
   }
 }
@@ -228,7 +231,7 @@ export async function openPath(path: string, activate = true): Promise<Tab | nul
     const tab = tabFromDoc(doc, activate);
     if (blank && tabs.length > 1) removeTab(blank);
     if (doc.hadErrors) {
-      toast(`Một số byte không đọc được theo bảng mã ${doc.encoding}. Thử "Mở lại với bảng mã…" ở thanh trạng thái.`, "warn");
+      toast(t("Một số byte không đọc được theo bảng mã {0}. Thử \"Mở lại với bảng mã…\" ở thanh trạng thái.", doc.encoding), "warn");
     }
     addRecent(path);
     scheduleSession();
@@ -254,7 +257,7 @@ function removeTab(tab: Tab) {
 async function closeTab(tab: Tab | null = active) {
   if (!tab) return;
   if (isDirty(tab) && (tab.path || tab.state.doc.length > 0)) {
-    const ok = await confirmDialog(`"${tab.name}" có thay đổi chưa lưu. Đóng và bỏ các thay đổi này?`, "Đóng, bỏ thay đổi");
+    const ok = await confirmDialog(t("\"{0}\" có thay đổi chưa lưu. Đóng và bỏ các thay đổi này?", tab.name), t("Đóng, bỏ thay đổi"));
     if (!ok) return;
   }
   removeTab(tab);
@@ -341,13 +344,13 @@ export async function openDropped(paths: string[]) {
 async function reopenWithEncoding(encoding: string) {
   const tab = active;
   if (!tab?.path) return;
-  if (isDirty(tab) && !(await confirmDialog("Mở lại sẽ bỏ các thay đổi chưa lưu. Tiếp tục?", "Mở lại"))) return;
+  if (isDirty(tab) && !(await confirmDialog(t("Mở lại sẽ bỏ các thay đổi chưa lưu. Tiếp tục?"), t("Mở lại")))) return;
   try {
     const doc = await api.reopenWithEncoding(tab.path, encoding);
     updateTab(tab, { changes: { from: 0, to: tab.state.doc.length, insert: doc.text } });
     Object.assign(tab, { saved: tab.state.doc, encoding: doc.encoding, bom: doc.bom, lineEnding: doc.lineEnding, metaDirty: false });
     renderAll();
-    if (doc.hadErrors) toast(`Vẫn có byte không đọc được theo ${doc.encoding}`, "warn");
+    if (doc.hadErrors) toast(t("Vẫn có byte không đọc được theo {0}", doc.encoding), "warn");
   } catch (e) {
     toast(String(e), "error");
   }
@@ -356,52 +359,52 @@ async function reopenWithEncoding(encoding: string) {
 // ---------------------------------------------------------------- text tools (Rust)
 
 const TOOLS: [id: string, title: string, category: string][] = [
-  ["sort_asc", "Sắp xếp dòng A → Z", "Dòng"],
-  ["sort_desc", "Sắp xếp dòng Z → A", "Dòng"],
-  ["sort_asc_cs", "Sắp xếp A → Z (phân biệt hoa/thường)", "Dòng"],
-  ["sort_desc_cs", "Sắp xếp Z → A (phân biệt hoa/thường)", "Dòng"],
-  ["sort_num_asc", "Sắp xếp theo số tăng dần", "Dòng"],
-  ["sort_num_desc", "Sắp xếp theo số giảm dần", "Dòng"],
-  ["sort_len_asc", "Sắp xếp theo độ dài tăng dần", "Dòng"],
-  ["sort_len_desc", "Sắp xếp theo độ dài giảm dần", "Dòng"],
-  ["reverse", "Đảo thứ tự dòng", "Dòng"],
-  ["shuffle", "Xáo trộn dòng", "Dòng"],
-  ["unique", "Xoá dòng trùng", "Dòng"],
-  ["unique_consecutive", "Xoá dòng trùng liền nhau", "Dòng"],
-  ["remove_empty", "Xoá dòng trống", "Dòng"],
-  ["trim_trailing", "Xoá khoảng trắng cuối dòng", "Khoảng trắng"],
-  ["trim_leading", "Xoá khoảng trắng đầu dòng", "Khoảng trắng"],
-  ["trim_both", "Xoá khoảng trắng đầu và cuối dòng", "Khoảng trắng"],
-  ["eol_to_space", "Nối các dòng (xuống dòng → dấu cách)", "Khoảng trắng"],
-  ["tabs_to_spaces", "Tab → dấu cách", "Khoảng trắng"],
-  ["spaces_to_tabs_leading", "Dấu cách đầu dòng → Tab", "Khoảng trắng"],
-  ["spaces_to_tabs_all", "Mọi dấu cách → Tab", "Khoảng trắng"],
-  ["upper", "CHỮ HOA", "Kiểu chữ"],
-  ["lower", "chữ thường", "Kiểu chữ"],
-  ["title", "Viết Hoa Đầu Từ", "Kiểu chữ"],
-  ["title_blend", "Viết Hoa Đầu Từ (giữ chữ hoa sẵn có)", "Kiểu chữ"],
-  ["sentence", "Viết hoa đầu câu", "Kiểu chữ"],
-  ["sentence_blend", "Viết hoa đầu câu (giữ chữ hoa sẵn có)", "Kiểu chữ"],
-  ["invert", "đẢO hOA tHƯỜNG", "Kiểu chữ"],
-  ["random", "hOa ThƯờNg NgẪu NhIêN", "Kiểu chữ"],
-  ["camel", "camelCase", "Kiểu chữ"],
-  ["pascal", "PascalCase", "Kiểu chữ"],
-  ["snake", "snake_case", "Kiểu chữ"],
-  ["kebab", "kebab-case", "Kiểu chữ"],
-  ["constant", "CONSTANT_CASE", "Kiểu chữ"],
-  ["base64_encode", "Mã hoá Base64", "Mã hoá"],
-  ["base64_decode", "Giải mã Base64", "Mã hoá"],
-  ["url_encode", "Mã hoá URL", "Mã hoá"],
-  ["url_decode", "Giải mã URL", "Mã hoá"],
-  ["html_encode", "Mã hoá HTML (< > & thành &lt; &gt; &amp;)", "Mã hoá"],
-  ["html_decode", "Giải mã HTML", "Mã hoá"],
-  ["md5", "Băm MD5", "Mã hoá"],
-  ["sha1", "Băm SHA-1", "Mã hoá"],
-  ["sha256", "Băm SHA-256", "Mã hoá"],
-  ["nfc", "Chuẩn hoá Unicode dựng sẵn (NFC)", "Tiếng Việt"],
-  ["nfd", "Chuẩn hoá Unicode tổ hợp (NFD)", "Tiếng Việt"],
-  ["remove_diacritics", "Bỏ dấu tiếng Việt", "Tiếng Việt"],
-  ["slug", "Tạo slug URL", "Tiếng Việt"],
+  ["sort_asc", t("Sắp xếp dòng A → Z"), t("Dòng")],
+  ["sort_desc", t("Sắp xếp dòng Z → A"), t("Dòng")],
+  ["sort_asc_cs", t("Sắp xếp A → Z (phân biệt hoa/thường)"), t("Dòng")],
+  ["sort_desc_cs", t("Sắp xếp Z → A (phân biệt hoa/thường)"), t("Dòng")],
+  ["sort_num_asc", t("Sắp xếp theo số tăng dần"), t("Dòng")],
+  ["sort_num_desc", t("Sắp xếp theo số giảm dần"), t("Dòng")],
+  ["sort_len_asc", t("Sắp xếp theo độ dài tăng dần"), t("Dòng")],
+  ["sort_len_desc", t("Sắp xếp theo độ dài giảm dần"), t("Dòng")],
+  ["reverse", t("Đảo thứ tự dòng"), t("Dòng")],
+  ["shuffle", t("Xáo trộn dòng"), t("Dòng")],
+  ["unique", t("Xoá dòng trùng"), t("Dòng")],
+  ["unique_consecutive", t("Xoá dòng trùng liền nhau"), t("Dòng")],
+  ["remove_empty", t("Xoá dòng trống"), t("Dòng")],
+  ["trim_trailing", t("Xoá khoảng trắng cuối dòng"), t("Khoảng trắng")],
+  ["trim_leading", t("Xoá khoảng trắng đầu dòng"), t("Khoảng trắng")],
+  ["trim_both", t("Xoá khoảng trắng đầu và cuối dòng"), t("Khoảng trắng")],
+  ["eol_to_space", t("Nối các dòng (xuống dòng → dấu cách)"), t("Khoảng trắng")],
+  ["tabs_to_spaces", t("Tab → dấu cách"), t("Khoảng trắng")],
+  ["spaces_to_tabs_leading", t("Dấu cách đầu dòng → Tab"), t("Khoảng trắng")],
+  ["spaces_to_tabs_all", t("Mọi dấu cách → Tab"), t("Khoảng trắng")],
+  ["upper", t("CHỮ HOA"), t("Kiểu chữ")],
+  ["lower", t("chữ thường"), t("Kiểu chữ")],
+  ["title", t("Viết Hoa Đầu Từ"), t("Kiểu chữ")],
+  ["title_blend", t("Viết Hoa Đầu Từ (giữ chữ hoa sẵn có)"), t("Kiểu chữ")],
+  ["sentence", t("Viết hoa đầu câu"), t("Kiểu chữ")],
+  ["sentence_blend", t("Viết hoa đầu câu (giữ chữ hoa sẵn có)"), t("Kiểu chữ")],
+  ["invert", t("đẢO hOA tHƯỜNG"), t("Kiểu chữ")],
+  ["random", t("hOa ThƯờNg NgẪu NhIêN"), t("Kiểu chữ")],
+  ["camel", "camelCase", t("Kiểu chữ")],
+  ["pascal", "PascalCase", t("Kiểu chữ")],
+  ["snake", "snake_case", t("Kiểu chữ")],
+  ["kebab", "kebab-case", t("Kiểu chữ")],
+  ["constant", "CONSTANT_CASE", t("Kiểu chữ")],
+  ["base64_encode", t("Mã hoá Base64"), t("Mã hoá")],
+  ["base64_decode", t("Giải mã Base64"), t("Mã hoá")],
+  ["url_encode", t("Mã hoá URL"), t("Mã hoá")],
+  ["url_decode", t("Giải mã URL"), t("Mã hoá")],
+  ["html_encode", t("Mã hoá HTML (< > & thành &lt; &gt; &amp;)"), t("Mã hoá")],
+  ["html_decode", t("Giải mã HTML"), t("Mã hoá")],
+  ["md5", t("Băm MD5"), t("Mã hoá")],
+  ["sha1", t("Băm SHA-1"), t("Mã hoá")],
+  ["sha256", t("Băm SHA-256"), t("Mã hoá")],
+  ["nfc", t("Chuẩn hoá Unicode dựng sẵn (NFC)"), t("Tiếng Việt")],
+  ["nfd", t("Chuẩn hoá Unicode tổ hợp (NFD)"), t("Tiếng Việt")],
+  ["remove_diacritics", t("Bỏ dấu tiếng Việt"), t("Tiếng Việt")],
+  ["slug", t("Tạo slug URL"), t("Tiếng Việt")],
   ["json_format", "Format JSON", "JSON"],
   ["json_minify", "Minify JSON", "JSON"],
 ];
@@ -436,25 +439,25 @@ async function runTool(tool: string, title = toolTitle.get(tool) ?? tool) {
   } else if (!picked.length && CASE_TOOLS.has(tool)) {
     // đổi kiểu chữ khi không chọn gì: chỉ áp lên từ dưới con trỏ, tránh bấm nhầm làm hỏng cả file
     picked = st.selection.ranges.map((r) => st.wordAt(r.head)).filter((w) => w !== null).map((w) => ({ from: w!.from, to: w!.to }));
-    if (!picked.length) return toast("Hãy chọn đoạn cần đổi kiểu chữ", "warn");
+    if (!picked.length) return toast(t("Hãy chọn đoạn cần đổi kiểu chữ"), "warn");
   }
   const targets = picked.length ? picked : [{ from: 0, to: doc.length }];
   try {
     const results = await Promise.all(targets.map((r) => api.transformText(tool, st.sliceDoc(r.from, r.to))));
     if (view.state !== st) {
-      toast("Văn bản đã thay đổi trong lúc xử lý, hãy chạy lại", "warn");
+      toast(t("Văn bản đã thay đổi trong lúc xử lý, hãy chạy lại"), "warn");
       return;
     }
     const specs = targets
       .map((r, i) => ({ ...r, insert: results[i] }))
       .filter((c) => st.sliceDoc(c.from, c.to) !== c.insert);
-    if (!specs.length) return toast("Không có gì thay đổi");
+    if (!specs.length) return toast(t("Không có gì thay đổi"));
     const changes = st.changes(specs);
     const selection = picked.length
       ? EditorSelection.create(targets.map((r) => EditorSelection.range(changes.mapPos(r.from, -1), changes.mapPos(r.to, 1))))
       : undefined;
     view.dispatch({ changes, selection, userEvent: "input.tool", scrollIntoView: true });
-    toast(`Đã áp dụng: ${title}${picked.length ? "" : " (cả văn bản)"}`);
+    toast(t("Đã áp dụng: {0}{1}", title, picked.length ? "" : t(" (cả văn bản)")));
   } catch (e) {
     toast(String(e), "error");
   }
@@ -477,7 +480,7 @@ function insertSequence() {
     }),
     { userEvent: "input" },
   );
-  if (n === 1) toast(`Mẹo: tạo nhiều con trỏ (${MOD}${ALT}↓ hoặc ${ALT}+kéo chuột) rồi chèn để có 1, 2, 3…`);
+  if (n === 1) toast(t("Mẹo: tạo nhiều con trỏ ({0}{1}↓ hoặc {2}+kéo chuột) rồi chèn để có 1, 2, 3…", MOD, ALT, ALT));
 }
 
 /** Đổi Unix timestamp ↔ ngày giờ ISO cho vùng chọn. */
@@ -503,7 +506,7 @@ function convertTimestamp() {
     }),
     { userEvent: "input.tool" },
   );
-  if (failed) toast("Hãy chọn một Unix timestamp (vd 1766217600) hoặc một ngày giờ (vd 2026-12-20T08:00:00Z)", "warn");
+  if (failed) toast(t("Hãy chọn một Unix timestamp (vd 1766217600) hoặc một ngày giờ (vd 2026-12-20T08:00:00Z)"), "warn");
 }
 
 function selectedText(): string {
@@ -530,21 +533,21 @@ function tokenAtCursor(): string {
 
 async function openSelectionAsFile() {
   let p = tokenAtCursor().replace(/^file:\/\//, "");
-  if (!p) return toast("Hãy chọn một đường dẫn file", "warn");
+  if (!p) return toast(t("Hãy chọn một đường dẫn file"), "warn");
   if (!isAbsolutePath(p)) {
     const base = active?.path ? dirname(active.path) : settings.folder;
-    if (!base) return toast("Đường dẫn tương đối: hãy lưu file hoặc mở thư mục trước", "warn");
+    if (!base) return toast(t("Đường dẫn tương đối: hãy lưu file hoặc mở thư mục trước"), "warn");
     p = `${base}/${p}`;
   }
   const kind = await api.pathKind(p).catch(() => "missing");
   if (kind === "file") await openPath(p);
   else if (kind === "dir") await setFolder(p);
-  else toast(`Không tìm thấy: ${p}`, "warn");
+  else toast(t("Không tìm thấy: {0}", p), "warn");
 }
 
 async function openSelectionAsUrl() {
   let url = tokenAtCursor();
-  if (!url) return toast("Hãy chọn một URL", "warn");
+  if (!url) return toast(t("Hãy chọn một URL"), "warn");
   if (!/^[a-z][a-z0-9+.-]*:/i.test(url)) url = "https://" + url;
   try {
     await openUrl(url);
@@ -555,17 +558,17 @@ async function openSelectionAsUrl() {
 
 async function searchWeb() {
   const text = selectedText().trim();
-  if (!text) return toast("Hãy chọn đoạn cần tìm", "warn");
+  if (!text) return toast(t("Hãy chọn đoạn cần tìm"), "warn");
   await openUrl(`https://www.google.com/search?q=${encodeURIComponent(text)}`).catch((e) => toast(String(e), "error"));
 }
 
 async function copyInfo(kind: "path" | "name" | "dir") {
-  const t = active;
-  if (!t) return;
-  const value = kind === "name" ? t.name : t.path ? (kind === "path" ? t.path : dirname(t.path)) : null;
-  if (!value) return toast("File chưa được lưu", "warn");
+  const tb = active;
+  if (!tb) return;
+  const value = kind === "name" ? tb.name : tb.path ? (kind === "path" ? tb.path : dirname(tb.path)) : null;
+  if (!value) return toast(t("File chưa được lưu"), "warn");
   await clipboardWrite(value);
-  toast(`Đã copy: ${value}`);
+  toast(t("Đã copy: {0}", value));
 }
 
 /** Không chọn gì thì cắt / copy cả dòng (giống Notepad++ và VS Code). */
@@ -596,26 +599,26 @@ async function paste() {
     const text = await clipboardRead();
     if (text) view.dispatch(view.state.replaceSelection(text.replace(/\r\n?/g, "\n")), { userEvent: "input.paste", scrollIntoView: true });
   } catch {
-    toast(`Hãy dùng ${MOD}V để dán`, "warn");
+    toast(t("Hãy dùng {0}V để dán", MOD), "warn");
   }
 }
 
 async function copyBookmarkedLines() {
   const st = view.state;
   const lines = bookmarkLines(st).map((p) => st.doc.lineAt(p));
-  if (!lines.length) return toast("Chưa có dòng nào được bookmark", "warn");
+  if (!lines.length) return toast(t("Chưa có dòng nào được bookmark"), "warn");
   await clipboardWrite(lines.map((l) => l.text).join("\n"));
-  toast(`Đã copy ${lines.length} dòng có bookmark`);
+  toast(t("Đã copy {0} dòng có bookmark", lines.length));
 }
 
 function deleteBookmarkedLines(keep: boolean) {
   const st = view.state;
   const marked = new Set(bookmarkLines(st).map((p) => st.doc.lineAt(p).number));
-  if (!marked.size) return toast("Chưa có dòng nào được bookmark", "warn");
+  if (!marked.size) return toast(t("Chưa có dòng nào được bookmark"), "warn");
   const out: string[] = [];
   for (let n = 1; n <= st.doc.lines; n++) if (marked.has(n) === keep) out.push(st.doc.line(n).text);
   view.dispatch({ changes: { from: 0, to: st.doc.length, insert: out.join("\n") }, effects: clearBookmarks.of(null), userEvent: "delete" });
-  toast(keep ? "Đã giữ lại các dòng có bookmark" : `Đã xoá ${marked.size} dòng có bookmark`);
+  toast(keep ? t("Đã giữ lại các dòng có bookmark") : t("Đã xoá {0} dòng có bookmark", marked.size));
 }
 
 function setLineEnding(le: LineEnding) {
@@ -625,7 +628,7 @@ function setLineEnding(le: LineEnding) {
   tab.metaDirty = true;
   renderAll();
   scheduleSession();
-  toast(`Khi lưu sẽ dùng xuống dòng ${le}`);
+  toast(t("Khi lưu sẽ dùng xuống dòng {0}", le));
 }
 
 function countWords(text: string) {
@@ -642,7 +645,7 @@ function encodingMenu() {
   const tab = active;
   if (!tab) return;
   const items: PaletteItem[] = ENCODINGS.map(([label, title]) => ({
-    category: "Lưu với:",
+    category: t("Lưu với:"),
     label: title + (label.toLowerCase() === tab.encoding.toLowerCase() ? "  ✓" : ""),
     run: () => {
       if (label === tab.encoding) return;
@@ -655,8 +658,8 @@ function encodingMenu() {
   }));
   if (tab.encoding === "UTF-8") {
     items.unshift({
-      category: "Lưu với:",
-      label: tab.bom ? "UTF-8 không BOM" : "UTF-8 có BOM",
+      category: t("Lưu với:"),
+      label: tab.bom ? t("UTF-8 không BOM") : t("UTF-8 có BOM"),
       run: () => {
         tab.bom = !tab.bom;
         tab.metaDirty = true;
@@ -665,15 +668,15 @@ function encodingMenu() {
     });
   }
   if (tab.path) {
-    items.push(...ENCODINGS.map(([label, title]) => ({ category: "Mở lại với:", label: title, run: () => reopenWithEncoding(label) })));
+    items.push(...ENCODINGS.map(([label, title]) => ({ category: t("Mở lại với:"), label: title, run: () => reopenWithEncoding(label) })));
   }
-  openPalette(items, "Chọn bảng mã khi lưu, hoặc mở lại file với bảng mã khác…", afterPalette);
+  openPalette(items, t("Chọn bảng mã khi lưu, hoặc mở lại file với bảng mã khác…"), afterPalette);
 }
 
 function lineEndingMenu() {
   const tab = active;
   if (!tab) return;
-  const opts: [LineEnding, string][] = [["LF", "LF · macOS / Linux"], ["CRLF", "CRLF · Windows"], ["CR", "CR · Mac OS cũ"]];
+  const opts: [LineEnding, string][] = [["LF", "LF · macOS / Linux"], ["CRLF", "CRLF · Windows"], ["CR", t("CR · Mac OS cũ")]];
   openPalette(
     opts.map(([le, label]) => ({
       label: label + (le === tab.lineEnding ? "  ✓" : ""),
@@ -685,7 +688,7 @@ function lineEndingMenu() {
         scheduleSession();
       },
     })),
-    "Kiểu xuống dòng khi lưu…",
+    t("Kiểu xuống dòng khi lưu…"),
     afterPalette,
   );
 }
@@ -694,12 +697,12 @@ function languageMenu() {
   const tab = active;
   if (!tab) return;
   const items: PaletteItem[] = [
-    { label: "Văn bản thường" + (tab.language ? "" : "  ✓"), run: () => applyLanguage(tab, null) },
+    { label: t("Văn bản thường") + (tab.language ? "" : "  ✓"), run: () => applyLanguage(tab, null) },
     ...[...languageList]
       .sort((a, b) => a.name.localeCompare(b.name))
       .map((d) => ({ label: d.name + (d.name === tab.language ? "  ✓" : ""), run: () => applyLanguage(tab, d) })),
   ];
-  openPalette(items, "Chọn ngôn ngữ để tô màu cú pháp…", afterPalette);
+  openPalette(items, t("Chọn ngôn ngữ để tô màu cú pháp…"), afterPalette);
 }
 
 let folderFilesCache: { root: string; files: string[] } | null = null;
@@ -723,17 +726,17 @@ async function listFolderFiles(root: string, limit = 3000): Promise<string[]> {
 }
 
 async function quickOpen() {
-  const items: PaletteItem[] = tabs.map((t) => ({
-    category: "Đang mở",
-    label: t.name + (isDirty(t) ? " ●" : ""),
-    hint: t.path ? dirname(t.path) : "",
-    run: () => activateTab(t),
+  const items: PaletteItem[] = tabs.map((tb) => ({
+    category: t("Đang mở"),
+    label: tb.name + (isDirty(tb) ? " ●" : ""),
+    hint: tb.path ? dirname(tb.path) : "",
+    run: () => activateTab(tb),
   }));
-  const seen = new Set(tabs.map((t) => t.path));
+  const seen = new Set(tabs.map((tb) => tb.path));
   for (const p of settings.recent) {
     if (seen.has(p)) continue;
     seen.add(p);
-    items.push({ category: "Gần đây", label: basename(p), hint: dirname(p), run: () => void openPath(p) });
+    items.push({ category: t("Gần đây"), label: basename(p), hint: dirname(p), run: () => void openPath(p) });
   }
   const root = browseRoot();
   if (root) {
@@ -743,7 +746,7 @@ async function quickOpen() {
       items.push({ label: basename(p), hint: dirname(p).slice(root.length).replace(/^[\\/]/, "") || "·", run: () => void openPath(p) });
     }
   }
-  openPalette(items, "Gõ tên file để mở…", afterPalette);
+  openPalette(items, t("Gõ tên file để mở…"), afterPalette);
 }
 
 // ---------------------------------------------------------------- commands
@@ -777,117 +780,117 @@ export function toggleSidebar() {
 }
 
 const commands: Command[] = [
-  { id: "new", title: "Tab mới", category: "Tệp", hint: `${MOD}N`, run: () => addTab({ doc: "" }) },
-  { id: "open", title: "Mở file…", category: "Tệp", hint: `${MOD}O`, run: openFilesDialog },
-  { id: "open-folder", title: "Mở thư mục…", category: "Tệp", hint: `${MOD}${SHIFT}O`, run: openFolderDialog },
-  { id: "close-folder", title: "Đóng thư mục", category: "Tệp", run: () => setFolder(null) },
-  { id: "quick-open", title: "Đi tới file…", category: "Tệp", hint: `${MOD}P`, run: quickOpen },
-  { id: "save", title: "Lưu", category: "Tệp", hint: `${MOD}S`, run: () => save() },
-  { id: "save-as", title: "Lưu thành…", category: "Tệp", hint: `${MOD}${SHIFT}S`, run: () => saveAs() },
-  { id: "save-all", title: "Lưu tất cả", category: "Tệp", run: saveAll },
-  { id: "close-tab", title: "Đóng tab", category: "Tệp", hint: `${MOD}W`, run: () => closeTab() },
-  { id: "close-others", title: "Đóng các tab khác", category: "Tệp", run: closeOthers },
-  { id: "next-tab", title: "Tab sau", category: "Tab", hint: "Ctrl+Tab", run: () => cycleTab(1) },
-  { id: "prev-tab", title: "Tab trước", category: "Tab", hint: `Ctrl+${SHIFT}Tab`, run: () => cycleTab(-1) },
-  { id: "find", title: "Tìm…", category: "Tìm", hint: `${MOD}F`, run: () => openFind("find") },
-  { id: "replace", title: "Thay thế…", category: "Tìm", hint: isMac ? `${MOD}${ALT}F` : "Ctrl+H", run: () => openFind("replace") },
-  { id: "find-in-files", title: "Tìm trong thư mục…", category: "Tìm", hint: `${MOD}${SHIFT}F`, run: () => openFind("files") },
-  { id: "mark", title: "Đánh dấu (Mark)…", category: "Tìm", hint: isMac ? undefined : "Ctrl+M", run: () => openFind("mark") },
-  { id: "find-next", title: "Tìm tiếp", category: "Tìm", hint: isMac ? `${MOD}G` : "F3", run: () => findNext(true) },
-  { id: "find-prev", title: "Tìm ngược lại", category: "Tìm", hint: isMac ? `${MOD}${SHIFT}G` : "Shift+F3", run: () => findNext(false) },
-  { id: "find-selected", title: "Tìm từ đang chọn", category: "Tìm", hint: isMac ? `${MOD}E` : "Ctrl+F3", run: () => findSelected(true) },
-  { id: "find-selected-prev", title: "Tìm ngược từ đang chọn", category: "Tìm", hint: isMac ? undefined : "Ctrl+Shift+F3", run: () => findSelected(false) },
-  { id: "result-next", title: "Kết quả tìm tiếp theo", category: "Tìm", hint: "F4", run: () => nextResult(1) },
-  { id: "result-prev", title: "Kết quả tìm trước đó", category: "Tìm", hint: `${SHIFT}F4`, run: () => nextResult(-1) },
-  { id: "mark-clear", title: "Xoá mọi đánh dấu", category: "Tìm", run: clearAllMarks },
-  { id: "mark-copy", title: "Copy các đoạn đã đánh dấu", category: "Tìm", run: copyMarked },
-  { id: "goto-line", title: "Đi tới dòng…", category: "Tìm", hint: isMac ? `${MOD}L` : "Ctrl+G", run: () => gotoLine(view) },
-  { id: "bookmark-toggle", title: "Bật/tắt bookmark dòng", category: "Bookmark", hint: `${MOD}F2`, run: () => toggleBookmark(view) },
-  { id: "bookmark-next", title: "Bookmark tiếp theo", category: "Bookmark", hint: "F2", run: () => gotoBookmark(view, 1) },
-  { id: "bookmark-prev", title: "Bookmark trước đó", category: "Bookmark", hint: `${SHIFT}F2`, run: () => gotoBookmark(view, -1) },
-  { id: "bookmark-clear", title: "Xoá mọi bookmark", category: "Bookmark", run: () => view.dispatch({ effects: clearBookmarks.of(null) }) },
-  { id: "bookmark-copy", title: "Copy các dòng có bookmark", category: "Bookmark", run: copyBookmarkedLines },
-  { id: "bookmark-delete", title: "Xoá các dòng có bookmark", category: "Bookmark", run: () => deleteBookmarkedLines(false) },
-  { id: "bookmark-keep", title: "Chỉ giữ các dòng có bookmark", category: "Bookmark", run: () => deleteBookmarkedLines(true) },
-  { id: "undo", title: "Hoàn tác", category: "Sửa", hint: `${MOD}Z`, run: () => undo(view) },
-  { id: "redo", title: "Làm lại", category: "Sửa", hint: isMac ? `${MOD}${SHIFT}Z` : "Ctrl+Y", run: () => redo(view) },
-  { id: "cut", title: "Cắt", category: "Sửa", hint: `${MOD}X`, run: cut },
-  { id: "copy", title: "Sao chép", category: "Sửa", hint: `${MOD}C`, run: copy },
-  { id: "paste", title: "Dán", category: "Sửa", hint: `${MOD}V`, run: paste },
-  { id: "select-all", title: "Chọn tất cả", category: "Sửa", hint: `${MOD}A`, run: () => selectAll(view) },
-  { id: "duplicate", title: "Nhân đôi dòng / vùng chọn", category: "Sửa", hint: `${MOD}D`, run: () => duplicate(view) },
-  { id: "delete-line", title: "Xoá dòng", category: "Sửa", hint: `${MOD}${SHIFT}K`, run: () => deleteLine(view) },
-  { id: "move-line-up", title: "Chuyển dòng lên", category: "Sửa", hint: `${ALT}↑`, run: () => moveLineUp(view) },
-  { id: "move-line-down", title: "Chuyển dòng xuống", category: "Sửa", hint: `${ALT}↓`, run: () => moveLineDown(view) },
-  { id: "copy-line-up", title: "Sao chép dòng lên trên", category: "Sửa", hint: `${SHIFT}${ALT}↑`, run: () => copyLineUp(view) },
-  { id: "copy-line-down", title: "Sao chép dòng xuống dưới", category: "Sửa", hint: `${SHIFT}${ALT}↓`, run: () => copyLineDown(view) },
-  { id: "join-lines", title: "Nối dòng", category: "Sửa", hint: `${MOD}J`, run: () => joinLines(view) },
-  { id: "line-above", title: "Chèn dòng trống phía trên", category: "Sửa", hint: `${MOD}${SHIFT}↵`, run: () => insertLineAbove(view) },
-  { id: "select-next", title: "Chọn thêm chỗ trùng tiếp theo", category: "Chọn", hint: `${MOD}${SHIFT}D`, run: () => selectNextOccurrence(view) },
-  { id: "select-all-matches", title: "Chọn mọi chỗ trùng (multi-cursor)", category: "Chọn", hint: `${MOD}${SHIFT}L`, run: () => selectSelectionMatches(view) },
-  { id: "cursor-above", title: "Thêm con trỏ ở dòng trên", category: "Chọn", hint: `${MOD}${ALT}↑`, run: () => addCursorVertical(view, false) },
-  { id: "cursor-below", title: "Thêm con trỏ ở dòng dưới", category: "Chọn", hint: `${MOD}${ALT}↓`, run: () => addCursorVertical(view, true) },
-  { id: "cursor-line-ends", title: "Con trỏ ở cuối mỗi dòng đã chọn", category: "Chọn", hint: `${SHIFT}${ALT}I`, run: () => cursorsAtLineEnds(view) },
-  { id: "indent", title: "Thụt lề", category: "Sửa", hint: "Tab", run: () => indentMore(view) },
-  { id: "outdent", title: "Bỏ thụt lề", category: "Sửa", hint: `${SHIFT}Tab`, run: () => indentLess(view) },
-  { id: "comment", title: "Bật/tắt comment dòng", category: "Sửa", hint: `${MOD}/`, run: () => toggleComment(view) },
-  { id: "block-comment", title: "Bật/tắt comment khối", category: "Sửa", hint: `${SHIFT}${ALT}A`, run: () => toggleBlockComment(view) },
-  { id: "complete", title: "Gợi ý từ", category: "Sửa", hint: "Ctrl+Space", run: () => startCompletion(view) },
-  { id: "toggle-autocomplete", title: "Bật/tắt tự gợi ý khi gõ", category: "Xem", run: () => toggleSetting("autocomplete") },
-  { id: "toggle-brackets", title: "Bật/tắt tự đóng ngoặc", category: "Xem", run: () => toggleSetting("closeBrackets") },
-  { id: "eol-crlf", title: "Chuyển xuống dòng sang Windows (CRLF)", category: "Tài liệu", run: () => setLineEnding("CRLF") },
-  { id: "eol-lf", title: "Chuyển xuống dòng sang Unix / macOS (LF)", category: "Tài liệu", run: () => setLineEnding("LF") },
-  { id: "eol-cr", title: "Chuyển xuống dòng sang Mac cũ (CR)", category: "Tài liệu", run: () => setLineEnding("CR") },
-  { id: "copy-path", title: "Copy đường dẫn đầy đủ", category: "Clipboard", run: () => copyInfo("path") },
-  { id: "copy-name", title: "Copy tên file", category: "Clipboard", run: () => copyInfo("name") },
-  { id: "copy-dir", title: "Copy đường dẫn thư mục", category: "Clipboard", run: () => copyInfo("dir") },
+  { id: "new", title: t("Tab mới"), category: t("Tệp"), hint: `${MOD}N`, run: () => addTab({ doc: "" }) },
+  { id: "open", title: t("Mở file…"), category: t("Tệp"), hint: `${MOD}O`, run: openFilesDialog },
+  { id: "open-folder", title: t("Mở thư mục…"), category: t("Tệp"), hint: `${MOD}${SHIFT}O`, run: openFolderDialog },
+  { id: "close-folder", title: t("Đóng thư mục"), category: t("Tệp"), run: () => setFolder(null) },
+  { id: "quick-open", title: t("Đi tới file…"), category: t("Tệp"), hint: `${MOD}P`, run: quickOpen },
+  { id: "save", title: t("Lưu"), category: t("Tệp"), hint: `${MOD}S`, run: () => save() },
+  { id: "save-as", title: t("Lưu thành…"), category: t("Tệp"), hint: `${MOD}${SHIFT}S`, run: () => saveAs() },
+  { id: "save-all", title: t("Lưu tất cả"), category: t("Tệp"), run: saveAll },
+  { id: "close-tab", title: t("Đóng tab"), category: t("Tệp"), hint: `${MOD}W`, run: () => closeTab() },
+  { id: "close-others", title: t("Đóng các tab khác"), category: t("Tệp"), run: closeOthers },
+  { id: "next-tab", title: t("Tab sau"), category: "Tab", hint: "Ctrl+Tab", run: () => cycleTab(1) },
+  { id: "prev-tab", title: t("Tab trước"), category: "Tab", hint: `Ctrl+${SHIFT}Tab`, run: () => cycleTab(-1) },
+  { id: "find", title: t("Tìm…"), category: t("Tìm"), hint: `${MOD}F`, run: () => openFind("find") },
+  { id: "replace", title: t("Thay thế…"), category: t("Tìm"), hint: isMac ? `${MOD}${ALT}F` : "Ctrl+H", run: () => openFind("replace") },
+  { id: "find-in-files", title: t("Tìm trong thư mục…"), category: t("Tìm"), hint: `${MOD}${SHIFT}F`, run: () => openFind("files") },
+  { id: "mark", title: t("Đánh dấu (Mark)…"), category: t("Tìm"), hint: isMac ? undefined : "Ctrl+M", run: () => openFind("mark") },
+  { id: "find-next", title: t("Tìm tiếp"), category: t("Tìm"), hint: isMac ? `${MOD}G` : "F3", run: () => findNext(true) },
+  { id: "find-prev", title: t("Tìm ngược lại"), category: t("Tìm"), hint: isMac ? `${MOD}${SHIFT}G` : "Shift+F3", run: () => findNext(false) },
+  { id: "find-selected", title: t("Tìm từ đang chọn"), category: t("Tìm"), hint: isMac ? `${MOD}E` : "Ctrl+F3", run: () => findSelected(true) },
+  { id: "find-selected-prev", title: t("Tìm ngược từ đang chọn"), category: t("Tìm"), hint: isMac ? undefined : "Ctrl+Shift+F3", run: () => findSelected(false) },
+  { id: "result-next", title: t("Kết quả tìm tiếp theo"), category: t("Tìm"), hint: "F4", run: () => nextResult(1) },
+  { id: "result-prev", title: t("Kết quả tìm trước đó"), category: t("Tìm"), hint: `${SHIFT}F4`, run: () => nextResult(-1) },
+  { id: "mark-clear", title: t("Xoá mọi đánh dấu"), category: t("Tìm"), run: clearAllMarks },
+  { id: "mark-copy", title: t("Copy các đoạn đã đánh dấu"), category: t("Tìm"), run: copyMarked },
+  { id: "goto-line", title: t("Đi tới dòng…"), category: t("Tìm"), hint: isMac ? `${MOD}L` : "Ctrl+G", run: () => gotoLine(view) },
+  { id: "bookmark-toggle", title: t("Bật/tắt bookmark dòng"), category: "Bookmark", hint: `${MOD}F2`, run: () => toggleBookmark(view) },
+  { id: "bookmark-next", title: t("Bookmark tiếp theo"), category: "Bookmark", hint: "F2", run: () => gotoBookmark(view, 1) },
+  { id: "bookmark-prev", title: t("Bookmark trước đó"), category: "Bookmark", hint: `${SHIFT}F2`, run: () => gotoBookmark(view, -1) },
+  { id: "bookmark-clear", title: t("Xoá mọi bookmark"), category: "Bookmark", run: () => view.dispatch({ effects: clearBookmarks.of(null) }) },
+  { id: "bookmark-copy", title: t("Copy các dòng có bookmark"), category: "Bookmark", run: copyBookmarkedLines },
+  { id: "bookmark-delete", title: t("Xoá các dòng có bookmark"), category: "Bookmark", run: () => deleteBookmarkedLines(false) },
+  { id: "bookmark-keep", title: t("Chỉ giữ các dòng có bookmark"), category: "Bookmark", run: () => deleteBookmarkedLines(true) },
+  { id: "undo", title: t("Hoàn tác"), category: t("Sửa"), hint: `${MOD}Z`, run: () => undo(view) },
+  { id: "redo", title: t("Làm lại"), category: t("Sửa"), hint: isMac ? `${MOD}${SHIFT}Z` : "Ctrl+Y", run: () => redo(view) },
+  { id: "cut", title: t("Cắt"), category: t("Sửa"), hint: `${MOD}X`, run: cut },
+  { id: "copy", title: t("Sao chép"), category: t("Sửa"), hint: `${MOD}C`, run: copy },
+  { id: "paste", title: t("Dán"), category: t("Sửa"), hint: `${MOD}V`, run: paste },
+  { id: "select-all", title: t("Chọn tất cả"), category: t("Sửa"), hint: `${MOD}A`, run: () => selectAll(view) },
+  { id: "duplicate", title: t("Nhân đôi dòng / vùng chọn"), category: t("Sửa"), hint: `${MOD}D`, run: () => duplicate(view) },
+  { id: "delete-line", title: t("Xoá dòng"), category: t("Sửa"), hint: `${MOD}${SHIFT}K`, run: () => deleteLine(view) },
+  { id: "move-line-up", title: t("Chuyển dòng lên"), category: t("Sửa"), hint: `${ALT}↑`, run: () => moveLineUp(view) },
+  { id: "move-line-down", title: t("Chuyển dòng xuống"), category: t("Sửa"), hint: `${ALT}↓`, run: () => moveLineDown(view) },
+  { id: "copy-line-up", title: t("Sao chép dòng lên trên"), category: t("Sửa"), hint: `${SHIFT}${ALT}↑`, run: () => copyLineUp(view) },
+  { id: "copy-line-down", title: t("Sao chép dòng xuống dưới"), category: t("Sửa"), hint: `${SHIFT}${ALT}↓`, run: () => copyLineDown(view) },
+  { id: "join-lines", title: t("Nối dòng"), category: t("Sửa"), hint: `${MOD}J`, run: () => joinLines(view) },
+  { id: "line-above", title: t("Chèn dòng trống phía trên"), category: t("Sửa"), hint: `${MOD}${SHIFT}↵`, run: () => insertLineAbove(view) },
+  { id: "select-next", title: t("Chọn thêm chỗ trùng tiếp theo"), category: t("Chọn"), hint: `${MOD}${SHIFT}D`, run: () => selectNextOccurrence(view) },
+  { id: "select-all-matches", title: t("Chọn mọi chỗ trùng (multi-cursor)"), category: t("Chọn"), hint: `${MOD}${SHIFT}L`, run: () => selectSelectionMatches(view) },
+  { id: "cursor-above", title: t("Thêm con trỏ ở dòng trên"), category: t("Chọn"), hint: `${MOD}${ALT}↑`, run: () => addCursorVertical(view, false) },
+  { id: "cursor-below", title: t("Thêm con trỏ ở dòng dưới"), category: t("Chọn"), hint: `${MOD}${ALT}↓`, run: () => addCursorVertical(view, true) },
+  { id: "cursor-line-ends", title: t("Con trỏ ở cuối mỗi dòng đã chọn"), category: t("Chọn"), hint: `${SHIFT}${ALT}I`, run: () => cursorsAtLineEnds(view) },
+  { id: "indent", title: t("Thụt lề"), category: t("Sửa"), hint: "Tab", run: () => indentMore(view) },
+  { id: "outdent", title: t("Bỏ thụt lề"), category: t("Sửa"), hint: `${SHIFT}Tab`, run: () => indentLess(view) },
+  { id: "comment", title: t("Bật/tắt comment dòng"), category: t("Sửa"), hint: `${MOD}/`, run: () => toggleComment(view) },
+  { id: "block-comment", title: t("Bật/tắt comment khối"), category: t("Sửa"), hint: `${SHIFT}${ALT}A`, run: () => toggleBlockComment(view) },
+  { id: "complete", title: t("Gợi ý từ"), category: t("Sửa"), hint: "Ctrl+Space", run: () => startCompletion(view) },
+  { id: "toggle-autocomplete", title: t("Bật/tắt tự gợi ý khi gõ"), category: t("Xem"), run: () => toggleSetting("autocomplete") },
+  { id: "toggle-brackets", title: t("Bật/tắt tự đóng ngoặc"), category: t("Xem"), run: () => toggleSetting("closeBrackets") },
+  { id: "eol-crlf", title: t("Chuyển xuống dòng sang Windows (CRLF)"), category: t("Tài liệu"), run: () => setLineEnding("CRLF") },
+  { id: "eol-lf", title: t("Chuyển xuống dòng sang Unix / macOS (LF)"), category: t("Tài liệu"), run: () => setLineEnding("LF") },
+  { id: "eol-cr", title: t("Chuyển xuống dòng sang Mac cũ (CR)"), category: t("Tài liệu"), run: () => setLineEnding("CR") },
+  { id: "copy-path", title: t("Copy đường dẫn đầy đủ"), category: "Clipboard", run: () => copyInfo("path") },
+  { id: "copy-name", title: t("Copy tên file"), category: "Clipboard", run: () => copyInfo("name") },
+  { id: "copy-dir", title: t("Copy đường dẫn thư mục"), category: "Clipboard", run: () => copyInfo("dir") },
   {
-    id: "reveal", title: isMac ? "Hiện file trong Finder" : "Hiện file trong thư mục", category: "Tệp",
-    run: () => (active?.path ? revealInFolder(active.path) : toast("File chưa được lưu", "warn")),
+    id: "reveal", title: isMac ? t("Hiện file trong Finder") : t("Hiện file trong thư mục"), category: t("Tệp"),
+    run: () => (active?.path ? revealInFolder(active.path) : toast(t("File chưa được lưu"), "warn")),
   },
-  { id: "open-selection", title: "Mở file theo đường dẫn đang chọn", category: "Vùng chọn", run: openSelectionAsFile },
-  { id: "open-url", title: "Mở URL đang chọn", category: "Vùng chọn", run: openSelectionAsUrl },
-  { id: "search-web", title: "Tìm trên Google", category: "Vùng chọn", run: searchWeb },
-  { id: "timestamp-convert", title: "Đổi Unix timestamp ↔ ngày giờ", category: "Chèn", run: convertTimestamp },
-  { id: "insert-sequence", title: "Chèn dãy số 1, 2, 3… (mỗi con trỏ một số)", category: "Chèn", run: insertSequence },
-  { id: "insert-timestamp", title: "Chèn Unix timestamp", category: "Chèn", run: () => insertText(String(Math.floor(Date.now() / 1000))) },
-  { id: "palette", title: "Bảng lệnh", hidden: true, hint: `${MOD}${SHIFT}P`, run: () => showPalette() },
-  { id: "toggle-sidebar", title: "Ẩn/hiện thanh bên", category: "Xem", hint: `${MOD}B`, run: toggleSidebar },
-  { id: "toggle-wrap", title: "Bật/tắt tự xuống dòng", category: "Xem", hint: `${ALT}Z`, run: () => toggleSetting("wrap") },
-  { id: "toggle-whitespace", title: "Hiện/ẩn ký tự ẩn", category: "Xem", run: () => toggleSetting("whitespace") },
-  { id: "toggle-toolbar", title: "Ẩn/hiện thanh công cụ", category: "Xem", run: toggleToolbar },
-  { id: "settings", title: "Cài đặt…", category: "Tệp", hint: `${MOD},`, run: () => showPrefs() },
-  { id: "fullscreen", title: "Toàn màn hình", category: "Xem", hint: isMac ? "⌃⌘F" : "F11", run: toggleFullscreen },
-  { id: "theme-auto", title: "Giao diện theo hệ thống", category: "Xem", run: () => setTheme("auto") },
-  { id: "theme-light", title: "Giao diện sáng", category: "Xem", run: () => setTheme("light") },
-  { id: "theme-dark", title: "Giao diện tối", category: "Xem", run: () => setTheme("dark") },
-  { id: "font-bigger", title: "Phóng to chữ", category: "Xem", hint: `${MOD}+`, run: () => setFontSize(settings.fontSize + 1) },
-  { id: "font-smaller", title: "Thu nhỏ chữ", category: "Xem", hint: `${MOD}−`, run: () => setFontSize(settings.fontSize - 1) },
-  { id: "font-reset", title: "Cỡ chữ mặc định", category: "Xem", hint: `${MOD}0`, run: () => setFontSize(13) },
-  { id: "encoding", title: "Bảng mã…", category: "Tài liệu", run: encodingMenu },
-  { id: "line-ending", title: "Kiểu xuống dòng…", category: "Tài liệu", run: lineEndingMenu },
-  { id: "language", title: "Ngôn ngữ tô màu…", category: "Tài liệu", run: languageMenu },
+  { id: "open-selection", title: t("Mở file theo đường dẫn đang chọn"), category: t("Vùng chọn"), run: openSelectionAsFile },
+  { id: "open-url", title: t("Mở URL đang chọn"), category: t("Vùng chọn"), run: openSelectionAsUrl },
+  { id: "search-web", title: t("Tìm trên Google"), category: t("Vùng chọn"), run: searchWeb },
+  { id: "timestamp-convert", title: t("Đổi Unix timestamp ↔ ngày giờ"), category: t("Chèn"), run: convertTimestamp },
+  { id: "insert-sequence", title: t("Chèn dãy số 1, 2, 3… (mỗi con trỏ một số)"), category: t("Chèn"), run: insertSequence },
+  { id: "insert-timestamp", title: t("Chèn Unix timestamp"), category: t("Chèn"), run: () => insertText(String(Math.floor(Date.now() / 1000))) },
+  { id: "palette", title: t("Bảng lệnh"), hidden: true, hint: `${MOD}${SHIFT}P`, run: () => showPalette() },
+  { id: "toggle-sidebar", title: t("Ẩn/hiện thanh bên"), category: t("Xem"), hint: `${MOD}B`, run: toggleSidebar },
+  { id: "toggle-wrap", title: t("Bật/tắt tự xuống dòng"), category: t("Xem"), hint: `${ALT}Z`, run: () => toggleSetting("wrap") },
+  { id: "toggle-whitespace", title: t("Hiện/ẩn ký tự ẩn"), category: t("Xem"), run: () => toggleSetting("whitespace") },
+  { id: "toggle-toolbar", title: t("Ẩn/hiện thanh công cụ"), category: t("Xem"), run: toggleToolbar },
+  { id: "settings", title: t("Cài đặt…"), category: t("Tệp"), hint: `${MOD},`, run: () => showPrefs() },
+  { id: "fullscreen", title: t("Toàn màn hình"), category: t("Xem"), hint: isMac ? "⌃⌘F" : "F11", run: toggleFullscreen },
+  { id: "theme-auto", title: t("Giao diện theo hệ thống"), category: t("Xem"), run: () => setTheme("auto") },
+  { id: "theme-light", title: t("Giao diện sáng"), category: t("Xem"), run: () => setTheme("light") },
+  { id: "theme-dark", title: t("Giao diện tối"), category: t("Xem"), run: () => setTheme("dark") },
+  { id: "font-bigger", title: t("Phóng to chữ"), category: t("Xem"), hint: `${MOD}+`, run: () => setFontSize(settings.fontSize + 1) },
+  { id: "font-smaller", title: t("Thu nhỏ chữ"), category: t("Xem"), hint: `${MOD}−`, run: () => setFontSize(settings.fontSize - 1) },
+  { id: "font-reset", title: t("Cỡ chữ mặc định"), category: t("Xem"), hint: `${MOD}0`, run: () => setFontSize(13) },
+  { id: "encoding", title: t("Bảng mã…"), category: t("Tài liệu"), run: encodingMenu },
+  { id: "line-ending", title: t("Kiểu xuống dòng…"), category: t("Tài liệu"), run: lineEndingMenu },
+  { id: "language", title: t("Ngôn ngữ tô màu…"), category: t("Tài liệu"), run: languageMenu },
   ...TOOLS.map(([id, title, category]) => ({ id: `tool:${id}`, title, category, run: () => runTool(id, title) })),
   {
-    id: "count", title: "Đếm từ & ký tự", category: "Văn bản",
+    id: "count", title: t("Đếm từ & ký tự"), category: t("Văn bản"),
     run: () => {
       const sel = view.state.selection.main;
       const text = sel.empty ? view.state.doc.toString() : view.state.sliceDoc(sel.from, sel.to);
       const chars = [...text].length;
       const noSpace = [...text.replace(/\s/g, "")].length;
-      toast(`${sel.empty ? "Cả văn bản" : "Vùng chọn"}: ${countWords(text).toLocaleString("vi")} từ · ${chars.toLocaleString("vi")} ký tự · ${noSpace.toLocaleString("vi")} ký tự không tính khoảng trắng · ${text.split("\n").length} dòng`);
+      toast(t("{0}: {1} từ · {2} ký tự · {3} ký tự không tính khoảng trắng · {4} dòng", sel.empty ? t("Cả văn bản") : t("Vùng chọn"), countWords(text).toLocaleString(LOCALE), chars.toLocaleString(LOCALE), noSpace.toLocaleString(LOCALE), text.split("\n").length));
     },
   },
-  { id: "insert-uuid", title: "Chèn UUID", category: "Chèn", run: () => insertText(crypto.randomUUID()) },
+  { id: "insert-uuid", title: t("Chèn UUID"), category: t("Chèn"), run: () => insertText(crypto.randomUUID()) },
   {
-    id: "insert-date", title: "Chèn ngày giờ", category: "Chèn",
-    run: () => insertText(new Date().toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" })),
+    id: "insert-date", title: t("Chèn ngày giờ"), category: t("Chèn"),
+    run: () => insertText(new Date().toLocaleString(LOCALE, { dateStyle: "short", timeStyle: "short" })),
   },
   {
-    id: "insert-date-long", title: "Chèn ngày giờ dạng dài", category: "Chèn",
-    run: () => insertText(new Date().toLocaleString("vi-VN", { dateStyle: "full", timeStyle: "medium" })),
+    id: "insert-date-long", title: t("Chèn ngày giờ dạng dài"), category: t("Chèn"),
+    run: () => insertText(new Date().toLocaleString(LOCALE, { dateStyle: "full", timeStyle: "medium" })),
   },
-  { id: "insert-iso-date", title: "Chèn thời gian ISO 8601", category: "Chèn", run: () => insertText(new Date().toISOString()) },
+  { id: "insert-iso-date", title: t("Chèn thời gian ISO 8601"), category: t("Chèn"), run: () => insertText(new Date().toISOString()) },
 ];
 for (let i = 1; i <= 9; i++) {
   commands.push({ id: `tab-${i}`, title: `Tab ${i}`, hidden: true, run: () => tabs[i === 9 ? tabs.length - 1 : i - 1] && activateTab(tabs[i === 9 ? tabs.length - 1 : i - 1]) });
@@ -902,14 +905,14 @@ export function runCommand(id: string) {
 export function showPalette() {
   openPalette(
     commands.filter((c) => !c.hidden).map((c) => ({ category: c.category ? `${c.category}:` : undefined, label: c.title, hint: c.hint, run: c.run as () => void })),
-    "Gõ tên lệnh… (gõ không dấu cũng được)",
+    t("Gõ tên lệnh… (gõ không dấu cũng được)"),
     afterPalette,
   );
 }
 
 type Toggle = "wrap" | "whitespace" | "autocomplete" | "closeBrackets";
 const TOGGLE_LABEL: Record<Toggle, string> = {
-  wrap: "Tự xuống dòng", whitespace: "Hiện ký tự ẩn", autocomplete: "Tự gợi ý khi gõ", closeBrackets: "Tự đóng ngoặc",
+  wrap: t("Tự xuống dòng"), whitespace: t("Hiện ký tự ẩn"), autocomplete: t("Tự gợi ý khi gõ"), closeBrackets: t("Tự đóng ngoặc"),
 };
 
 function toggleSetting(key: Toggle) {
@@ -921,7 +924,7 @@ function toggleSetting(key: Toggle) {
     closeBrackets: () => bracketsConf.reconfigure(bracketsExtension(settings.closeBrackets)),
   }[key]();
   view.dispatch({ effects: effect });
-  if (key === "autocomplete" || key === "closeBrackets") toast(`${TOGGLE_LABEL[key]}: ${settings[key] ? "bật" : "tắt"}`);
+  if (key === "autocomplete" || key === "closeBrackets") toast(`${TOGGLE_LABEL[key]}: ${settings[key] ? t("bật") : t("tắt")}`);
   renderStatus();
   scheduleSession();
 }
@@ -942,9 +945,9 @@ const SEP: MenuItem = { sep: true };
 // ---- các menu con dùng chung cho menu chuột phải và thanh menu
 
 const insertMenu = (): MenuItem[] => [
-  cmd("insert-date", "Ngày giờ (ngắn)"), cmd("insert-date-long", "Ngày giờ (dài)"), cmd("insert-iso-date", "Thời gian ISO 8601"),
+  cmd("insert-date", t("Ngày giờ (ngắn)")), cmd("insert-date-long", t("Ngày giờ (dài)")), cmd("insert-iso-date", t("Thời gian ISO 8601")),
   cmd("insert-timestamp", "Unix timestamp"), cmd("insert-uuid", "UUID"), SEP,
-  cmd("insert-sequence", "Dãy số 1, 2, 3… theo con trỏ"), cmd("timestamp-convert", "Đổi timestamp ↔ ngày giờ"),
+  cmd("insert-sequence", t("Dãy số 1, 2, 3… theo con trỏ")), cmd("timestamp-convert", t("Đổi timestamp ↔ ngày giờ")),
 ];
 
 const clipboardMenu = (): MenuItem[] => {
@@ -969,14 +972,14 @@ const lineMenu = (): MenuItem[] => [
 
 const autoMenu = (): MenuItem[] => [
   cmd("complete"),
-  { label: "Tự gợi ý khi gõ", checked: settings.autocomplete, run: () => toggleSetting("autocomplete") },
-  { label: "Tự đóng ngoặc, dấu nháy", checked: settings.closeBrackets, run: () => toggleSetting("closeBrackets") },
+  { label: t("Tự gợi ý khi gõ"), checked: settings.autocomplete, run: () => toggleSetting("autocomplete") },
+  { label: t("Tự đóng ngoặc, dấu nháy"), checked: settings.closeBrackets, run: () => toggleSetting("closeBrackets") },
 ];
 
 const eolMenu = (): MenuItem[] => [
   { label: "Windows (CRLF)", checked: active?.lineEnding === "CRLF", run: () => setLineEnding("CRLF") },
   { label: "Unix / macOS (LF)", checked: active?.lineEnding === "LF", run: () => setLineEnding("LF") },
-  { label: "Mac cũ (CR)", checked: active?.lineEnding === "CR", run: () => setLineEnding("CR") },
+  { label: t("Mac cũ (CR)"), checked: active?.lineEnding === "CR", run: () => setLineEnding("CR") },
 ];
 
 const whitespaceMenu = (): MenuItem[] =>
@@ -1007,21 +1010,21 @@ function editorContextMenu(x: number, y: number) {
   showContextMenu(x, y, [
     cmd("cut"), cmd("copy"), cmd("paste"), cmd("select-all"), SEP,
     cmd("undo"), cmd("redo"), SEP,
-    { label: "Chèn", submenu: insertMenu() },
-    { label: "Sao chép vào clipboard", submenu: clipboardMenu() },
-    { label: "Thụt lề", submenu: [cmd("indent"), cmd("outdent")] },
-    { label: "Đổi kiểu chữ", submenu: caseMenu() },
-    { label: "Thao tác dòng", submenu: lineMenu() },
+    { label: t("Chèn"), submenu: insertMenu() },
+    { label: t("Sao chép vào clipboard"), submenu: clipboardMenu() },
+    { label: t("Thụt lề"), submenu: [cmd("indent"), cmd("outdent")] },
+    { label: t("Đổi kiểu chữ"), submenu: caseMenu() },
+    { label: t("Thao tác dòng"), submenu: lineMenu() },
     { label: "Comment", submenu: [cmd("comment"), cmd("block-comment")] },
-    { label: "Tự gợi ý", submenu: autoMenu() },
-    { label: "Chuyển kiểu xuống dòng", submenu: eolMenu() },
-    { label: "Khoảng trắng", submenu: whitespaceMenu() },
-    { label: "Chọn nhiều", submenu: multiMenu() },
+    { label: t("Tự gợi ý"), submenu: autoMenu() },
+    { label: t("Chuyển kiểu xuống dòng"), submenu: eolMenu() },
+    { label: t("Khoảng trắng"), submenu: whitespaceMenu() },
+    { label: t("Chọn nhiều"), submenu: multiMenu() },
     SEP,
-    { label: "Tiếng Việt", submenu: vnMenu() },
-    { label: "Mã hoá", submenu: encodeMenu() },
+    { label: t("Tiếng Việt"), submenu: vnMenu() },
+    { label: t("Mã hoá"), submenu: encodeMenu() },
     { label: "JSON", submenu: jsonMenu() },
-    { label: "Trên vùng chọn", submenu: selectionMenu() },
+    { label: t("Trên vùng chọn"), submenu: selectionMenu() },
     SEP,
     cmd("find"), cmd("replace"),
     { label: "Bookmark", submenu: bookmarkMenu() },
@@ -1045,34 +1048,34 @@ view.dom.addEventListener("contextmenu", (e) => {
 export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
   return [
     {
-      label: "Tệp", items: () => [
+      label: t("Tệp"), items: () => [
         cmd("new"), cmd("open"), cmd("open-folder"), { ...cmd("close-folder"), disabled: !settings.folder }, cmd("quick-open"),
         {
-          label: "Mở gần đây", disabled: !settings.recent.length,
+          label: t("Mở gần đây"), disabled: !settings.recent.length,
           submenu: settings.recent.slice(0, 15).map((p) => ({ label: basename(p), hint: dirname(p), run: () => openPath(p) })),
         },
         SEP, cmd("save"), cmd("save-as"), cmd("save-all"), SEP,
         { ...cmd("reveal"), disabled: !active?.path },
-        { label: "Sao chép vào clipboard", submenu: clipboardMenu() },
+        { label: t("Sao chép vào clipboard"), submenu: clipboardMenu() },
         SEP, cmd("close-tab"), cmd("close-others"), SEP,
-        { label: "Thoát", hint: isWindows ? "Alt+F4" : undefined, run: closeWindow },
+        { label: t("Thoát"), hint: isWindows ? "Alt+F4" : undefined, run: closeWindow },
       ],
     },
     {
-      label: "Sửa", items: () => [
+      label: t("Sửa"), items: () => [
         cmd("undo"), cmd("redo"), SEP, cmd("cut"), cmd("copy"), cmd("paste"), cmd("select-all"), SEP,
         cmd("duplicate"), cmd("delete-line"), cmd("join-lines"), cmd("move-line-up"), cmd("move-line-down"), SEP,
         cmd("comment"), cmd("block-comment"), cmd("indent"), cmd("outdent"), SEP,
-        { label: "Chèn", submenu: insertMenu() },
-        { label: "Đổi kiểu chữ", submenu: caseMenu() },
-        { label: "Thao tác dòng", submenu: lineMenu() },
-        { label: "Khoảng trắng", submenu: whitespaceMenu() },
-        { label: "Chọn nhiều", submenu: multiMenu() },
-        { label: "Tự gợi ý", submenu: autoMenu() },
+        { label: t("Chèn"), submenu: insertMenu() },
+        { label: t("Đổi kiểu chữ"), submenu: caseMenu() },
+        { label: t("Thao tác dòng"), submenu: lineMenu() },
+        { label: t("Khoảng trắng"), submenu: whitespaceMenu() },
+        { label: t("Chọn nhiều"), submenu: multiMenu() },
+        { label: t("Tự gợi ý"), submenu: autoMenu() },
       ],
     },
     {
-      label: "Tìm", items: () => [
+      label: t("Tìm"), items: () => [
         cmd("find"), cmd("replace"), cmd("find-in-files"), cmd("mark"), SEP,
         cmd("find-next"), cmd("find-prev"), cmd("find-selected"), cmd("find-selected-prev"), SEP,
         cmd("result-next"), cmd("result-prev"), SEP,
@@ -1082,51 +1085,51 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
       ],
     },
     {
-      label: "Xem", items: () => [
+      label: t("Xem"), items: () => [
         cmd("palette"), SEP,
-        { label: "Thanh bên", hint: `${MOD}B`, checked: settings.sidebar, run: toggleSidebar },
-        { label: "Thanh công cụ", checked: settings.toolbar, run: toggleToolbar },
-        { label: "Tự xuống dòng", hint: `${ALT}Z`, checked: settings.wrap, run: () => toggleSetting("wrap") },
-        { label: "Hiện ký tự ẩn", checked: settings.whitespace, run: () => toggleSetting("whitespace") },
+        { label: t("Thanh bên"), hint: `${MOD}B`, checked: settings.sidebar, run: toggleSidebar },
+        { label: t("Thanh công cụ"), checked: settings.toolbar, run: toggleToolbar },
+        { label: t("Tự xuống dòng"), hint: `${ALT}Z`, checked: settings.wrap, run: () => toggleSetting("wrap") },
+        { label: t("Hiện ký tự ẩn"), checked: settings.whitespace, run: () => toggleSetting("whitespace") },
         SEP,
         {
-          label: "Giao diện", submenu: [
-            { label: "Theo hệ thống", checked: settings.theme === "auto", run: () => setTheme("auto") },
-            { label: "Sáng", checked: settings.theme === "light", run: () => setTheme("light") },
-            { label: "Tối", checked: settings.theme === "dark", run: () => setTheme("dark") },
+          label: t("Giao diện"), submenu: [
+            { label: t("Theo hệ thống"), checked: settings.theme === "auto", run: () => setTheme("auto") },
+            { label: t("Sáng"), checked: settings.theme === "light", run: () => setTheme("light") },
+            { label: t("Tối"), checked: settings.theme === "dark", run: () => setTheme("dark") },
           ],
         },
         cmd("font-bigger"), cmd("font-smaller"), cmd("font-reset"), SEP,
         cmd("next-tab"), cmd("prev-tab"), SEP,
-        { label: "Toàn màn hình", hint: "F11", run: toggleFullscreen },
+        { label: t("Toàn màn hình"), hint: "F11", run: toggleFullscreen },
         SEP,
         cmd("settings"),
       ],
     },
     {
-      label: "Tài liệu", items: () => [
-        cmd("encoding", "Bảng mã…"),
-        { label: "Kiểu xuống dòng khi lưu", submenu: eolMenu() },
-        cmd("language", "Ngôn ngữ tô màu…"), SEP,
+      label: t("Tài liệu"), items: () => [
+        cmd("encoding", t("Bảng mã…")),
+        { label: t("Kiểu xuống dòng khi lưu"), submenu: eolMenu() },
+        cmd("language", t("Ngôn ngữ tô màu…")), SEP,
         cmd("count"),
       ],
     },
     {
-      label: "Công cụ", items: () => [
-        { label: "Tiếng Việt", submenu: vnMenu() },
-        { label: "Mã hoá", submenu: encodeMenu() },
+      label: t("Công cụ"), items: () => [
+        { label: t("Tiếng Việt"), submenu: vnMenu() },
+        { label: t("Mã hoá"), submenu: encodeMenu() },
         { label: "JSON", submenu: jsonMenu() },
-        { label: "Trên vùng chọn", submenu: selectionMenu() },
+        { label: t("Trên vùng chọn"), submenu: selectionMenu() },
         SEP, cmd("timestamp-convert"), cmd("insert-uuid"), cmd("insert-sequence"),
         SEP, cmd("settings"),
       ],
     },
     {
-      label: "Trợ giúp", items: () => [
-        { label: "Tất cả lệnh và phím tắt", hint: `${MOD}${SHIFT}P`, run: showPalette },
-        { label: "Mã nguồn trên GitHub", run: () => openUrl("https://github.com/BoxiBoxi/RustNotepad") },
+      label: t("Trợ giúp"), items: () => [
+        { label: t("Tất cả lệnh và phím tắt"), hint: `${MOD}${SHIFT}P`, run: showPalette },
+        { label: t("Mã nguồn trên GitHub"), run: () => openUrl("https://github.com/BoxiBoxi/RustNotepad") },
         SEP,
-        { label: "Giới thiệu RustNotepad", run: () => toast("RustNotepad 0.1 · Tauri 2 + CodeMirror 6 · icon Lucide (ISC)") },
+        { label: t("Giới thiệu RustNotepad"), run: () => toast("RustNotepad 0.1 · Tauri 2 + CodeMirror 6 · icon Lucide (ISC)") },
       ],
     },
   ];
@@ -1195,15 +1198,15 @@ function toolbarDefs(): ToolbarDef[] {
     b("replace", "replace", "replace"),
     b("find-in-files", "folderSearch", "find-in-files"),
     b("bookmark", "bookmark", "bookmark-toggle"),
-    { id: "wrap", group: true, item: { icon: "wrap", title: "Tự xuống dòng", hint: `${ALT}Z`, run: () => toggleSetting("wrap"), active: () => settings.wrap } },
-    { id: "whitespace", item: { icon: "pilcrow", title: "Hiện ký tự ẩn", run: () => toggleSetting("whitespace"), active: () => settings.whitespace } },
+    { id: "wrap", group: true, item: { icon: "wrap", title: t("Tự xuống dòng"), hint: `${ALT}Z`, run: () => toggleSetting("wrap"), active: () => settings.wrap } },
+    { id: "whitespace", item: { icon: "pilcrow", title: t("Hiện ký tự ẩn"), run: () => toggleSetting("whitespace"), active: () => settings.whitespace } },
     b("comment", "comment", "comment"),
-    m("case", "caseSensitive", "Đổi kiểu chữ", caseMenu, true),
-    m("lines", "sortAz", "Thao tác dòng", lineMenu),
-    m("blank", "space", "Khoảng trắng", whitespaceMenu),
-    m("insert", "calendar", "Chèn", insertMenu),
-    m("vietnamese", "languages", "Tiếng Việt", vnMenu),
-    m("encode", "binary", "Mã hoá", encodeMenu),
+    m("case", "caseSensitive", t("Đổi kiểu chữ"), caseMenu, true),
+    m("lines", "sortAz", t("Thao tác dòng"), lineMenu),
+    m("blank", "space", t("Khoảng trắng"), whitespaceMenu),
+    m("insert", "calendar", t("Chèn"), insertMenu),
+    m("vietnamese", "languages", t("Tiếng Việt"), vnMenu),
+    m("encode", "binary", t("Mã hoá"), encodeMenu),
     m("json", "braces", "JSON", jsonMenu),
     b("palette", "command", "palette", true),
   ];
@@ -1220,8 +1223,8 @@ function buildToolbar() {
     items.push(d.item);
   }
   initToolbar(document.getElementById("toolbar")!, items, () => [
-    { label: "Ẩn thanh công cụ", run: toggleToolbar },
-    { label: "Tuỳ chỉnh thanh công cụ…", run: () => showPrefs("toolbar") },
+    { label: t("Ẩn thanh công cụ"), run: toggleToolbar },
+    { label: t("Tuỳ chỉnh thanh công cụ…"), run: () => showPrefs("toolbar") },
   ]);
 }
 
@@ -1229,7 +1232,7 @@ function toggleToolbar() {
   settings.toolbar = !settings.toolbar;
   applySettings();
   scheduleSession();
-  if (!settings.toolbar) toast("Đã ẩn thanh công cụ. Bật lại ở menu Xem › Thanh công cụ, hoặc trong Cài đặt.");
+  if (!settings.toolbar) toast(t("Đã ẩn thanh công cụ. Bật lại ở menu Xem › Thanh công cụ, hoặc trong Cài đặt."));
 }
 
 // ---------------------------------------------------------------- cài đặt
@@ -1251,6 +1254,15 @@ function showPrefs(page?: string) {
         applySettings();
         if (key === "fontSize") view.requestMeasure();
         scheduleSession();
+      },
+      lang,
+      languages: LANGUAGES,
+      setLang: (l) => {
+        if (l === lang) return;
+        setLang(l as Lang);
+        toast(t("Đổi ngôn ngữ…"));
+        // lưu phiên rồi tải lại giao diện: tab và nội dung chưa lưu được khôi phục như cũ
+        void saveSessionNow().then(() => location.reload());
       },
       reset: () => {
         Object.assign(settings, JSON.parse(JSON.stringify(DEFAULTS)));
@@ -1304,40 +1316,40 @@ function renderAll() {
 }
 
 function renderTabs() {
-  const make = (t: Tab, kind: "tab" | "row") => {
+  const make = (tb: Tab, kind: "tab" | "row") => {
     const node = document.createElement("div");
-    node.className = (kind === "tab" ? "tab" : "row") + (t === active ? " on" : "") + (isDirty(t) ? " dirty" : "");
-    node.title = t.path ?? t.name;
-    node.append(fileBadge(t.name));
+    node.className = (kind === "tab" ? "tab" : "row") + (tb === active ? " on" : "") + (isDirty(tb) ? " dirty" : "");
+    node.title = tb.path ?? tb.name;
+    node.append(fileBadge(tb.name));
     const name = document.createElement("span");
     name.className = "name";
-    name.textContent = t.name;
+    name.textContent = tb.name;
     node.append(name);
     const close = document.createElement("button");
     close.className = "close";
-    close.title = "Đóng";
+    close.title = t("Đóng");
     close.onclick = (e) => {
       e.stopPropagation();
-      void closeTab(t);
+      void closeTab(tb);
     };
     node.append(close);
     node.onmousedown = (e) => {
       if (e.button === 1) {
         e.preventDefault();
-        void closeTab(t);
+        void closeTab(tb);
       }
     };
-    node.onclick = () => activateTab(t);
+    node.onclick = () => activateTab(tb);
     return node;
   };
   const plus = document.createElement("button");
   plus.className = "plus";
-  plus.title = `Tab mới (${MOD}N)`;
+  plus.title = t("Tab mới ({0}N)", MOD);
   plus.textContent = "+";
   plus.onclick = () => addTab({ doc: "" });
-  el.tabs.replaceChildren(...tabs.map((t) => make(t, "tab")), plus);
+  el.tabs.replaceChildren(...tabs.map((tb) => make(tb, "tab")), plus);
   el.tabs.querySelector(".tab.on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  el.openList.replaceChildren(...tabs.map((t) => make(t, "row")));
+  el.openList.replaceChildren(...tabs.map((tb) => make(tb, "row")));
 }
 
 let wordCount: number | null = null;
@@ -1361,35 +1373,35 @@ function statusItem(text: string, onClick?: () => void, title?: string) {
 
 function renderStatus() {
   refreshToolbar();
-  const t = active;
-  if (!t) return;
+  const tb = active;
+  if (!tb) return;
   const st = view.state;
   const sel = st.selection.main;
   const line = st.doc.lineAt(sel.head);
   const parts: HTMLElement[] = [];
-  const sb = statusItem("", toggleSidebar, `Ẩn/hiện thanh bên (${MOD}B)`);
+  const sb = statusItem("", toggleSidebar, t("Ẩn/hiện thanh bên ({0}B)", MOD));
   sb.className = "icon sidebar-toggle";
   parts.push(sb);
-  parts.push(statusItem(`Dòng ${line.number}, Cột ${sel.head - line.from + 1}`, () => gotoLine(view), "Đi tới dòng"));
-  if (st.selection.ranges.length > 1) parts.push(statusItem(`${st.selection.ranges.length} con trỏ`));
+  parts.push(statusItem(t("Dòng {0}, Cột {1}", line.number, sel.head - line.from + 1), () => gotoLine(view), t("Đi tới dòng")));
+  if (st.selection.ranges.length > 1) parts.push(statusItem(t("{0} con trỏ", st.selection.ranges.length)));
   else if (!sel.empty) {
     const lines = st.doc.lineAt(sel.to).number - st.doc.lineAt(sel.from).number + 1;
-    parts.push(statusItem(`Đã chọn ${sel.to - sel.from} ký tự${lines > 1 ? `, ${lines} dòng` : ""}`));
+    parts.push(statusItem(t("Đã chọn {0} ký tự{1}", sel.to - sel.from, lines > 1 ? t(", {0} dòng", lines) : "")));
     const n = countSelectionMatches(st);
-    if (n > 1) parts.push(statusItem(`${n} chỗ trùng`, () => selectSelectionMatches(view), `Chọn cả ${n} chỗ (${MOD}${SHIFT}L)`));
+    if (n > 1) parts.push(statusItem(t("{0} chỗ trùng", n), () => selectSelectionMatches(view), t("Chọn cả {0} chỗ ({1}{2}L)", n, MOD, SHIFT)));
   }
   const grow = document.createElement("span");
   grow.className = "grow";
   parts.push(grow);
-  if (settings.wrap) parts.push(statusItem("Tự xuống dòng", () => toggleSetting("wrap"), `Tắt tự xuống dòng (${ALT}Z)`));
-  if (wordCount !== null) parts.push(statusItem(`${wordCount.toLocaleString("vi")} từ`, () => runCommand("count"), "Đếm từ & ký tự"));
-  const enc = ENCODINGS.find(([l]) => l.toLowerCase() === t.encoding.toLowerCase())?.[1].split(" · ")[0] ?? t.encoding;
-  parts.push(statusItem(enc + (t.bom ? " BOM" : ""), encodingMenu, "Bảng mã"));
-  parts.push(statusItem(t.lineEnding, lineEndingMenu, "Kiểu xuống dòng"));
-  parts.push(statusItem(t.language ?? "Văn bản", languageMenu, "Ngôn ngữ tô màu"));
-  const saved = statusItem("● Phiên đã lưu");
+  if (settings.wrap) parts.push(statusItem(t("Tự xuống dòng"), () => toggleSetting("wrap"), t("Tắt tự xuống dòng ({0}Z)", ALT)));
+  if (wordCount !== null) parts.push(statusItem(t("{0} từ", wordCount.toLocaleString(LOCALE)), () => runCommand("count"), t("Đếm từ & ký tự")));
+  const enc = ENCODINGS.find(([l]) => l.toLowerCase() === tb.encoding.toLowerCase())?.[1].split(" · ")[0] ?? tb.encoding;
+  parts.push(statusItem(enc + (tb.bom ? " BOM" : ""), encodingMenu, t("Bảng mã")));
+  parts.push(statusItem(tb.lineEnding, lineEndingMenu, t("Kiểu xuống dòng")));
+  parts.push(statusItem(tb.language ?? t("Văn bản"), languageMenu, t("Ngôn ngữ tô màu")));
+  const saved = statusItem(t("● Phiên đã lưu"));
   saved.className = "session";
-  saved.title = "Tab và nội dung chưa lưu được giữ lại khi tắt app";
+  saved.title = t("Tab và nội dung chưa lưu được giữ lại khi tắt app");
   parts.push(saved);
   el.status.replaceChildren(...parts);
 }
@@ -1460,7 +1472,7 @@ export async function saveSessionNow() {
   try {
     await api.saveSession(JSON.stringify(snapshot()));
   } catch (e) {
-    console.error("Không lưu được phiên làm việc", e);
+    console.error(t("Không lưu được phiên làm việc"), e);
   }
 }
 
@@ -1521,7 +1533,7 @@ async function reloadFromDisk(paths: string[]) {
     }
   }
   renderAll();
-  if (dirty) toast(`${dirty} tab đang có thay đổi chưa lưu nên không được tải lại`, "warn");
+  if (dirty) toast(t("{0} tab đang có thay đổi chưa lưu nên không được tải lại", dirty), "warn");
 }
 
 initFind({

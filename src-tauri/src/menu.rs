@@ -4,9 +4,44 @@
 use tauri::menu::{Menu, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
 use tauri::{AppHandle, Runtime};
 
-pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
-    let item = |id: &str, label: &str, accel: Option<&str>| {
-        let b = MenuItemBuilder::with_id(id, label);
+/// Bản dịch tiếng Anh của nhãn menu; tiếng Việt là khoá.
+fn en(label: &str) -> &str {
+    match label {
+        "Cài đặt…" => "Settings…",
+        "Tệp" => "File",
+        "Tab mới" => "New Tab",
+        "Mở file…" => "Open File…",
+        "Mở thư mục…" => "Open Folder…",
+        "Đi tới file…" => "Go to File…",
+        "Lưu" => "Save",
+        "Lưu thành…" => "Save As…",
+        "Đóng tab" => "Close Tab",
+        "Sửa" => "Edit",
+        "Tìm" => "Find",
+        "Tìm…" => "Find…",
+        "Thay thế…" => "Replace…",
+        "Tìm trong thư mục…" => "Find in Folder…",
+        "Đánh dấu…" => "Mark…",
+        "Tìm tiếp" => "Find Next",
+        "Tìm ngược lại" => "Find Previous",
+        "Tìm từ đang chọn" => "Use Selection for Find",
+        "Đi tới dòng…" => "Go to Line…",
+        "Xem" => "View",
+        "Bảng lệnh…" => "Command Palette…",
+        "Ẩn/hiện thanh bên" => "Toggle Sidebar",
+        "Tự xuống dòng" => "Word Wrap",
+        "Hiện ký tự ẩn" => "Show Invisibles",
+        "Tab sau" => "Next Tab",
+        "Tab trước" => "Previous Tab",
+        "Cửa sổ" => "Window",
+        other => other,
+    }
+}
+
+pub fn build<R: Runtime>(app: &AppHandle<R>, lang: &str) -> tauri::Result<Menu<R>> {
+    let tr = |label: &'static str| -> &'static str { if lang == "vi" { label } else { en(label) } };
+    let item = |id: &str, label: &'static str, accel: Option<&str>| {
+        let b = MenuItemBuilder::with_id(id, tr(label));
         match accel {
             Some(a) => b.accelerator(a).build(app),
             None => b.build(app),
@@ -27,7 +62,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .quit()
         .build()?;
 
-    let file = SubmenuBuilder::new(app, "Tệp")
+    let file = SubmenuBuilder::new(app, tr("Tệp"))
         .item(&item("new", "Tab mới", Some("CmdOrCtrl+N"))?)
         .item(&item("open", "Mở file…", Some("CmdOrCtrl+O"))?)
         .item(&item("open-folder", "Mở thư mục…", Some("CmdOrCtrl+Shift+O"))?)
@@ -39,7 +74,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .item(&item("close-tab", "Đóng tab", Some("CmdOrCtrl+W"))?)
         .build()?;
 
-    let edit = SubmenuBuilder::new(app, "Sửa")
+    let edit = SubmenuBuilder::new(app, tr("Sửa"))
         .undo()
         .redo()
         .separator()
@@ -49,7 +84,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .select_all()
         .build()?;
 
-    let find = SubmenuBuilder::new(app, "Tìm")
+    let find = SubmenuBuilder::new(app, tr("Tìm"))
         .item(&item("find", "Tìm…", Some("CmdOrCtrl+F"))?)
         .item(&item("replace", "Thay thế…", Some("CmdOrCtrl+Alt+F"))?)
         .item(&item("find-in-files", "Tìm trong thư mục…", Some("CmdOrCtrl+Shift+F"))?)
@@ -62,7 +97,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .item(&item("goto-line", "Đi tới dòng…", Some("CmdOrCtrl+L"))?)
         .build()?;
 
-    let view = SubmenuBuilder::new(app, "Xem")
+    let view = SubmenuBuilder::new(app, tr("Xem"))
         .item(&item("palette", "Bảng lệnh…", Some("CmdOrCtrl+Shift+P"))?)
         .item(&item("toggle-sidebar", "Ẩn/hiện thanh bên", Some("CmdOrCtrl+B"))?)
         .item(&item("toggle-wrap", "Tự xuống dòng", Some("Alt+Z"))?)
@@ -74,7 +109,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .fullscreen()
         .build()?;
 
-    let window = SubmenuBuilder::new(app, "Cửa sổ")
+    let window = SubmenuBuilder::new(app, tr("Cửa sổ"))
         .minimize()
         .maximize()
         .build()?;

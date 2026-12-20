@@ -31,7 +31,7 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(PendingFiles(Mutex::new(files_from_args())))
         .setup(|app| {
-            let menu = menu::build(app.handle())?;
+            let menu = menu::build(app.handle(), "vi")?;
             // macOS luôn có thanh menu hệ thống: cần menu riêng để ⌘W đóng tab
             // (thay vì đóng cửa sổ) và để Edit > Copy/Paste hoạt động trong WebView.
             #[cfg(target_os = "macos")]
@@ -55,6 +55,7 @@ pub fn run() {
             commands::transform_text,
             commands::find_in_files,
             commands::replace_in_files,
+            commands::set_menu_language,
         ])
         .build(tauri::generate_context!())
         .expect("không khởi động được RustNotepad");

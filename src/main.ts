@@ -5,11 +5,16 @@ import {
   restoreSession, runCommand, saveSessionNow, showPalette, toggleSidebar, view,
 } from "./app";
 import { initMenubar } from "./menubar";
+import { lang, translateDom } from "./i18n";
+import { invokeMenuLanguage } from "./platform";
 import { isOpen as paletteOpen } from "./palette";
 import { iconSvg } from "./icons";
 import { isWindows, listenEvent, onCloseRequested, onDropPaths } from "./platform";
 
 document.body.classList.add(isMac ? "mac" : isWindows ? "win" : "linux");
+document.documentElement.lang = lang;
+translateDom();
+if (isMac && lang !== "vi") void invokeMenuLanguage(lang);
 
 // ---- phím tắt
 // Trên macOS các phím có trong thanh menu do menu xử lý (xem src-tauri/src/menu.rs),

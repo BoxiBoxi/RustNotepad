@@ -2,6 +2,7 @@
 import { api } from "./api";
 import { fileBadge } from "./badge";
 import { icon } from "./icons";
+import { t } from "./i18n";
 
 interface Node {
   name: string;
@@ -71,7 +72,7 @@ export class FileTree {
     if (!this.root) {
       const empty = document.createElement("div");
       empty.className = "empty";
-      empty.innerHTML = `Chưa mở thư mục.<br><a>Mở thư mục…</a>`;
+      empty.innerHTML = t("Chưa mở thư mục.<br><a>Mở thư mục…</a>");
       empty.querySelector("a")!.onclick = this.onEmptyClick;
       this.el.replaceChildren(empty);
       return;
@@ -106,7 +107,7 @@ export class FileTree {
       // đang hiện thư mục chứa file: nút ghim để giữ lại làm thư mục làm việc
       const pin = document.createElement("button");
       pin.className = "pin";
-      pin.title = "Ghim làm thư mục làm việc";
+      pin.title = t("Ghim làm thư mục làm việc");
       pin.append(icon("pin", 13, 2));
       pin.onclick = (e) => {
         e.stopPropagation();

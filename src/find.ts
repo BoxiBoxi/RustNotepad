@@ -7,6 +7,7 @@ import { addMarks, bookmarkLines, clearMarks, markedRanges, setHighlightQuery, t
 import { clipboardWrite, confirmDialog, dirname, pickFolder } from "./platform";
 import { fileBadge } from "./badge";
 import { icon } from "./icons";
+import { t, translateError } from "./i18n";
 
 export type FindMode = "find" | "replace" | "files" | "mark";
 type SearchMode = "normal" | "extended" | "regex";
@@ -148,7 +149,7 @@ function makeQuery(): SearchQuery | null {
     replace: m === "extended" ? unescapeExtended(r.value) : r.value,
   });
   if (!query.valid) {
-    setStatus(m === "regex" ? "Regex không hợp lệ" : "", "error");
+    setStatus(m === "regex" ? t("Regex không hợp lệ") : "", "error");
     return null;
   }
   return query;
@@ -257,7 +258,7 @@ function setScope(on: boolean) {
   if (on && sel.empty) {
     chk.sel.checked = false;
     scope = null;
-    setStatus("Hãy chọn một vùng văn bản trước", "warn");
+    setStatus(t("Hãy chọn một vùng văn bản trước"), "warn");
     return;
   }
   chk.sel.checked = on;
@@ -277,9 +278,9 @@ function refresh() {
   const n = countMatches(query, st, scopeOf(st));
   const sel = st.selection.main;
   const isOnMatch = n > 0 && [...matches(query, st, sel.from, sel.to)].some((m) => m.from === sel.from && m.to === sel.to);
-  if (!n) setStatus(chk.sel.checked ? "Không thấy trong vùng chọn" : "Không tìm thấy", "warn");
+  if (!n) setStatus(chk.sel.checked ? t("Không thấy trong vùng chọn") : t("Không tìm thấy"), "warn");
   else if (isOnMatch) setStatus(`${countMatches(query, st, scopeOf(st), sel.from) + 1} / ${n >= 100_000 ? "100000+" : n}`);
-  else setStatus(`${n >= 100_000 ? "100000+" : n} kết quả`);
+  else setStatus(t("{0} kết quả", n >= 100_000 ? "100000+" : n));
 }
 
 function select(m: Range) {
@@ -309,13 +310,13 @@ export function findNext(forward = !chk.back.checked): boolean {
     wrapped = !!m;
   }
   if (!m) {
-    setStatus(forward ? "Đã đến cuối, không còn kết quả" : "Đã đến đầu, không còn kết quả", "warn");
+    setStatus(forward ? t("Đã đến cuối, không còn kết quả") : t("Đã đến đầu, không còn kết quả"), "warn");
     return false;
   }
   select(m);
   incAnchor = m.from;
   refresh();
-  if (wrapped) setStatus(`${status.textContent} · quay lại ${forward ? "đầu" : "cuối"}`, "info");
+  if (wrapped) setStatus(t("{0} · quay lại {1}", status.textContent, forward ? t("đầu") : t("cuối")), "info");
   return true;
 }
 
@@ -354,12 +355,12 @@ function replaceAll() {
   const st = ctx.view.state;
   const sc = scopeOf(st);
   const changes = changesFor(query, st, sc);
-  if (!changes.length) return setStatus("Không có gì để thay", "warn");
+  if (!changes.length) return setStatus(t("Không có gì để thay"), "warn");
   const delta = changes.reduce((d, c) => d + c.insert.length - (c.to - c.from), 0);
   ctx.view.dispatch({ changes, userEvent: "input.replace" });
   if (scope) scope = { from: scope.from, to: scope.to + delta };
   refresh();
-  setStatus(`Đã thay ${changes.length} chỗ${chk.sel.checked ? " trong vùng chọn" : ""}`, "ok");
+  setStatus(t("Đã thay {0} chỗ{1}", changes.length, chk.sel.checked ? t(" trong vùng chọn") : ""), "ok");
 }
 
 function replaceAllTabs() {
@@ -377,7 +378,7 @@ function replaceAllTabs() {
     docs++;
   }
   refresh();
-  setStatus(total ? `Đã thay ${total} chỗ trong ${docs} tab` : "Không có gì để thay", total ? "ok" : "warn");
+  setStatus(total ? t("Đã thay {0} chỗ trong {1} tab", total, docs) : t("Không có gì để thay"), total ? "ok" : "warn");
 }
 
 function count() {
@@ -386,7 +387,7 @@ function count() {
   remember();
   const st = ctx.view.state;
   const n = countMatches(query, st, scopeOf(st));
-  setStatus(`Đếm được ${n} kết quả${chk.sel.checked ? " trong vùng chọn" : ""}`, n ? "ok" : "warn");
+  setStatus(t("Đếm được {0} kết quả{1}", n, chk.sel.checked ? t(" trong vùng chọn") : ""), n ? "ok" : "warn");
 }
 
 function selectAllMatches() {
@@ -395,10 +396,10 @@ function selectAllMatches() {
   remember();
   const st = ctx.view.state;
   const ranges = [...matches(query, st, scopeOf(st).from, scopeOf(st).to)].slice(0, 10_000).map((m) => EditorSelection.range(m.from, m.to));
-  if (!ranges.length) return setStatus("Không tìm thấy", "warn");
+  if (!ranges.length) return setStatus(t("Không tìm thấy"), "warn");
   ctx.view.dispatch({ selection: EditorSelection.create(ranges, 0), scrollIntoView: true });
   ctx.view.focus();
-  setStatus(`Đã chọn ${ranges.length} chỗ (multi-cursor)`, "ok");
+  setStatus(t("Đã chọn {0} chỗ (multi-cursor)", ranges.length), "ok");
 }
 
 function hitsIn(query: SearchQuery, st: EditorState, sc: Range, budget: number): ResultHit[] {
@@ -432,9 +433,9 @@ function findAll(where: "doc" | "tabs") {
     total += hits.reduce((n, h) => n + h.ranges.length, 0);
     groups.push({ label: tab.path ?? tab.name, name: tab.name, path: tab.path, tabId: tab.id, hits });
   }
-  const scopeText = where === "doc" ? "trong file hiện tại" : `trong ${tabs.length} tab đang mở`;
-  showResults(`"${q.value}"`, groups, `${total} kết quả ${scopeText}`);
-  setStatus(total ? `${total} kết quả` : "Không tìm thấy", total ? "ok" : "warn");
+  const scopeText = where === "doc" ? t("trong file hiện tại") : t("trong {0} tab đang mở", tabs.length);
+  showResults(`"${q.value}"`, groups, t("{0} kết quả {1}", total, scopeText));
+  setStatus(total ? t("{0} kết quả", total) : t("Không tìm thấy"), total ? "ok" : "warn");
 }
 
 function searchOptions(): SearchOptions | null {
@@ -454,7 +455,7 @@ function searchOptions(): SearchOptions | null {
 function searchDir(): string | null {
   const d = dirInput.value.trim() || ctx.folder();
   if (!d) {
-    setStatus("Chọn thư mục cần tìm", "warn");
+    setStatus(t("Chọn thư mục cần tìm"), "warn");
     dirInput.focus();
     return null;
   }
@@ -466,7 +467,7 @@ async function findInFiles() {
   const dir = searchDir();
   if (!opts || !dir) return;
   remember();
-  setStatus("Đang tìm…");
+  setStatus(t("Đang tìm…"));
   const started = performance.now();
   try {
     const res = await api.findInFiles(dir, opts);
@@ -479,11 +480,11 @@ async function findInFiles() {
       tabId: null,
       hits: f.hits,
     }));
-    const summary = `${res.totalMatches} kết quả trong ${res.files.length} file · đã tìm ${res.filesSearched} file · ${ms} ms${res.truncated ? " · đã dừng ở giới hạn" : ""}`;
+    const summary = t("{0} kết quả trong {1} file · đã tìm {2} file · {3} ms{4}", res.totalMatches, res.files.length, res.filesSearched, ms, res.truncated ? t(" · đã dừng ở giới hạn") : "");
     showResults(`"${q.value}" trong ${root}`, groups, summary);
-    setStatus(res.totalMatches ? `${res.totalMatches} kết quả trong ${res.files.length} file` : "Không tìm thấy", res.totalMatches ? "ok" : "warn");
+    setStatus(res.totalMatches ? t("{0} kết quả trong {1} file", res.totalMatches, res.files.length) : t("Không tìm thấy"), res.totalMatches ? "ok" : "warn");
   } catch (e) {
-    setStatus(String(e), "error");
+    setStatus(translateError(String(e)), "error");
   }
 }
 
@@ -492,20 +493,20 @@ async function replaceInFiles() {
   const dir = searchDir();
   if (!opts || !dir) return;
   const ok = await confirmDialog(
-    `Thay mọi chỗ khớp "${q.value}" bằng "${r.value}" trong các file của:\n${dir}\n\nThao tác ghi thẳng vào file và không hoàn tác được.`,
-    "Thay trong các file",
+    t("Thay mọi chỗ khớp \"{0}\" bằng \"{1}\" trong các file của:\n{2}\n\nThao tác ghi thẳng vào file và không hoàn tác được.", q.value, r.value, dir),
+    t("Thay trong các file"),
   );
   if (!ok) return;
   remember();
   pushHistory(ctx.settings.replaceHistory, r.value, "replace-history");
-  setStatus("Đang thay…");
+  setStatus(t("Đang thay…"));
   try {
     const res = await api.replaceInFiles(dir, opts, searchMode() === "extended" ? unescapeExtended(r.value) : r.value);
     await ctx.reloadFromDisk(res.changedPaths);
-    setStatus(`Đã thay ${res.replacements} chỗ trong ${res.filesChanged} file`, res.replacements ? "ok" : "warn");
-    if (res.skipped.length) ctx.toast(`Bỏ qua ${res.skipped.length} file:\n${res.skipped.slice(0, 5).join("\n")}`, "warn");
+    setStatus(t("Đã thay {0} chỗ trong {1} file", res.replacements, res.filesChanged), res.replacements ? "ok" : "warn");
+    if (res.skipped.length) ctx.toast(t("Bỏ qua {0} file:\n{1}", res.skipped.length, res.skipped.slice(0, 5).join("\n")), "warn");
   } catch (e) {
-    setStatus(String(e), "error");
+    setStatus(translateError(String(e)), "error");
   }
 }
 
@@ -526,20 +527,20 @@ function markAll() {
     if (lines.length) effects.push(toggleBookmarks.of(lines));
   }
   view.dispatch({ effects });
-  setStatus(ranges.length ? `Đã đánh dấu ${ranges.length} chỗ` : "Không tìm thấy", ranges.length ? "ok" : "warn");
+  setStatus(ranges.length ? t("Đã đánh dấu {0} chỗ", ranges.length) : t("Không tìm thấy"), ranges.length ? "ok" : "warn");
 }
 
 export function clearAllMarks() {
   ctx.view.dispatch({ effects: clearMarks.of(null) });
-  setStatus("Đã xoá mọi đánh dấu", "ok");
+  setStatus(t("Đã xoá mọi đánh dấu"), "ok");
 }
 
 export async function copyMarked() {
   const st = ctx.view.state;
   const parts = markedRanges(st).map((m) => st.sliceDoc(m.from, m.to));
-  if (!parts.length) return ctx.toast("Chưa có chỗ nào được đánh dấu", "warn");
+  if (!parts.length) return ctx.toast(t("Chưa có chỗ nào được đánh dấu"), "warn");
   await clipboardWrite(parts.join("\n"));
-  ctx.toast(`Đã copy ${parts.length} đoạn đã đánh dấu`);
+  ctx.toast(t("Đã copy {0} đoạn đã đánh dấu", parts.length));
 }
 
 // ---------------------------------------------------------------- mở / đóng
@@ -678,7 +679,7 @@ function showResults(title: string, groups: ResultGroup[], summary: string) {
   if (!groups.length) {
     const empty = document.createElement("div");
     empty.className = "rempty";
-    empty.textContent = "Không có kết quả";
+    empty.textContent = t("Không có kết quả");
     frag.append(empty);
   }
   resultsList.replaceChildren(frag);
@@ -696,7 +697,7 @@ async function gotoResult(i: number) {
   let tab: FindTab | null = null;
   if (group.tabId !== null) tab = ctx.tabs().find((t) => t.id === group.tabId) ?? null;
   if (!tab && group.path) tab = await ctx.openPath(group.path);
-  if (!tab) return ctx.toast("Tab hoặc file này không còn nữa", "warn");
+  if (!tab) return ctx.toast(t("Tab hoặc file này không còn nữa"), "warn");
   if (tab !== ctx.active()) ctx.activate(tab);
   const doc = ctx.view.state.doc;
   const line = doc.line(Math.min(hit.line, doc.lines));

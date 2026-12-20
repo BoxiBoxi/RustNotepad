@@ -78,3 +78,16 @@ pub async fn replace_in_files(
         .await
         .map_err(|e| e.to_string())?
 }
+
+/// Dựng lại thanh menu hệ thống (macOS) theo ngôn ngữ giao diện.
+#[tauri::command]
+pub fn set_menu_language(app: tauri::AppHandle, lang: String) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        let menu = crate::menu::build(&app, &lang).map_err(|e| e.to_string())?;
+        app.set_menu(menu).map_err(|e| e.to_string())?;
+    }
+    #[cfg(not(target_os = "macos"))]
+    let _ = (app, lang);
+    Ok(())
+}

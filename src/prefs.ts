@@ -1,5 +1,6 @@
 // Hộp Cài đặt: Giao diện, Editor, Thanh công cụ.
 import { IconName, iconSvg } from "./icons";
+import { t } from "./i18n";
 
 export interface PrefsToolbarEntry {
   id: string;
@@ -28,23 +29,26 @@ export interface PrefsContext {
   /** Gọi sau mỗi thay đổi: áp dụng ngay và lưu. */
   changed(key: keyof PrefsValues): void;
   reset(): void;
+  lang: string;
+  languages: [string, string][];
+  setLang(lang: string): void;
 }
 
 export const DEFAULT_ACCENT = "#e0560a";
 
 const ACCENTS: [string, string][] = [
-  ["#e0560a", "Cam Rust"],
-  ["#2563eb", "Xanh dương"],
-  ["#0d9488", "Xanh ngọc"],
-  ["#16a34a", "Xanh lá"],
-  ["#7c3aed", "Tím"],
-  ["#db2777", "Hồng"],
-  ["#dc2626", "Đỏ"],
-  ["#57534e", "Xám"],
+  ["#e0560a", t("Cam Rust")],
+  ["#2563eb", t("Xanh dương")],
+  ["#0d9488", t("Xanh ngọc")],
+  ["#16a34a", t("Xanh lá")],
+  ["#7c3aed", t("Tím")],
+  ["#db2777", t("Hồng")],
+  ["#dc2626", t("Đỏ")],
+  ["#57534e", t("Xám")],
 ];
 
 const FONTS: [string, string][] = [
-  ["", "Mặc định của hệ thống"],
+  ["", t("Mặc định của hệ thống")],
   ['"JetBrains Mono", monospace', "JetBrains Mono"],
   ['"Cascadia Code", "Cascadia Mono", monospace', "Cascadia Code"],
   ['"Fira Code", monospace', "Fira Code"],
@@ -116,7 +120,7 @@ function appearancePage(ctx: PrefsContext) {
   const v = ctx.values;
   const swatches = h("div", { class: "pf-swatches" });
   const current = (v.accent ?? DEFAULT_ACCENT).toLowerCase();
-  const custom = h("input", { type: "color", value: current, title: "Chọn màu khác" }) as HTMLInputElement;
+  const custom = h("input", { type: "color", value: current, title: t("Chọn màu khác") }) as HTMLInputElement;
   const pick = (color: string) => {
     v.accent = color.toLowerCase() === DEFAULT_ACCENT ? null : color;
     swatches.querySelectorAll<HTMLElement>(".sw").forEach((s) => s.classList.toggle("on", s.dataset.c === color.toLowerCase()));
@@ -131,7 +135,7 @@ function appearancePage(ctx: PrefsContext) {
     swatches.append(s);
   }
   custom.addEventListener("input", () => pick(custom.value));
-  swatches.append(h("label", { class: "sw-custom", title: "Chọn màu khác" }, custom));
+  swatches.append(h("label", { class: "sw-custom", title: t("Chọn màu khác") }, custom));
 
   const font = h("select") as HTMLSelectElement;
   for (const [val, label] of FONTS) font.append(h("option", { value: val, selected: (v.editorFont ?? "") === val }, label));
@@ -142,30 +146,30 @@ function appearancePage(ctx: PrefsContext) {
   });
 
   return [
-    row("Giao diện", segmented([["auto", "Theo hệ thống"], ["light", "Sáng"], ["dark", "Tối"]], v.theme, (t) => {
+    row(t("Giao diện"), segmented([["auto", t("Theo hệ thống")], ["light", t("Sáng")], ["dark", t("Tối")]], v.theme, (t) => {
       v.theme = t;
       ctx.changed("theme");
     })),
-    row("Màu nhấn", swatches, "Màu của nút, vùng chọn, tab đang mở"),
-    row("Phông chữ editor", font, "Phông phải được cài trên máy"),
-    row("Cỡ chữ editor", stepper(v.fontSize, 9, 32, (n) => {
+    row(t("Màu nhấn"), swatches, t("Màu của nút, vùng chọn, tab đang mở")),
+    row(t("Phông chữ editor"), font, t("Phông phải được cài trên máy")),
+    row(t("Cỡ chữ editor"), stepper(v.fontSize, 9, 32, (n) => {
       v.fontSize = n;
       ctx.changed("fontSize");
     })),
-    row("Cỡ chữ giao diện", stepper(v.uiFontSize, 11, 16, (n) => {
+    row(t("Cỡ chữ giao diện"), stepper(v.uiFontSize, 11, 16, (n) => {
       v.uiFontSize = n;
       ctx.changed("uiFontSize");
-    }), "Menu, thanh bên, thanh trạng thái"),
-    row("Thanh bên", toggle(ctx, "sidebar")),
+    }), t("Menu, thanh bên, thanh trạng thái")),
+    row(t("Thanh bên"), toggle(ctx, "sidebar")),
   ];
 }
 
 function editorPage(ctx: PrefsContext) {
   return [
-    row("Tự xuống dòng", toggle(ctx, "wrap"), "Dòng dài tự gập theo bề ngang cửa sổ"),
-    row("Hiện ký tự ẩn", toggle(ctx, "whitespace"), "Dấu cách, tab, ký tự zero-width"),
-    row("Tự gợi ý khi gõ", toggle(ctx, "autocomplete"), "Gợi ý từ có trong văn bản (Ctrl+Space để gọi tay)"),
-    row("Tự đóng ngoặc, dấu nháy", toggle(ctx, "closeBrackets")),
+    row(t("Tự xuống dòng"), toggle(ctx, "wrap"), t("Dòng dài tự gập theo bề ngang cửa sổ")),
+    row(t("Hiện ký tự ẩn"), toggle(ctx, "whitespace"), t("Dấu cách, tab, ký tự zero-width")),
+    row(t("Tự gợi ý khi gõ"), toggle(ctx, "autocomplete"), t("Gợi ý từ có trong văn bản (Ctrl+Space để gọi tay)")),
+    row(t("Tự đóng ngoặc, dấu nháy"), toggle(ctx, "closeBrackets")),
   ];
 }
 
@@ -183,16 +187,24 @@ function toolbarPage(ctx: PrefsContext) {
     list.append(h("label", { class: "pf-tbitem" }, input, ic, e.title));
   }
   return [
-    row("Hiện thanh công cụ", toggle(ctx, "toolbar"), "Chuột phải vào thanh công cụ cũng tắt được"),
-    h("div", { class: "pf-sub" }, "Các nút hiện trên thanh công cụ"),
+    row(t("Hiện thanh công cụ"), toggle(ctx, "toolbar"), t("Chuột phải vào thanh công cụ cũng tắt được")),
+    h("div", { class: "pf-sub" }, t("Các nút hiện trên thanh công cụ")),
     list,
   ];
 }
 
+function generalPage(ctx: PrefsContext) {
+  const sel = h("select") as HTMLSelectElement;
+  for (const [code, name] of ctx.languages) sel.append(h("option", { value: code, selected: code === ctx.lang }, name));
+  sel.addEventListener("change", () => ctx.setLang(sel.value));
+  return [row(t("Ngôn ngữ giao diện"), sel, t("Áp dụng sau khi tải lại giao diện"))];
+}
+
 const PAGES: [string, string, (ctx: PrefsContext) => Node[]][] = [
-  ["appearance", "Giao diện", appearancePage],
+  ["general", t("Chung"), generalPage],
+  ["appearance", t("Giao diện"), appearancePage],
   ["editor", "Editor", editorPage],
-  ["toolbar", "Thanh công cụ", toolbarPage],
+  ["toolbar", t("Thanh công cụ"), toolbarPage],
 ];
 
 export function closePrefs() {
@@ -204,7 +216,7 @@ export function isPrefsOpen() {
   return root !== null;
 }
 
-export function openPrefs(ctx: PrefsContext, page = "appearance") {
+export function openPrefs(ctx: PrefsContext, page = "general") {
   closePrefs();
   const body = h("div", { class: "pf-body" });
   const nav = h("nav", { class: "pf-nav" });
@@ -219,18 +231,18 @@ export function openPrefs(ctx: PrefsContext, page = "appearance") {
     b.addEventListener("click", () => show(id));
     nav.append(b);
   }
-  const resetBtn = h("button", { class: "pf-reset" }, "Khôi phục mặc định");
+  const resetBtn = h("button", { class: "pf-reset" }, t("Khôi phục mặc định"));
   resetBtn.addEventListener("click", () => {
     ctx.reset();
-    const cur = nav.querySelector<HTMLElement>("button.on")?.dataset.p ?? "appearance";
+    const cur = nav.querySelector<HTMLElement>("button.on")?.dataset.p ?? "general";
     show(cur);
   });
   nav.append(h("span", { class: "grow" }), resetBtn);
-  const close = h("button", { class: "pf-close", title: "Đóng (Esc)" });
+  const close = h("button", { class: "pf-close", title: t("Đóng (Esc)") });
   close.innerHTML = iconSvg("x", 16, 2);
   close.addEventListener("click", closePrefs);
   const box = h("div", { class: "pf-box", role: "dialog" },
-    h("header", {}, h("b", {}, "Cài đặt"), close),
+    h("header", {}, h("b", {}, t("Cài đặt")), close),
     h("div", { class: "pf-main" }, nav, body),
   );
   root = h("div", { id: "prefs" }, box);

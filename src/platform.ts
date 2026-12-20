@@ -1,6 +1,7 @@
 // Hộp thoại, cửa sổ, sự kiện của Tauri, có phương án dự phòng khi chạy trong trình duyệt
 // thường (npm run dev) để xem giao diện mà không cần build Rust.
 import { isTauri } from "./api";
+import { t } from "./i18n";
 
 export const isMac = navigator.userAgent.includes("Mac");
 export const isWindows = navigator.userAgent.includes("Windows");
@@ -11,7 +12,7 @@ export const ALT = isMac ? "⌥" : "Alt+";
 
 export async function pickFiles(defaultPath?: string): Promise<string[]> {
   if (!isTauri) {
-    const p = prompt("Đường dẫn file (chế độ trình duyệt):", "/demo/ghi-chu.md");
+    const p = prompt(t("Đường dẫn file (chế độ trình duyệt):"), "/demo/ghi-chu.md");
     return p ? [p] : [];
   }
   const { open } = await import("@tauri-apps/plugin-dialog");
@@ -21,14 +22,14 @@ export async function pickFiles(defaultPath?: string): Promise<string[]> {
 }
 
 export async function pickFolder(defaultPath?: string): Promise<string | null> {
-  if (!isTauri) return prompt("Đường dẫn thư mục (chế độ trình duyệt):", "/demo");
+  if (!isTauri) return prompt(t("Đường dẫn thư mục (chế độ trình duyệt):"), "/demo");
   const { open } = await import("@tauri-apps/plugin-dialog");
   const r = await open({ directory: true, multiple: false, defaultPath });
   return typeof r === "string" ? r : null;
 }
 
 export async function pickSavePath(defaultPath: string): Promise<string | null> {
-  if (!isTauri) return prompt("Lưu thành (chế độ trình duyệt):", "/demo/" + defaultPath);
+  if (!isTauri) return prompt(t("Lưu thành (chế độ trình duyệt):"), "/demo/" + defaultPath);
   const { save } = await import("@tauri-apps/plugin-dialog");
   return save({ defaultPath });
 }
@@ -36,7 +37,7 @@ export async function pickSavePath(defaultPath: string): Promise<string | null> 
 export async function confirmDialog(message: string, okLabel: string): Promise<boolean> {
   if (!isTauri) return confirm(message);
   const { ask } = await import("@tauri-apps/plugin-dialog");
-  return ask(message, { title: "RustNotepad", kind: "warning", okLabel, cancelLabel: "Huỷ" });
+  return ask(message, { title: "RustNotepad", kind: "warning", okLabel, cancelLabel: t("Huỷ") });
 }
 
 export async function setWindowTitle(title: string) {
@@ -130,3 +131,10 @@ export async function revealInFolder(path: string) {
 }
 
 export const isAbsolutePath = (p: string) => /^(\/|[A-Za-z]:[\\/]|\\\\)/.test(p);
+
+/** macOS: dựng lại thanh menu hệ thống theo ngôn ngữ giao diện. */
+export async function invokeMenuLanguage(lang: string) {
+  if (!isTauri) return;
+  const { invoke } = await import("@tauri-apps/api/core");
+  await invoke("set_menu_language", { lang }).catch(() => {});
+}

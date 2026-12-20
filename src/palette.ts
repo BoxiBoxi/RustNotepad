@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 // Bảng lệnh / chọn nhanh dùng chung (⌘⇧P, ⌘P, chọn bảng mã, chọn ngôn ngữ…)
 
 export interface PaletteItem {
@@ -76,7 +77,7 @@ function render() {
   if (!shown.length) {
     const empty = document.createElement("div");
     empty.className = "empty";
-    empty.textContent = "Không có kết quả";
+    empty.textContent = t("Không có kết quả");
     list.append(empty);
   }
 }
