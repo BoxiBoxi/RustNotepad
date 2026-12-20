@@ -425,6 +425,9 @@ const TOOLS: [id: string, title: string, category: string][] = [
   ["nfd", t("Chuẩn hoá Unicode tổ hợp (NFD)"), t("Tiếng Việt")],
   ["remove_diacritics", t("Bỏ dấu tiếng Việt"), t("Tiếng Việt")],
   ["slug", t("Tạo slug URL"), t("Tiếng Việt")],
+  ["legacy_to_unicode", t("TCVN3 / VNI → Unicode (tự nhận)"), t("Tiếng Việt")],
+  ["tcvn3_to_unicode", t("TCVN3 (ABC, font .Vn…) → Unicode"), t("Tiếng Việt")],
+  ["vni_to_unicode", t("VNI-Windows (font VNI-…) → Unicode"), t("Tiếng Việt")],
   ["json_format", "Format JSON", "JSON"],
   ["json_minify", "Minify JSON", "JSON"],
   ["json_sort_keys", t("Sắp xếp key JSON A → Z"), "JSON"],
@@ -465,7 +468,16 @@ const CASE_TOOLS = new Set([
 ]);
 
 /** Áp công cụ lên các vùng đang chọn, hoặc cả văn bản nếu không chọn gì. */
+const LEGACY_REOPEN: Record<string, string> = { legacy_to_unicode: "vn-auto", tcvn3_to_unicode: "tcvn3", vni_to_unicode: "vni" };
+
 async function runTool(tool: string, title = toolTitle.get(tool) ?? tool) {
+  // File TCVN3 / VNI trên đĩa chưa ở dạng UTF-8: đọc lại byte gốc thì chính xác hơn
+  // (bảng mã tự đoán, thường là Windows-1258, đã làm biến dạng một số byte)
+  if (LEGACY_REOPEN[tool] && active?.path && active.encoding !== "UTF-8" && view.state.selection.main.empty && !isDirty(active)) {
+    await reopenWithEncoding(LEGACY_REOPEN[tool]);
+    toast(t("Đã chuyển sang Unicode. Lưu lại sẽ ghi file dạng UTF-8."));
+    return;
+  }
   const st = view.state;
   const doc = st.doc;
   const baseId = tool.split(":")[0];
@@ -713,6 +725,10 @@ function encodingMenu() {
   }
   if (tab.path) {
     items.push(...ENCODINGS.map(([label, title]) => ({ category: t("Mở lại với:"), label: title, run: () => reopenWithEncoding(label) })));
+    items.push(
+      { category: t("Mở lại với:"), label: t("TCVN3 (ABC) → Unicode"), run: () => reopenWithEncoding("tcvn3") },
+      { category: t("Mở lại với:"), label: t("VNI-Windows → Unicode"), run: () => reopenWithEncoding("vni") },
+    );
   }
   openPalette(items, t("Chọn bảng mã khi lưu, hoặc mở lại file với bảng mã khác…"), afterPalette);
 }
@@ -1066,7 +1082,7 @@ const whitespaceMenu = (): MenuItem[] =>
     "spaces_to_tabs_leading", "spaces_to_tabs_all");
 
 const multiMenu = (): MenuItem[] => [cmd("select-next"), cmd("select-all-matches"), cmd("cursor-above"), cmd("cursor-below"), cmd("cursor-line-ends")];
-const vnMenu = (): MenuItem[] => tools("nfc", "nfd", "-", "remove_diacritics", "slug");
+const vnMenu = (): MenuItem[] => tools("nfc", "nfd", "-", "remove_diacritics", "slug", "-", "legacy_to_unicode", "tcvn3_to_unicode", "vni_to_unicode");
 const encodeMenu = (): MenuItem[] => [
   ...tools("base64_encode", "base64_decode", "base64url_encode", "base64url_decode", "url_encode", "url_decode",
     "html_encode", "html_decode", "hex_encode", "hex_decode", "-", "md5", "sha1", "sha256", "sha512", "crc32"),

@@ -191,6 +191,25 @@ pub fn encode(text: &str, encoding: &str, bom: bool, line_ending: &str) -> Resul
 
 pub fn open(path: &str, forced: Option<&str>) -> Result<OpenedDoc, String> {
     let bytes = fs::read(path).map_err(|e| format!("Không mở được {}: {e}", file_name(path)))?;
+    // Bảng mã tiếng Việt cũ: đọc byte thô rồi chuyển sang Unicode; khi lưu sẽ ghi UTF-8
+    if let Some(kind @ ("tcvn3" | "vni" | "vn-auto")) = forced.map(|f| f.trim().to_ascii_lowercase()).as_deref() {
+        let kind = if kind == "vn-auto" {
+            let raw: String = bytes.iter().map(|&b| b as char).collect();
+            crate::legacy_vn::guess(&raw).ok_or_else(|| "Không thấy dấu hiệu TCVN3 hay VNI trong văn bản".to_owned())?
+        } else {
+            kind
+        };
+        let text = crate::legacy_vn::decode_bytes(&bytes, kind);
+        return Ok(OpenedDoc {
+            path: path.to_owned(),
+            name: file_name(path),
+            line_ending: detect_line_ending(&text).to_owned(),
+            text: normalize_newlines(&text),
+            encoding: "UTF-8".to_owned(),
+            bom: false,
+            had_errors: false,
+        });
+    }
     let forced = forced.map(lookup).transpose()?;
     let d = decode(&bytes, forced);
     Ok(OpenedDoc {

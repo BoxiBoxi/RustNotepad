@@ -5,6 +5,7 @@ mod document;
 mod menu;
 mod search;
 mod dev_tools;
+mod legacy_vn;
 mod session;
 mod text_tools;
 

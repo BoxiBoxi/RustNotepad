@@ -15,6 +15,14 @@ pub fn transform(tool: &str, arg: &str, text: &str) -> Option<Result<String, Str
         "json_sort_keys" => parse(text).and_then(|v| pretty(&sort_keys(v))),
         "json_escape" => serde_json::to_string(text).map_err(|e| e.to_string()),
         "json_unescape" => json_unescape(text),
+        // Bảng mã tiếng Việt cũ
+        "tcvn3_to_unicode" => Ok(crate::legacy_vn::tcvn3_to_unicode(text)),
+        "vni_to_unicode" => Ok(crate::legacy_vn::vni_to_unicode(text)),
+        "legacy_to_unicode" => match crate::legacy_vn::guess(text) {
+            Some("vni") => Ok(crate::legacy_vn::vni_to_unicode(text)),
+            Some(_) => Ok(crate::legacy_vn::tcvn3_to_unicode(text)),
+            None => Err("Không thấy dấu hiệu TCVN3 hay VNI trong văn bản".into()),
+        },
         // XML / YAML
         "xml_format" => xml_rewrite(text, true),
         "xml_minify" => xml_rewrite(text, false),

@@ -79,7 +79,7 @@
 ## v0.2 — Tiếng Việt và xem file
 
 ### Nhóm B — tiện ích tiếng Việt
-- [ ] Chuyển bảng mã TCVN3 (ABC), VNI-Windows sang Unicode
+- [x] Chuyển bảng mã TCVN3 (ABC), VNI-Windows sang Unicode
 - [x] Chuẩn hoá Unicode NFC / NFD (sửa lỗi tìm kiếm với text copy từ Finder trên Mac)
 - [x] Bỏ dấu tiếng Việt, tạo slug URL
 - [x] Đếm từ, đếm ký tự chính xác với tiếng Việt
