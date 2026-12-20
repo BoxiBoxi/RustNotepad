@@ -78,6 +78,14 @@ export const mockApi = {
   async takePendingFiles() {
     return [] as string[];
   },
+  async readDataUrl(path: string): Promise<string> {
+    // chế độ trình duyệt: một ảnh mẫu để thử khung xem trước
+    if (/\.(png|jpe?g|gif|svg|webp)$/i.test(path)) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="90"><rect width="240" height="90" rx="12" fill="#e0560a"/><text x="120" y="54" font-family="sans-serif" font-size="18" fill="#fff" text-anchor="middle">${path.split("/").pop()}</text></svg>`;
+      return "data:image/svg+xml;base64," + btoa(svg);
+    }
+    throw new Error(`Không mở được ${path}: không có trong chế độ trình duyệt`);
+  },
   async findInFiles(dir: string, o: SearchOptions): Promise<SearchResult> {
     let src = o.regex ? o.query : o.query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     if (o.wholeWord) src = `\\b(?:${src})\\b`;

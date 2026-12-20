@@ -38,6 +38,7 @@ const tauriApi = {
   findInFiles: (dir: string, options: SearchOptions) => invoke<SearchResult>("find_in_files", { dir, options }),
   replaceInFiles: (dir: string, options: SearchOptions, replacement: string) =>
     invoke<ReplaceResult>("replace_in_files", { dir, options, replacement }),
+  readDataUrl: (path: string) => invoke<string>("read_data_url", { path }),
 };
 
 export const api: typeof tauriApi = isTauri ? tauriApi : (mockApi as unknown as typeof tauriApi);

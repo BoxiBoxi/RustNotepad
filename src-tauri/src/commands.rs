@@ -91,3 +91,42 @@ pub fn set_menu_language(app: tauri::AppHandle, lang: String) -> Result<(), Stri
     let _ = (app, lang);
     Ok(())
 }
+
+/// Đọc một file (ảnh, CSS, script…) thành data URL, cho khung xem trước Markdown / HTML.
+/// Giới hạn 20 MB để file lớn không làm treo giao diện.
+#[tauri::command]
+pub async fn read_data_url(path: String) -> Result<String, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        use base64::Engine;
+        let meta = std::fs::metadata(&path).map_err(|e| format!("Không mở được {path}: {e}"))?;
+        if meta.len() > 20 * 1024 * 1024 {
+            return Err(format!("File quá lớn để xem trước: {path}"));
+        }
+        let bytes = std::fs::read(&path).map_err(|e| format!("Không mở được {path}: {e}"))?;
+        let ext = std::path::Path::new(&path)
+            .extension()
+            .and_then(|e| e.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        let mime = match ext.as_str() {
+            "png" => "image/png",
+            "jpg" | "jpeg" => "image/jpeg",
+            "gif" => "image/gif",
+            "webp" => "image/webp",
+            "svg" => "image/svg+xml",
+            "bmp" => "image/bmp",
+            "ico" => "image/x-icon",
+            "avif" => "image/avif",
+            "css" => "text/css",
+            "js" | "mjs" => "text/javascript",
+            "woff" => "font/woff",
+            "woff2" => "font/woff2",
+            "ttf" => "font/ttf",
+            "otf" => "font/otf",
+            _ => "application/octet-stream",
+        };
+        Ok(format!("data:{mime};base64,{}", base64::engine::general_purpose::STANDARD.encode(bytes)))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}

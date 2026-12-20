@@ -6,7 +6,57 @@ import DOMPurify from "dompurify";
 import type { EditorView } from "@codemirror/view";
 import { t } from "./i18n";
 import { icon } from "./icons";
-import { openUrl } from "./platform";
+import { dirname, openUrl } from "./platform";
+import { api } from "./api";
+
+// ---- ảnh / CSS cục bộ: đọc qua lõi Rust thành data URL (WebView không tự đọc được file trên đĩa)
+const dataCache = new Map<string, Promise<string | null>>();
+const isRemote = (src: string) => /^(https?:|data:|blob:|mailto:|#)/i.test(src);
+
+/** Đường dẫn tuyệt đối của `src` so với thư mục chứa file đang mở. */
+function resolveLocal(baseFile: string | null, src: string): string | null {
+  let p = src.trim();
+  if (!p || isRemote(p)) return null;
+  if (/^file:\/\//i.test(p)) p = p.replace(/^file:\/\/\/?/i, /^file:\/\/\/[a-z]:/i.test(p) ? "" : "/");
+  p = p.split(/[?#]/)[0];
+  try {
+    p = decodeURI(p);
+  } catch {
+    /* giữ nguyên */
+  }
+  if (/^([a-z]:[\\/]|\/|\\\\)/i.test(p)) return p; // đã là đường dẫn tuyệt đối
+  if (!baseFile) return null;
+  const sep = baseFile.includes("\\") ? "\\" : "/";
+  const parts = dirname(baseFile).split(/[\\/]/);
+  for (const seg of p.split(/[\\/]/)) {
+    if (!seg || seg === ".") continue;
+    if (seg === "..") parts.length > 1 && parts.pop();
+    else parts.push(seg);
+  }
+  return parts.join(sep);
+}
+
+function loadData(path: string) {
+  let pr = dataCache.get(path);
+  if (!pr) {
+    pr = api.readDataUrl(path).catch(() => null);
+    dataCache.set(path, pr);
+    // giữ bộ nhớ đệm nhỏ: ảnh có thể được sửa trên đĩa
+    if (dataCache.size > 200) dataCache.delete(dataCache.keys().next().value!);
+  }
+  return pr;
+}
+
+// Ảnh cục bộ trong Markdown: bỏ src tạm (tránh WebView gọi đường dẫn sai), nạp sau bằng data URL
+DOMPurify.addHook("afterSanitizeAttributes", (node) => {
+  if (node.tagName === "IMG") {
+    const src = node.getAttribute("src") ?? "";
+    if (src && !isRemote(src)) {
+      node.setAttribute("data-local", src);
+      node.removeAttribute("src");
+    }
+  }
+});
 
 export type PreviewKind = "markdown" | "html";
 
@@ -141,6 +191,22 @@ function render() {
     mdBox.innerHTML = html;
     addHeadingIds(mdBox);
     mdBox.scrollTop = top;
+    const base = cur!.path;
+    mdBox.querySelectorAll<HTMLImageElement>("img[data-local]").forEach((img) => {
+      const path = resolveLocal(base, img.dataset.local!);
+      if (!path) {
+        img.classList.add("pv-missing");
+        img.title = t("Lưu file trước để hiện ảnh theo đường dẫn tương đối");
+        return;
+      }
+      void loadData(path).then((url) => {
+        if (url) img.src = url;
+        else {
+          img.classList.add("pv-missing");
+          img.title = t("Không tìm thấy ảnh: {0}", path);
+        }
+      });
+    });
   } else {
     title.textContent = t("Xem trước · {0}", "HTML");
     scriptsBtn.hidden = false;
@@ -153,9 +219,36 @@ function render() {
     if (key === lastHtml) return;
     lastHtml = key;
     // sandbox không có allow-same-origin: trang không đọc được gì của app
-    frame.setAttribute("sandbox", allowScripts ? "allow-scripts allow-forms allow-modals" : "");
-    frame.srcdoc = text;
+    const token = ++htmlToken;
+    void inlineLocal(text, cur!.path, allowScripts).then((html) => {
+      if (token !== htmlToken) return;
+      frame.setAttribute("sandbox", allowScripts ? "allow-scripts allow-forms allow-modals" : "");
+      frame.srcdoc = html;
+    });
   }
+}
+
+let htmlToken = 0;
+
+/** Thay ảnh, CSS (và script nếu được bật) cục bộ trong trang HTML bằng data URL. */
+async function inlineLocal(text: string, base: string | null, scripts: boolean): Promise<string> {
+  const doc = new DOMParser().parseFromString(text, "text/html");
+  const jobs: Promise<void>[] = [];
+  const swap = (el: Element, attr: string) => {
+    const path = resolveLocal(base, el.getAttribute(attr) ?? "");
+    if (!path) return;
+    jobs.push(loadData(path).then((url) => void (url && el.setAttribute(attr, url))));
+  };
+  doc.querySelectorAll("img[src], source[src], video[poster], input[type=image][src]").forEach((el) => swap(el, el.hasAttribute("poster") ? "poster" : "src"));
+  doc.querySelectorAll("link[href]").forEach((el) => {
+    const rel = (el.getAttribute("rel") ?? "").toLowerCase();
+    if (rel.includes("stylesheet") || rel.includes("icon")) swap(el, "href");
+  });
+  if (scripts) doc.querySelectorAll("script[src]").forEach((el) => swap(el, "src"));
+  if (!jobs.length) return text;
+  await Promise.all(jobs);
+  const doctype = /^\s*<!doctype[^>]*>/i.exec(text)?.[0] ?? "";
+  return doctype + doc.documentElement.outerHTML;
 }
 
 function addHeadingIds(root: HTMLElement) {

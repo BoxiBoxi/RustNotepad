@@ -309,6 +309,8 @@ const EN: Record<string, string> = {
   "Thanh công cụ": "Toolbar",
   "Thanh menu": "Menu bar",
   "Xem trước": "Preview",
+  "Lưu file trước để hiện ảnh theo đường dẫn tương đối": "Save the file first to show images with relative paths",
+  "Không tìm thấy ảnh: {0}": "Image not found: {0}",
   "So sánh": "Compare",
   "So sánh với…": "Compare with…",
   "So sánh {0} với…": "Compare {0} with…",
