@@ -60,6 +60,7 @@ window.addEventListener(
 document.getElementById("btn-palette")!.onclick = showPalette;
 document.getElementById("btn-sidebar")!.onclick = toggleSidebar;
 document.getElementById("btn-open-folder")!.onclick = () => runCommand("open-folder");
+document.getElementById("btn-open-file")!.onclick = () => runCommand("open");
 
 async function boot() {
   applySettings();
