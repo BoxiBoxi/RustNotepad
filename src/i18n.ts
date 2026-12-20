@@ -419,7 +419,7 @@ const EN: Record<string, string> = {
   "Ẩn/hiện thanh bên (⌘B)": "Toggle sidebar (⌘B)",
   "Bảng lệnh (⌘⇧P)": "Command palette (⌘⇧P)",
   "THƯ MỤC": "FOLDER",
-  "ĐANG MỞ": "OPEN",
+  "FILE ĐANG MỞ": "FILES",
   "Từ cần tìm…": "Search for…",
   "Để trống để xoá": "Leave empty to delete",
   "Chọn thư mục": "Choose folder",
