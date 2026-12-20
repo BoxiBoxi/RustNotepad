@@ -43,6 +43,7 @@ window.addEventListener(
       else if (key === "w") id = "close-tab";
       else if (key === "p") id = e.shiftKey ? "palette" : "quick-open";
       else if (key === "f") id = e.shiftKey ? "find-in-files" : "find";
+      else if (key === "v" && e.shiftKey) id = "preview";
       else if (key === "h" && !isMac && !e.shiftKey) id = "replace";
       else if (key === "m" && !isMac && !e.shiftKey) id = "mark";
       else if (key === "g" && isMac) id = e.shiftKey ? "find-prev" : "find-next";

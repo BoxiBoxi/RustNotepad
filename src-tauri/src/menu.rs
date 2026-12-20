@@ -34,6 +34,7 @@ fn en(label: &str) -> &str {
         "Tab sau" => "Next Tab",
         "Tab trước" => "Previous Tab",
         "Cửa sổ" => "Window",
+        "Xem trước Markdown / HTML" => "Markdown / HTML Preview",
         other => other,
     }
 }
@@ -102,6 +103,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: &str) -> tauri::Result<Menu<R
         .item(&item("toggle-sidebar", "Ẩn/hiện thanh bên", Some("CmdOrCtrl+B"))?)
         .item(&item("toggle-wrap", "Tự xuống dòng", Some("Alt+Z"))?)
         .item(&item("toggle-whitespace", "Hiện ký tự ẩn", None)?)
+        .item(&item("preview", "Xem trước Markdown / HTML", Some("CmdOrCtrl+Shift+V"))?)
         .separator()
         .item(&item("next-tab", "Tab sau", Some("Ctrl+Tab"))?)
         .item(&item("prev-tab", "Tab trước", Some("Ctrl+Shift+Tab"))?)

@@ -21,6 +21,7 @@ import {
 import { bookmarkLines, clearBookmarks, countSelectionMatches } from "./decorations";
 import { addCursorVertical, cursorsAtLineEnds, duplicate, gotoBookmark, insertLineAbove, joinLines, toggleBookmark } from "./editing";
 import { MenuItem, showContextMenu } from "./contextmenu";
+import { initPreview, isPreviewOn, previewKind, refreshPreview, schedulePreview, togglePreview } from "./preview";
 import { hooks } from "./hooks";
 import { initToolbar, refreshToolbar, ToolbarItem } from "./toolbar";
 import { DEFAULT_ACCENT, openPrefs, PrefsValues } from "./prefs";
@@ -187,6 +188,7 @@ function activateTab(tab: Tab) {
     ],
   });
   onTabSwitched();
+  refreshPreview();
   const top = tab.scrollTop;
   requestAnimationFrame(() => (view.scrollDOM.scrollTop = top));
   tree.setActive(tab.path);
@@ -205,6 +207,7 @@ function updateTab(tab: Tab, spec: TransactionSpec) {
 async function applyLanguage(tab: Tab, desc: LanguageDescription | null) {
   tab.language = desc?.name ?? null;
   renderStatus();
+  if (tab === active) refreshPreview();
   const ext = await loadLanguage(desc).catch(() => []);
   if (!tabs.includes(tab) || tab.language !== (desc?.name ?? null)) return;
   updateTab(tab, { effects: languageConf.reconfigure(ext) });
@@ -862,6 +865,7 @@ const commands: Command[] = [
   { id: "toggle-toolbar", title: t("Ẩn/hiện thanh công cụ"), category: t("Xem"), run: toggleToolbar },
   ...(isMac ? [] : [{ id: "toggle-menubar", title: t("Ẩn/hiện thanh menu"), category: t("Xem"), run: toggleMenubar }]),
   { id: "settings", title: t("Cài đặt…"), category: t("Tệp"), hint: `${MOD},`, run: () => showPrefs() },
+  { id: "preview", title: t("Xem trước Markdown / HTML"), category: t("Xem"), hint: `${MOD}${SHIFT}V`, run: runPreview },
   { id: "fullscreen", title: t("Toàn màn hình"), category: t("Xem"), hint: isMac ? "⌃⌘F" : "F11", run: toggleFullscreen },
   { id: "theme-auto", title: t("Giao diện theo hệ thống"), category: t("Xem"), run: () => setTheme("auto") },
   { id: "theme-light", title: t("Giao diện sáng"), category: t("Xem"), run: () => setTheme("light") },
@@ -1104,6 +1108,7 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
         },
         cmd("font-bigger"), cmd("font-smaller"), cmd("font-reset"), SEP,
         cmd("next-tab"), cmd("prev-tab"), SEP,
+        { label: t("Xem trước Markdown / HTML"), checked: isPreviewOn(), hint: `${MOD}${SHIFT}V`, run: runPreview },
         { label: t("Toàn màn hình"), hint: "F11", run: toggleFullscreen },
         SEP,
         cmd("settings"),
@@ -1212,6 +1217,7 @@ function toolbarDefs(): ToolbarDef[] {
     m("vietnamese", "languages", t("Tiếng Việt"), vnMenu),
     m("encode", "binary", t("Mã hoá"), encodeMenu),
     m("json", "braces", "JSON", jsonMenu),
+    { id: "preview", group: true, item: { icon: "eye", title: t("Xem trước Markdown / HTML"), hint: `${MOD}${SHIFT}V`, run: runPreview, active: () => isPreviewOn() } },
     b("palette", "command", "palette", true),
   ];
 }
@@ -1295,6 +1301,16 @@ function showPrefs(page?: string) {
     page,
   );
 }
+
+function runPreview() {
+  if (!togglePreview()) toast(t("Chỉ xem trước được file Markdown và HTML"));
+}
+
+initPreview({
+  view,
+  current: () => (active ? { path: active.path, language: active.language, name: active.name } : null),
+  onToggle: () => renderStatus(),
+});
 
 /** Menu bật lại các thanh: luôn có ở hàng tab và thanh trạng thái, kể cả khi đã ẩn hết thanh menu và thanh công cụ. */
 function chromeMenu(): MenuItem[] {
@@ -1427,6 +1443,11 @@ function renderStatus() {
   grow.className = "grow";
   parts.push(grow);
   if (settings.wrap) parts.push(statusItem(t("Tự xuống dòng"), () => toggleSetting("wrap"), t("Tắt tự xuống dòng ({0}Z)", ALT)));
+  if (previewKind(tb.path, tb.language)) {
+    const pv = statusItem(isPreviewOn() ? t("Đóng xem trước") : t("Xem trước"), runPreview, t("Xem trước Markdown / HTML"));
+    if (isPreviewOn()) pv.classList.add("on");
+    parts.push(pv);
+  }
   if (wordCount !== null) parts.push(statusItem(t("{0} từ", wordCount.toLocaleString(LOCALE)), () => runCommand("count"), t("Đếm từ & ký tự")));
   const enc = ENCODINGS.find(([l]) => l.toLowerCase() === tb.encoding.toLowerCase())?.[1].split(" · ")[0] ?? tb.encoding;
   parts.push(statusItem(enc + (tb.bom ? " BOM" : ""), encodingMenu, t("Bảng mã")));
@@ -1444,6 +1465,7 @@ onEditorUpdate((u: ViewUpdate) => {
   active.state = u.state;
   if (u.docChanged) {
     onDocChanged(u.changes);
+    schedulePreview();
     scheduleRender();
     scheduleSession();
     scheduleWordCount();
@@ -1594,7 +1616,7 @@ export function ensureTab() {
 export const MENU_COMMANDS = new Set([
   "new", "open", "open-folder", "quick-open", "save", "save-as", "close-tab",
   "palette", "toggle-sidebar", "toggle-wrap", "next-tab", "prev-tab",
-  "find", "replace", "find-in-files", "find-next", "find-prev", "find-selected", "goto-line", "settings",
+  "find", "replace", "find-in-files", "find-next", "find-prev", "find-selected", "goto-line", "settings", "preview",
 ]);
 
 export { isMac };
