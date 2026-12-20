@@ -53,8 +53,9 @@ body {
 }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; }
 
-#app { display: grid; grid-template-rows: 1fr 24px; height: 100%; }
+#app { display: grid; grid-template-rows: 28px 1fr 24px; height: 100%; }
 body.mac #app { grid-template-rows: 38px 1fr 24px; }
+body.mac #menubar { display: none; }
 
 /* ---------- thanh tiêu đề (macOS) ---------- */
 #titlebar { display: none; }
@@ -288,3 +289,11 @@ body.no-sidebar #sidebar { visibility: hidden; }
 .chev .ic { transition: transform 0.12s ease; }
 .chev.open .ic { transform: rotate(90deg); }
 #sidebar h4 button, #find .x, #results-close { display: inline-flex; align-items: center; justify-content: center; }
+
+/* ---------- thanh menu (Windows / Linux) ---------- */
+#menubar { display: flex; align-items: stretch; gap: 1px; padding: 0 6px; background: var(--bar); border-bottom: 1px solid var(--line); font-size: 12.5px; }
+#menubar button { padding: 0 9px; margin: 3px 0; border-radius: 5px; color: var(--text); }
+#menubar button:hover { background: var(--btn); }
+#menubar button.on { background: var(--accent); color: #fff; }
+.ctxmenu .item.on:not(.disabled) { background: var(--accent); color: #fff; }
+.ctxmenu .item.on:not(.disabled) .hint, .ctxmenu .item.on .check { color: rgba(255, 255, 255, 0.85); }

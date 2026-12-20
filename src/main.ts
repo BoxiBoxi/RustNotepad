@@ -1,9 +1,10 @@
 import "./styles.css";
 import { api } from "./api";
 import {
-  applySettings, closeFind, ensureTab, isFindOpen, isMac, MENU_COMMANDS, openDropped, openPath, restoreSession,
-  runCommand, saveSessionNow, showPalette, toggleSidebar, view,
+  applySettings, closeFind, ensureTab, isFindOpen, isMac, menubarMenus, MENU_COMMANDS, openDropped, openPath,
+  restoreSession, runCommand, saveSessionNow, showPalette, toggleSidebar, view,
 } from "./app";
+import { initMenubar } from "./menubar";
 import { isOpen as paletteOpen } from "./palette";
 import { iconSvg } from "./icons";
 import { isWindows, listenEvent, onCloseRequested, onDropPaths } from "./platform";
@@ -22,6 +23,7 @@ window.addEventListener(
     let id: string | null = null;
     if (e.ctrlKey && key === "tab") id = e.shiftKey ? "prev-tab" : "next-tab";
     else if (e.key === "F1") id = "palette";
+    else if (e.key === "F11" && !isMac) id = "fullscreen";
     else if (e.key === "F3" && !e.altKey) id = mod ? (e.shiftKey ? "find-selected-prev" : "find-selected") : e.shiftKey ? "find-prev" : "find-next";
     else if (e.key === "F4" && !mod && !e.altKey) id = e.shiftKey ? "result-prev" : "result-next";
     else if (e.key === "Escape" && isFindOpen() && !document.querySelector(".cm-tooltip-autocomplete, .ctxmenu, #palette:not([hidden])")) {
@@ -61,6 +63,7 @@ window.addEventListener(
 for (const id of ["btn-open-folder", "btn-open-file"]) document.getElementById(id)!.innerHTML = iconSvg("plus", 14, 2);
 for (const id of ["results-close"]) document.getElementById(id)!.innerHTML = iconSvg("x", 14, 2);
 document.querySelector("#find .x")!.innerHTML = iconSvg("x", 14, 2);
+if (!isMac) initMenubar(document.getElementById("menubar")!, menubarMenus);
 document.getElementById("btn-palette")!.onclick = showPalette;
 document.getElementById("btn-sidebar")!.onclick = toggleSidebar;
 document.getElementById("btn-open-folder")!.onclick = () => runCommand("open-folder");

@@ -46,6 +46,24 @@ export async function setWindowTitle(title: string) {
   await getCurrentWindow().setTitle(title).catch(() => {});
 }
 
+/** Đóng cửa sổ; vẫn đi qua onCloseRequested nên phiên làm việc được lưu. */
+export async function closeWindow() {
+  if (!isTauri) return window.close();
+  const { getCurrentWindow } = await import("@tauri-apps/api/window");
+  await getCurrentWindow().close();
+}
+
+export async function toggleFullscreen() {
+  if (!isTauri) {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen().catch(() => {});
+    return;
+  }
+  const { getCurrentWindow } = await import("@tauri-apps/api/window");
+  const w = getCurrentWindow();
+  await w.setFullscreen(!(await w.isFullscreen()));
+}
+
 export async function onCloseRequested(fn: () => Promise<void>) {
   if (!isTauri) {
     window.addEventListener("beforeunload", () => void fn());

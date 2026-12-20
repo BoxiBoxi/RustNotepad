@@ -26,8 +26,8 @@ import { openPalette, PaletteItem } from "./palette";
 import { FileTree } from "./sidebar";
 import { fileBadge } from "./badge";
 import {
-  ALT, basename, clipboardRead, clipboardWrite, confirmDialog, dirname, isAbsolutePath, isMac, isWindows, MOD,
-  openUrl, pickFiles, pickFolder, pickSavePath, revealInFolder, setWindowTitle, SHIFT,
+  ALT, basename, clipboardRead, clipboardWrite, closeWindow, confirmDialog, dirname, isAbsolutePath, isMac, isWindows,
+  MOD, openUrl, pickFiles, pickFolder, pickSavePath, revealInFolder, setWindowTitle, SHIFT, toggleFullscreen,
 } from "./platform";
 
 // ---------------------------------------------------------------- state
@@ -845,6 +845,7 @@ const commands: Command[] = [
   { id: "toggle-sidebar", title: "Ẩn/hiện thanh bên", category: "Xem", hint: `${MOD}B`, run: toggleSidebar },
   { id: "toggle-wrap", title: "Bật/tắt tự xuống dòng", category: "Xem", hint: `${ALT}Z`, run: () => toggleSetting("wrap") },
   { id: "toggle-whitespace", title: "Hiện/ẩn ký tự ẩn", category: "Xem", run: () => toggleSetting("whitespace") },
+  { id: "fullscreen", title: "Toàn màn hình", category: "Xem", hint: isMac ? "⌃⌘F" : "F11", run: toggleFullscreen },
   { id: "theme-auto", title: "Giao diện theo hệ thống", category: "Xem", run: () => setTheme("auto") },
   { id: "theme-light", title: "Giao diện sáng", category: "Xem", run: () => setTheme("light") },
   { id: "theme-dark", title: "Giao diện tối", category: "Xem", run: () => setTheme("dark") },
@@ -924,90 +925,96 @@ function tools(...ids: string[]): MenuItem[] {
   return ids.map((id) => (id === "-" ? { sep: true } : cmd(`tool:${id}`)));
 }
 
-function editorContextMenu(x: number, y: number) {
-  const st = view.state;
+const SEP: MenuItem = { sep: true };
+
+// ---- các menu con dùng chung cho menu chuột phải và thanh menu
+
+const insertMenu = (): MenuItem[] => [
+  cmd("insert-date", "Ngày giờ (ngắn)"), cmd("insert-date-long", "Ngày giờ (dài)"), cmd("insert-iso-date", "Thời gian ISO 8601"),
+  cmd("insert-timestamp", "Unix timestamp"), cmd("insert-uuid", "UUID"), SEP,
+  cmd("insert-sequence", "Dãy số 1, 2, 3… theo con trỏ"), cmd("timestamp-convert", "Đổi timestamp ↔ ngày giờ"),
+];
+
+const clipboardMenu = (): MenuItem[] => {
   const hasPath = !!active?.path;
-  const items: MenuItem[] = [
-    cmd("cut"), cmd("copy"), cmd("paste"), cmd("select-all"),
-    { sep: true },
-    cmd("undo"), cmd("redo"),
-    { sep: true },
-    {
-      label: "Chèn", submenu: [
-        cmd("insert-date", "Ngày giờ (ngắn)"), cmd("insert-date-long", "Ngày giờ (dài)"), cmd("insert-iso-date", "Thời gian ISO 8601"),
-        cmd("insert-timestamp", "Unix timestamp"), cmd("insert-uuid", "UUID"), { sep: true },
-        cmd("insert-sequence", "Dãy số 1, 2, 3… theo con trỏ"), cmd("timestamp-convert", "Đổi timestamp ↔ ngày giờ"),
-      ],
-    },
-    {
-      label: "Sao chép vào clipboard", submenu: [
-        { ...cmd("copy-path"), disabled: !hasPath }, cmd("copy-name"), { ...cmd("copy-dir"), disabled: !hasPath },
-      ],
-    },
-    { label: "Thụt lề", submenu: [cmd("indent"), cmd("outdent")] },
-    {
-      label: "Đổi kiểu chữ", submenu: [
-        cmd("tool:upper", undefined, `${MOD}${SHIFT}U`), cmd("tool:lower", undefined, `${MOD}U`),
-        cmd("tool:title", undefined, isMac ? "⌃U" : "Alt+U"), cmd("tool:title_blend", undefined, isMac ? "⌃⇧U" : "Alt+Shift+U"),
-        cmd("tool:sentence", undefined, isMac ? "⌃⌥U" : "Ctrl+Alt+U"),
-        cmd("tool:sentence_blend", undefined, isMac ? "⌃⌥⇧U" : "Ctrl+Alt+Shift+U"),
-        ...tools("invert", "random", "-", "camel", "pascal", "snake", "kebab", "constant"),
-      ],
-    },
-    {
-      label: "Thao tác dòng", submenu: [
-        cmd("duplicate"), cmd("delete-line"), cmd("join-lines"), cmd("move-line-up"), cmd("move-line-down"),
-        cmd("copy-line-up"), cmd("copy-line-down"), cmd("line-above"), { sep: true },
-        ...tools("sort_asc", "sort_desc", "sort_asc_cs", "sort_desc_cs", "sort_num_asc", "sort_num_desc", "sort_len_asc",
-          "sort_len_desc", "-", "reverse", "shuffle", "unique", "unique_consecutive", "remove_empty"),
-      ],
-    },
-    { label: "Comment", submenu: [cmd("comment"), cmd("block-comment")] },
-    {
-      label: "Tự gợi ý", submenu: [
-        cmd("complete"),
-        { label: "Tự gợi ý khi gõ", checked: settings.autocomplete, run: () => toggleSetting("autocomplete") },
-        { label: "Tự đóng ngoặc, dấu nháy", checked: settings.closeBrackets, run: () => toggleSetting("closeBrackets") },
-      ],
-    },
-    {
-      label: "Chuyển kiểu xuống dòng", submenu: [
-        { label: "Windows (CRLF)", checked: active?.lineEnding === "CRLF", run: () => setLineEnding("CRLF") },
-        { label: "Unix / macOS (LF)", checked: active?.lineEnding === "LF", run: () => setLineEnding("LF") },
-        { label: "Mac cũ (CR)", checked: active?.lineEnding === "CR", run: () => setLineEnding("CR") },
-      ],
-    },
-    {
-      label: "Khoảng trắng",
-      submenu: tools("trim_trailing", "trim_leading", "trim_both", "-", "eol_to_space", "remove_empty", "-", "tabs_to_spaces",
-        "spaces_to_tabs_leading", "spaces_to_tabs_all"),
-    },
-    { label: "Chọn nhiều", submenu: [cmd("select-next"), cmd("select-all-matches"), cmd("cursor-above"), cmd("cursor-below"), cmd("cursor-line-ends")] },
-    { sep: true },
-    { label: "Tiếng Việt", submenu: tools("nfc", "nfd", "-", "remove_diacritics", "slug") },
-    {
-      label: "Mã hoá",
-      submenu: tools("base64_encode", "base64_decode", "url_encode", "url_decode", "html_encode", "html_decode", "-", "md5", "sha1", "sha256"),
-    },
-    { label: "JSON", submenu: tools("json_format", "json_minify") },
-    {
-      label: "Trên vùng chọn", submenu: [
-        cmd("open-selection"), cmd("open-url"), cmd("search-web"), { sep: true },
-        { ...cmd("find-selected"), disabled: st.selection.main.empty && !st.wordAt(st.selection.main.head) },
-        { ...cmd("reveal"), disabled: !hasPath },
-      ],
-    },
-    { sep: true },
-    cmd("find"), cmd("replace"),
-    {
-      label: "Bookmark", submenu: [
-        cmd("bookmark-toggle"), cmd("bookmark-next"), cmd("bookmark-prev"), { sep: true },
-        cmd("bookmark-copy"), cmd("bookmark-delete"), cmd("bookmark-keep"), cmd("bookmark-clear"),
-      ],
-    },
-    cmd("count"),
+  return [{ ...cmd("copy-path"), disabled: !hasPath }, cmd("copy-name"), { ...cmd("copy-dir"), disabled: !hasPath }];
+};
+
+const caseMenu = (): MenuItem[] => [
+  cmd("tool:upper", undefined, `${MOD}${SHIFT}U`), cmd("tool:lower", undefined, `${MOD}U`),
+  cmd("tool:title", undefined, isMac ? "⌃U" : "Alt+U"), cmd("tool:title_blend", undefined, isMac ? "⌃⇧U" : "Alt+Shift+U"),
+  cmd("tool:sentence", undefined, isMac ? "⌃⌥U" : "Ctrl+Alt+U"),
+  cmd("tool:sentence_blend", undefined, isMac ? "⌃⌥⇧U" : "Ctrl+Alt+Shift+U"),
+  ...tools("invert", "random", "-", "camel", "pascal", "snake", "kebab", "constant"),
+];
+
+const lineMenu = (): MenuItem[] => [
+  cmd("duplicate"), cmd("delete-line"), cmd("join-lines"), cmd("move-line-up"), cmd("move-line-down"),
+  cmd("copy-line-up"), cmd("copy-line-down"), cmd("line-above"), SEP,
+  ...tools("sort_asc", "sort_desc", "sort_asc_cs", "sort_desc_cs", "sort_num_asc", "sort_num_desc", "sort_len_asc",
+    "sort_len_desc", "-", "reverse", "shuffle", "unique", "unique_consecutive", "remove_empty"),
+];
+
+const autoMenu = (): MenuItem[] => [
+  cmd("complete"),
+  { label: "Tự gợi ý khi gõ", checked: settings.autocomplete, run: () => toggleSetting("autocomplete") },
+  { label: "Tự đóng ngoặc, dấu nháy", checked: settings.closeBrackets, run: () => toggleSetting("closeBrackets") },
+];
+
+const eolMenu = (): MenuItem[] => [
+  { label: "Windows (CRLF)", checked: active?.lineEnding === "CRLF", run: () => setLineEnding("CRLF") },
+  { label: "Unix / macOS (LF)", checked: active?.lineEnding === "LF", run: () => setLineEnding("LF") },
+  { label: "Mac cũ (CR)", checked: active?.lineEnding === "CR", run: () => setLineEnding("CR") },
+];
+
+const whitespaceMenu = (): MenuItem[] =>
+  tools("trim_trailing", "trim_leading", "trim_both", "-", "eol_to_space", "remove_empty", "-", "tabs_to_spaces",
+    "spaces_to_tabs_leading", "spaces_to_tabs_all");
+
+const multiMenu = (): MenuItem[] => [cmd("select-next"), cmd("select-all-matches"), cmd("cursor-above"), cmd("cursor-below"), cmd("cursor-line-ends")];
+const vnMenu = (): MenuItem[] => tools("nfc", "nfd", "-", "remove_diacritics", "slug");
+const encodeMenu = (): MenuItem[] =>
+  tools("base64_encode", "base64_decode", "url_encode", "url_decode", "html_encode", "html_decode", "-", "md5", "sha1", "sha256");
+const jsonMenu = (): MenuItem[] => tools("json_format", "json_minify");
+
+const selectionMenu = (): MenuItem[] => {
+  const st = view.state;
+  return [
+    cmd("open-selection"), cmd("open-url"), cmd("search-web"), SEP,
+    { ...cmd("find-selected"), disabled: st.selection.main.empty && !st.wordAt(st.selection.main.head) },
+    { ...cmd("reveal"), disabled: !active?.path },
   ];
-  showContextMenu(x, y, items);
+};
+
+const bookmarkMenu = (): MenuItem[] => [
+  cmd("bookmark-toggle"), cmd("bookmark-next"), cmd("bookmark-prev"), SEP,
+  cmd("bookmark-copy"), cmd("bookmark-delete"), cmd("bookmark-keep"), cmd("bookmark-clear"),
+];
+
+function editorContextMenu(x: number, y: number) {
+  showContextMenu(x, y, [
+    cmd("cut"), cmd("copy"), cmd("paste"), cmd("select-all"), SEP,
+    cmd("undo"), cmd("redo"), SEP,
+    { label: "Chèn", submenu: insertMenu() },
+    { label: "Sao chép vào clipboard", submenu: clipboardMenu() },
+    { label: "Thụt lề", submenu: [cmd("indent"), cmd("outdent")] },
+    { label: "Đổi kiểu chữ", submenu: caseMenu() },
+    { label: "Thao tác dòng", submenu: lineMenu() },
+    { label: "Comment", submenu: [cmd("comment"), cmd("block-comment")] },
+    { label: "Tự gợi ý", submenu: autoMenu() },
+    { label: "Chuyển kiểu xuống dòng", submenu: eolMenu() },
+    { label: "Khoảng trắng", submenu: whitespaceMenu() },
+    { label: "Chọn nhiều", submenu: multiMenu() },
+    SEP,
+    { label: "Tiếng Việt", submenu: vnMenu() },
+    { label: "Mã hoá", submenu: encodeMenu() },
+    { label: "JSON", submenu: jsonMenu() },
+    { label: "Trên vùng chọn", submenu: selectionMenu() },
+    SEP,
+    cmd("find"), cmd("replace"),
+    { label: "Bookmark", submenu: bookmarkMenu() },
+    cmd("count"),
+  ]);
 }
 
 view.dom.addEventListener("contextmenu", (e) => {
@@ -1019,6 +1026,95 @@ view.dom.addEventListener("contextmenu", (e) => {
   view.focus();
   editorContextMenu(e.clientX, e.clientY);
 });
+
+// ---- thanh menu (Windows / Linux; macOS dùng thanh menu hệ thống)
+
+/** Các menu trên thanh menu; dựng lại mỗi lần mở để dấu ✓ và mục bị mờ luôn đúng. */
+export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
+  return [
+    {
+      label: "Tệp", items: () => [
+        cmd("new"), cmd("open"), cmd("open-folder"), { ...cmd("close-folder"), disabled: !settings.folder }, cmd("quick-open"),
+        {
+          label: "Mở gần đây", disabled: !settings.recent.length,
+          submenu: settings.recent.slice(0, 15).map((p) => ({ label: basename(p), hint: dirname(p), run: () => openPath(p) })),
+        },
+        SEP, cmd("save"), cmd("save-as"), cmd("save-all"), SEP,
+        { ...cmd("reveal"), disabled: !active?.path },
+        { label: "Sao chép vào clipboard", submenu: clipboardMenu() },
+        SEP, cmd("close-tab"), cmd("close-others"), SEP,
+        { label: "Thoát", hint: isWindows ? "Alt+F4" : undefined, run: closeWindow },
+      ],
+    },
+    {
+      label: "Sửa", items: () => [
+        cmd("undo"), cmd("redo"), SEP, cmd("cut"), cmd("copy"), cmd("paste"), cmd("select-all"), SEP,
+        cmd("duplicate"), cmd("delete-line"), cmd("join-lines"), cmd("move-line-up"), cmd("move-line-down"), SEP,
+        cmd("comment"), cmd("block-comment"), cmd("indent"), cmd("outdent"), SEP,
+        { label: "Chèn", submenu: insertMenu() },
+        { label: "Đổi kiểu chữ", submenu: caseMenu() },
+        { label: "Thao tác dòng", submenu: lineMenu() },
+        { label: "Khoảng trắng", submenu: whitespaceMenu() },
+        { label: "Chọn nhiều", submenu: multiMenu() },
+        { label: "Tự gợi ý", submenu: autoMenu() },
+      ],
+    },
+    {
+      label: "Tìm", items: () => [
+        cmd("find"), cmd("replace"), cmd("find-in-files"), cmd("mark"), SEP,
+        cmd("find-next"), cmd("find-prev"), cmd("find-selected"), cmd("find-selected-prev"), SEP,
+        cmd("result-next"), cmd("result-prev"), SEP,
+        cmd("mark-clear"), cmd("mark-copy"), SEP,
+        cmd("goto-line"),
+        { label: "Bookmark", submenu: bookmarkMenu() },
+      ],
+    },
+    {
+      label: "Xem", items: () => [
+        cmd("palette"), SEP,
+        { label: "Thanh bên", hint: `${MOD}B`, checked: settings.sidebar, run: toggleSidebar },
+        { label: "Tự xuống dòng", hint: `${ALT}Z`, checked: settings.wrap, run: () => toggleSetting("wrap") },
+        { label: "Hiện ký tự ẩn", checked: settings.whitespace, run: () => toggleSetting("whitespace") },
+        SEP,
+        {
+          label: "Giao diện", submenu: [
+            { label: "Theo hệ thống", checked: settings.theme === "auto", run: () => setTheme("auto") },
+            { label: "Sáng", checked: settings.theme === "light", run: () => setTheme("light") },
+            { label: "Tối", checked: settings.theme === "dark", run: () => setTheme("dark") },
+          ],
+        },
+        cmd("font-bigger"), cmd("font-smaller"), cmd("font-reset"), SEP,
+        cmd("next-tab"), cmd("prev-tab"), SEP,
+        { label: "Toàn màn hình", hint: "F11", run: toggleFullscreen },
+      ],
+    },
+    {
+      label: "Tài liệu", items: () => [
+        cmd("encoding", "Bảng mã…"),
+        { label: "Kiểu xuống dòng khi lưu", submenu: eolMenu() },
+        cmd("language", "Ngôn ngữ tô màu…"), SEP,
+        cmd("count"),
+      ],
+    },
+    {
+      label: "Công cụ", items: () => [
+        { label: "Tiếng Việt", submenu: vnMenu() },
+        { label: "Mã hoá", submenu: encodeMenu() },
+        { label: "JSON", submenu: jsonMenu() },
+        { label: "Trên vùng chọn", submenu: selectionMenu() },
+        SEP, cmd("timestamp-convert"), cmd("insert-uuid"), cmd("insert-sequence"),
+      ],
+    },
+    {
+      label: "Trợ giúp", items: () => [
+        { label: "Tất cả lệnh và phím tắt", hint: `${MOD}${SHIFT}P`, run: showPalette },
+        { label: "Mã nguồn trên GitHub", run: () => openUrl("https://github.com/BoxiBoxi/RustNotepad") },
+        SEP,
+        { label: "Giới thiệu RustNotepad", run: () => toast("RustNotepad 0.1 · Tauri 2 + CodeMirror 6 · icon Lucide (ISC)") },
+      ],
+    },
+  ];
+}
 
 export function applySettings() {
   const root = document.documentElement;

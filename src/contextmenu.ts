@@ -1,4 +1,5 @@
-// Menu chuột phải có menu con (giống menu Edit của Notepad++)
+// Menu nổi có menu con: dùng cho menu chuột phải và thanh menu (Windows/Linux).
+// Điều khiển được bằng chuột lẫn bàn phím (↑ ↓ ← → Enter Esc).
 
 export interface MenuItem {
   label?: string;
@@ -10,16 +11,40 @@ export interface MenuItem {
   sep?: boolean;
 }
 
-let openMenus: HTMLElement[] = [];
+export interface MenuOptions {
+  /** Gọi khi menu đóng (vì bất cứ lý do gì). */
+  onClose?: () => void;
+  /** ← ở menu gốc / → ở mục không có menu con: thanh menu dùng để chuyển sang menu bên cạnh. */
+  onSideKey?: (dir: -1 | 1) => void;
+  /** Chọn sẵn mục đầu tiên (mở bằng bàn phím). */
+  focusFirst?: boolean;
+}
+
+interface Level {
+  el: HTMLElement;
+  rows: { row: HTMLElement; item: MenuItem }[];
+  index: number;
+}
+
+let levels: Level[] = [];
+let options: MenuOptions = {};
+
+export function isContextMenuOpen() {
+  return levels.length > 0;
+}
 
 export function closeContextMenu() {
-  openMenus.forEach((m) => m.remove());
-  openMenus = [];
+  if (!levels.length) return;
+  levels.forEach((l) => l.el.remove());
+  levels = [];
+  const done = options.onClose;
+  options = {};
+  done?.();
 }
 
 function closeFrom(level: number) {
-  openMenus.slice(level).forEach((m) => m.remove());
-  openMenus = openMenus.slice(0, level);
+  levels.slice(level).forEach((l) => l.el.remove());
+  levels = levels.slice(0, level);
 }
 
 function place(menu: HTMLElement, x: number, y: number, flipFrom?: DOMRect) {
@@ -35,9 +60,39 @@ function place(menu: HTMLElement, x: number, y: number, flipFrom?: DOMRect) {
   menu.style.top = `${top}px`;
 }
 
-function build(items: MenuItem[], level: number): HTMLElement {
+function highlight(level: number, index: number) {
+  const l = levels[level];
+  if (!l) return;
+  l.index = index;
+  l.rows.forEach((r, i) => r.row.classList.toggle("on", i === index));
+}
+
+function openSub(level: number, index: number, focusFirst: boolean) {
+  const l = levels[level];
+  const entry = l?.rows[index];
+  closeFrom(level + 1);
+  l?.rows.forEach((r) => r.row.classList.remove("open"));
+  if (!entry?.item.submenu || entry.item.disabled) return;
+  entry.row.classList.add("open");
+  const rr = entry.row.getBoundingClientRect();
+  const sub = build(entry.item.submenu, level + 1);
+  levels.push(sub);
+  place(sub.el, rr.right - 4, rr.top - 5, rr);
+  if (focusFirst) highlight(level + 1, nextEnabled(sub, -1, 1));
+}
+
+function activate(item: MenuItem, level: number, index: number) {
+  if (item.disabled) return;
+  if (item.submenu) return openSub(level, index, true);
+  if (!item.run) return;
+  closeContextMenu();
+  void item.run();
+}
+
+function build(items: MenuItem[], level: number): Level {
   const menu = document.createElement("div");
   menu.className = "ctxmenu";
+  const lv: Level = { el: menu, rows: [], index: -1 };
   for (const it of items) {
     if (it.sep) {
       const hr = document.createElement("div");
@@ -57,55 +112,98 @@ function build(items: MenuItem[], level: number): HTMLElement {
     hint.className = "hint";
     hint.textContent = it.submenu ? "›" : it.hint ?? "";
     row.append(check, label, hint);
+    const index = lv.rows.length;
     row.addEventListener("mouseenter", () => {
-      menu.querySelectorAll(".item.open").forEach((e) => e.classList.remove("open"));
-      closeFrom(level + 1);
-      if (it.submenu && !it.disabled) {
-        row.classList.add("open");
-        const sub = build(it.submenu, level + 1);
-        const rr = row.getBoundingClientRect();
-        openMenus.push(sub);
-        place(sub, rr.right - 4, rr.top - 5, rr);
-      }
+      highlight(level, index);
+      openSub(level, index, false);
     });
     row.addEventListener("mousedown", (e) => e.preventDefault()); // giữ focus ở editor
-    row.addEventListener("click", () => {
-      if (it.disabled || it.submenu || !it.run) return;
-      closeContextMenu();
-      void it.run();
-    });
+    row.addEventListener("click", () => activate(it, level, index));
+    lv.rows.push({ row, item: it });
     menu.append(row);
   }
-  return menu;
+  return lv;
 }
 
-export function showContextMenu(x: number, y: number, items: MenuItem[]) {
+function nextEnabled(l: Level, from: number, dir: 1 | -1): number {
+  const n = l.rows.length;
+  for (let k = 1; k <= n; k++) {
+    const i = (((from + dir * k) % n) + n) % n;
+    if (!l.rows[i].item.disabled) return i;
+  }
+  return -1;
+}
+
+export function showContextMenu(x: number, y: number, items: MenuItem[], opts: MenuOptions = {}) {
   closeContextMenu();
-  const menu = build(items, 0);
-  openMenus.push(menu);
-  place(menu, x, y);
+  options = opts;
+  const root = build(items, 0);
+  levels.push(root);
+  place(root.el, x, y);
+  if (opts.focusFirst) highlight(0, nextEnabled(root, -1, 1));
 }
 
 document.addEventListener(
   "mousedown",
   (e) => {
-    if (openMenus.length && !openMenus.some((m) => m.contains(e.target as Node))) closeContextMenu();
+    const t = e.target as Element;
+    if (levels.length && !levels.some((l) => l.el.contains(t)) && !t.closest?.("#menubar")) closeContextMenu();
   },
   true,
 );
+
 document.addEventListener(
   "keydown",
   (e) => {
-    if (e.key === "Escape" && openMenus.length) {
+    if (!levels.length) return;
+    const level = levels.length - 1;
+    const l = levels[level];
+    const cur = l.rows[l.index];
+    let handled = true;
+    switch (e.key) {
+      case "Escape":
+        if (level > 0) {
+          closeFrom(level);
+          levels[level - 1].rows.forEach((r) => r.row.classList.remove("open"));
+        } else closeContextMenu();
+        break;
+      case "ArrowDown":
+        highlight(level, nextEnabled(l, l.index, 1));
+        break;
+      case "ArrowUp":
+        highlight(level, nextEnabled(l, l.index < 0 ? 0 : l.index, -1));
+        break;
+      case "ArrowRight":
+        if (cur?.item.submenu && !cur.item.disabled) openSub(level, l.index, true);
+        else options.onSideKey?.(1);
+        break;
+      case "ArrowLeft":
+        if (level > 0) {
+          closeFrom(level);
+          levels[level - 1].rows.forEach((r) => r.row.classList.remove("open"));
+        } else options.onSideKey?.(-1);
+        break;
+      case "Enter":
+      case " ":
+        if (cur) activate(cur.item, level, l.index);
+        break;
+      default:
+        handled = false;
+    }
+    if (handled) {
       e.preventDefault();
       e.stopPropagation();
-      closeContextMenu();
     }
   },
   true,
 );
+
 window.addEventListener("blur", closeContextMenu);
 window.addEventListener("resize", closeContextMenu);
-document.addEventListener("wheel", (e) => {
-  if (openMenus.length && !openMenus.some((m) => m.contains(e.target as Node))) closeContextMenu();
-}, { passive: true });
+document.addEventListener(
+  "wheel",
+  (e) => {
+    if (levels.length && !levels.some((l) => l.el.contains(e.target as Node))) closeContextMenu();
+  },
+  { passive: true },
+);

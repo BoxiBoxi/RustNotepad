@@ -25,7 +25,7 @@ Viết bằng **Tauri 2** (lõi Rust) và **CodeMirror 6**. Gõ tiếng Việt (
 - Công cụ text chạy bằng Rust: sắp xếp dòng, xoá dòng trùng/trống, đổi kiểu chữ (camelCase, snake_case…), Base64, URL, JSON format/minify, chuẩn hoá Unicode NFC/NFD, bỏ dấu tiếng Việt, tạo slug
 - Thanh bên có cây thư mục và danh sách tab đang mở (chưa mở thư mục thì cây hiện thư mục chứa file đang mở, bấm "Mở làm thư mục" để giữ lại); thanh trạng thái hiện dòng/cột, số từ, bảng mã, kiểu xuống dòng, ngôn ngữ (bấm vào để đổi)
 - Giao diện sáng / tối theo hệ thống hoặc chọn tay, phóng to/thu nhỏ chữ
-- Menu macOS bằng tiếng Việt
+- Thanh menu tiếng Việt: menu hệ thống trên macOS, thanh menu tự vẽ theo giao diện sáng/tối trên Windows và Linux (Alt hoặc F10 để mở bằng bàn phím)
 
 Lộ trình các phiên bản tiếp theo: [ROADMAP.md](ROADMAP.md). Thiết kế: [logo](design/logo/index.html), [mockup](design/mockup/index.html).
 
