@@ -3,3 +3,4 @@
 *.icns binary
 *.ico binary
 samples/*.txt -text
+scripts/*.ps1 text eol=crlf

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mẫu manifest MSIX cho Microsoft Store. scripts/build-msix.ps1 thay các giá trị {{…}}.
+     Lấy Identity Name / Publisher / PublisherDisplayName ở Partner Center › sản phẩm › Product identity. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap uap3 uap5 desktop rescap">
+
+  <Identity
+    Name="{{IDENTITY_NAME}}"
+    Publisher="{{PUBLISHER}}"
+    Version="{{VERSION}}"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>RustNotepad</DisplayName>
+    <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Lightweight, fast text and code editor built with Rust.</Description>
+  </Properties>
+
+  <Dependencies>
+    <!-- Windows 10 1809 trở lên (WebView2 có sẵn trên Windows 11 và Windows 10 đã cập nhật) -->
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="vi-vn" />
+  </Resources>
+
+  <Applications>
+    <Application Id="RustNotepad" Executable="rustnotepad.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="RustNotepad"
+        Description="Lightweight, fast text and code editor"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square71x71Logo="Assets\Square71x71Logo.png" Square310x310Logo="Assets\Square310x310Logo.png" ShortName="RustNotepad" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- gõ "rnp file.txt" trong terminal -->
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="rustnotepad.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias>
+            <uap5:ExecutionAlias Alias="rnp.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="text">
+            <uap:DisplayName>Text</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.txt</uap:FileType><uap:FileType>.md</uap:FileType><uap:FileType>.markdown</uap:FileType>
+              <uap:FileType>.log</uap:FileType><uap:FileType>.csv</uap:FileType><uap:FileType>.tsv</uap:FileType>
+              <uap:FileType>.json</uap:FileType><uap:FileType>.xml</uap:FileType><uap:FileType>.yaml</uap:FileType>
+              <uap:FileType>.yml</uap:FileType><uap:FileType>.toml</uap:FileType><uap:FileType>.ini</uap:FileType>
+              <uap:FileType>.cfg</uap:FileType><uap:FileType>.conf</uap:FileType><uap:FileType>.env</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="sourcecode">
+            <uap:DisplayName>Source Code</uap:DisplayName>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.rs</uap:FileType><uap:FileType>.js</uap:FileType><uap:FileType>.ts</uap:FileType>
+              <uap:FileType>.jsx</uap:FileType><uap:FileType>.tsx</uap:FileType><uap:FileType>.py</uap:FileType>
+              <uap:FileType>.rb</uap:FileType><uap:FileType>.go</uap:FileType><uap:FileType>.java</uap:FileType>
+              <uap:FileType>.kt</uap:FileType><uap:FileType>.swift</uap:FileType><uap:FileType>.c</uap:FileType>
+              <uap:FileType>.h</uap:FileType><uap:FileType>.cpp</uap:FileType><uap:FileType>.hpp</uap:FileType>
+              <uap:FileType>.cs</uap:FileType><uap:FileType>.php</uap:FileType><uap:FileType>.sh</uap:FileType>
+              <uap:FileType>.sql</uap:FileType><uap:FileType>.html</uap:FileType><uap:FileType>.css</uap:FileType>
+              <uap:FileType>.scss</uap:FileType><uap:FileType>.vue</uap:FileType><uap:FileType>.svelte</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- app desktop (Win32) cần quyền này để chạy đầy đủ: đọc / ghi file người dùng chọn -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

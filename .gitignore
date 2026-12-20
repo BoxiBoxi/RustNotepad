@@ -6,3 +6,4 @@ src-tauri/gen/schemas/
 *.log
 .claude/settings.local.json
 .icons-mac/
+/release/

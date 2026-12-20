@@ -138,3 +138,8 @@ design/              logo và mockup
 ## Giấy phép
 
 Chưa chọn giấy phép. RustNotepad không dùng mã nguồn của Notepad++.
+
+## Phát hành
+
+- Windows / Microsoft Store: [docs/MICROSOFT_STORE.md](docs/MICROSOFT_STORE.md) (gói MSIX: `scripts/build-msix.ps1`)
+- Kiểm tra trên macOS: [docs/MAC_TEST.md](docs/MAC_TEST.md)
