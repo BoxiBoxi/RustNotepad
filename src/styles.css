@@ -46,15 +46,17 @@
 html, body { height: 100%; margin: 0; overflow: hidden; }
 body {
   background: var(--win); color: var(--text);
-  font: 13px/1.45 var(--ui);
+  font: var(--ui-size, 13px)/1.45 var(--ui);
   -webkit-font-smoothing: antialiased;
   user-select: none; -webkit-user-select: none;
   cursor: default;
 }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: default; }
 
-#app { display: grid; grid-template-rows: 28px 1fr 24px; height: 100%; }
-body.mac #app { grid-template-rows: 38px 1fr 24px; }
+#app { display: flex; flex-direction: column; height: 100%; }
+#app > #body { flex: 1; min-height: 0; }
+#app > #status { height: 24px; flex: none; }
+#menubar { height: 28px; flex: none; }
 body.mac #menubar { display: none; }
 
 /* ---------- thanh tiêu đề (macOS) ---------- */
@@ -297,3 +299,59 @@ body.no-sidebar #sidebar { visibility: hidden; }
 #menubar button.on { background: var(--accent); color: #fff; }
 .ctxmenu .item.on:not(.disabled) { background: var(--accent); color: #fff; }
 .ctxmenu .item.on:not(.disabled) .hint, .ctxmenu .item.on .check { color: rgba(255, 255, 255, 0.85); }
+
+/* ---------- thanh công cụ ---------- */
+#toolbar { display: flex; align-items: center; gap: 1px; height: 34px; flex: none; padding: 0 6px; background: var(--bar); border-bottom: 1px solid var(--line); overflow: hidden; }
+body.no-toolbar #toolbar { display: none; }
+.tb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 1px; height: 26px; min-width: 28px; padding: 0 5px; border-radius: 6px; color: var(--p); flex: none; }
+.tb-btn:hover { background: var(--btn); color: var(--text); }
+.tb-btn.on, .tb-btn:active { background: var(--accent-soft); color: var(--accent); }
+.tb-btn.active { background: var(--accent-soft); color: var(--accent); }
+.tb-btn.has-menu { padding-right: 3px; }
+.tb-btn.has-menu .icon-chevronDown { color: var(--faint); }
+.tb-sep { width: 1px; height: 18px; margin: 0 5px; background: var(--line); flex: none; }
+
+/* ---------- cài đặt ---------- */
+#prefs { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.25); display: flex; align-items: center; justify-content: center; }
+.pf-box { width: min(720px, calc(100vw - 40px)); height: min(540px, calc(100vh - 40px)); display: flex; flex-direction: column; background: var(--pop); border: 1px solid var(--pop-b); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+.pf-box header { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 10px 0 18px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.pf-close { width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); }
+.pf-close:hover { background: var(--btn); color: var(--text); }
+.pf-main { flex: 1; display: grid; grid-template-columns: 170px 1fr; min-height: 0; }
+.pf-nav { display: flex; flex-direction: column; gap: 2px; padding: 10px 8px; background: var(--side); border-right: 1px solid var(--line); }
+.pf-nav button { text-align: left; padding: 7px 10px; border-radius: 6px; }
+.pf-nav button:hover { background: var(--btn); }
+.pf-nav button.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.pf-nav .grow { flex: 1; }
+.pf-nav .pf-reset { font-size: 12px; color: var(--muted); }
+.pf-body { overflow-y: auto; padding: 6px 22px 20px; }
+.pf-body h3 { margin: 12px 0 8px; font-size: 15px; }
+.pf-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.pf-label { display: flex; flex-direction: column; gap: 2px; }
+.pf-label small { color: var(--muted); font-size: 11.5px; }
+.pf-sub { margin: 16px 0 6px; color: var(--muted); font-size: 12px; }
+.pf-seg { display: inline-flex; padding: 2px; border-radius: 7px; background: var(--btn); border: 1px solid var(--line); }
+.pf-seg button { padding: 4px 12px; border-radius: 5px; }
+.pf-seg button.on { background: var(--pop); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); color: var(--accent); font-weight: 600; }
+.pf-swatches { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; justify-content: flex-end; }
+.pf-swatches .sw { width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
+.pf-swatches .sw.on { box-shadow: 0 0 0 2px var(--pop), 0 0 0 4px currentColor; color: var(--text); }
+.sw-custom { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); position: relative; }
+.sw-custom input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+#prefs select { height: 28px; min-width: 200px; padding: 0 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--win); color: var(--text); font: inherit; }
+.pf-stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.pf-stepper button { width: 28px; height: 26px; background: var(--btn); }
+.pf-stepper button:hover { color: var(--accent); }
+.pf-num { min-width: 36px; text-align: center; font-variant-numeric: tabular-nums; }
+.pf-switch { position: relative; width: 36px; height: 20px; flex: none; }
+.pf-switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+.pf-switch span { position: absolute; inset: 0; border-radius: 10px; background: var(--line); transition: background 0.15s; }
+.pf-switch span::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3); transition: transform 0.15s; }
+.pf-switch input:checked + span { background: var(--accent); }
+.pf-switch input:checked + span::after { transform: translateX(16px); }
+.pf-tblist { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px 16px; }
+.pf-tbitem { display: flex; align-items: center; gap: 8px; padding: 5px 4px; border-radius: 5px; }
+.pf-tbitem:hover { background: var(--btn); }
+.pf-tbitem input { accent-color: var(--accent); margin: 0; }
+.pf-ic { display: inline-flex; color: var(--p); }
+body.mac #titlebar { flex: none; }

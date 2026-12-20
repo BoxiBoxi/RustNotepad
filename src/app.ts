@@ -22,6 +22,8 @@ import { bookmarkLines, clearBookmarks, countSelectionMatches } from "./decorati
 import { addCursorVertical, cursorsAtLineEnds, duplicate, gotoBookmark, insertLineAbove, joinLines, toggleBookmark } from "./editing";
 import { MenuItem, showContextMenu } from "./contextmenu";
 import { hooks } from "./hooks";
+import { initToolbar, refreshToolbar, ToolbarItem } from "./toolbar";
+import { DEFAULT_ACCENT, openPrefs, PrefsValues } from "./prefs";
 import { openPalette, PaletteItem } from "./palette";
 import { FileTree } from "./sidebar";
 import { fileBadge } from "./badge";
@@ -61,7 +63,15 @@ export const settings = {
   autocomplete: true,
   closeBrackets: true,
   find: defaultFindSettings(),
+  /** Thanh công cụ: mặc định bật trên Windows/Linux, tắt trên macOS */
+  toolbar: !isMac,
+  toolbarHidden: [] as string[],
+  accent: null as string | null,
+  editorFont: null as string | null,
+  uiFontSize: 13,
 };
+
+const DEFAULTS = JSON.parse(JSON.stringify({ ...settings, find: undefined, recent: undefined, folder: undefined }));
 
 const DEFAULT_EOL: LineEnding = isWindows ? "CRLF" : "LF";
 const MAX_RECENT = 20;
@@ -845,6 +855,8 @@ const commands: Command[] = [
   { id: "toggle-sidebar", title: "Ẩn/hiện thanh bên", category: "Xem", hint: `${MOD}B`, run: toggleSidebar },
   { id: "toggle-wrap", title: "Bật/tắt tự xuống dòng", category: "Xem", hint: `${ALT}Z`, run: () => toggleSetting("wrap") },
   { id: "toggle-whitespace", title: "Hiện/ẩn ký tự ẩn", category: "Xem", run: () => toggleSetting("whitespace") },
+  { id: "toggle-toolbar", title: "Ẩn/hiện thanh công cụ", category: "Xem", run: toggleToolbar },
+  { id: "settings", title: "Cài đặt…", category: "Tệp", hint: `${MOD},`, run: () => showPrefs() },
   { id: "fullscreen", title: "Toàn màn hình", category: "Xem", hint: isMac ? "⌃⌘F" : "F11", run: toggleFullscreen },
   { id: "theme-auto", title: "Giao diện theo hệ thống", category: "Xem", run: () => setTheme("auto") },
   { id: "theme-light", title: "Giao diện sáng", category: "Xem", run: () => setTheme("light") },
@@ -1073,6 +1085,7 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
       label: "Xem", items: () => [
         cmd("palette"), SEP,
         { label: "Thanh bên", hint: `${MOD}B`, checked: settings.sidebar, run: toggleSidebar },
+        { label: "Thanh công cụ", checked: settings.toolbar, run: toggleToolbar },
         { label: "Tự xuống dòng", hint: `${ALT}Z`, checked: settings.wrap, run: () => toggleSetting("wrap") },
         { label: "Hiện ký tự ẩn", checked: settings.whitespace, run: () => toggleSetting("whitespace") },
         SEP,
@@ -1086,6 +1099,8 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
         cmd("font-bigger"), cmd("font-smaller"), cmd("font-reset"), SEP,
         cmd("next-tab"), cmd("prev-tab"), SEP,
         { label: "Toàn màn hình", hint: "F11", run: toggleFullscreen },
+        SEP,
+        cmd("settings"),
       ],
     },
     {
@@ -1103,6 +1118,7 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
         { label: "JSON", submenu: jsonMenu() },
         { label: "Trên vùng chọn", submenu: selectionMenu() },
         SEP, cmd("timestamp-convert"), cmd("insert-uuid"), cmd("insert-sequence"),
+        SEP, cmd("settings"),
       ],
     },
     {
@@ -1121,7 +1137,144 @@ export function applySettings() {
   if (settings.theme === "auto") delete root.dataset.theme;
   else root.dataset.theme = settings.theme;
   root.style.setProperty("--font-size", `${settings.fontSize}px`);
+  root.style.setProperty("--ui-size", `${settings.uiFontSize}px`);
+  if (settings.editorFont) root.style.setProperty("--editor-font", settings.editorFont);
+  else root.style.removeProperty("--editor-font");
+  applyAccent(settings.accent);
   document.body.classList.toggle("no-sidebar", !settings.sidebar);
+  document.body.classList.toggle("no-toolbar", !settings.toolbar);
+}
+
+const ACCENT_VARS = ["--accent", "--accent-soft", "--sel", "--mark", "--mark-b"];
+
+/** Màu nhấn tuỳ chọn; null = màu cam mặc định (lấy từ CSS, có bản sáng/tối riêng). */
+function applyAccent(color: string | null) {
+  const root = document.documentElement;
+  if (!color || color.toLowerCase() === DEFAULT_ACCENT) {
+    ACCENT_VARS.forEach((v) => root.style.removeProperty(v));
+    return;
+  }
+  const n = parseInt(color.slice(1), 16);
+  const rgb = `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`;
+  root.style.setProperty("--accent", color);
+  root.style.setProperty("--accent-soft", `rgba(${rgb}, 0.12)`);
+  root.style.setProperty("--sel", `rgba(${rgb}, 0.3)`);
+  root.style.setProperty("--mark", `rgba(${rgb}, 0.15)`);
+  root.style.setProperty("--mark-b", `rgba(${rgb}, 0.6)`);
+}
+
+// ---------------------------------------------------------------- thanh công cụ
+
+interface ToolbarDef {
+  id: string;
+  item: Exclude<ToolbarItem, "sep">;
+  /** bắt đầu một nhóm mới (vẽ vạch ngăn phía trước) */
+  group?: boolean;
+}
+
+function toolbarDefs(): ToolbarDef[] {
+  const b = (id: string, icon: ToolbarDef["item"]["icon"], cmdId: string, group = false): ToolbarDef => {
+    const c = byId.get(cmdId)!;
+    return { id, group, item: { icon, title: c.title, hint: c.hint, run: c.run } };
+  };
+  const m = (id: string, icon: ToolbarDef["item"]["icon"], title: string, menu: () => MenuItem[], group = false): ToolbarDef => ({
+    id, group, item: { icon, title, menu },
+  });
+  return [
+    b("new", "filePlus", "new"),
+    b("open", "folderOpen", "open"),
+    b("save", "save", "save"),
+    b("save-all", "saveAll", "save-all"),
+    b("undo", "undo", "undo", true),
+    b("redo", "redo", "redo"),
+    b("cut", "scissors", "cut", true),
+    b("copy", "copy", "copy"),
+    b("paste", "paste", "paste"),
+    b("duplicate", "copyPlus", "duplicate"),
+    b("find", "search", "find", true),
+    b("replace", "replace", "replace"),
+    b("find-in-files", "folderSearch", "find-in-files"),
+    b("bookmark", "bookmark", "bookmark-toggle"),
+    { id: "wrap", group: true, item: { icon: "wrap", title: "Tự xuống dòng", hint: `${ALT}Z`, run: () => toggleSetting("wrap"), active: () => settings.wrap } },
+    { id: "whitespace", item: { icon: "pilcrow", title: "Hiện ký tự ẩn", run: () => toggleSetting("whitespace"), active: () => settings.whitespace } },
+    b("comment", "comment", "comment"),
+    m("case", "caseSensitive", "Đổi kiểu chữ", caseMenu, true),
+    m("lines", "sortAz", "Thao tác dòng", lineMenu),
+    m("blank", "space", "Khoảng trắng", whitespaceMenu),
+    m("insert", "calendar", "Chèn", insertMenu),
+    m("vietnamese", "languages", "Tiếng Việt", vnMenu),
+    m("encode", "binary", "Mã hoá", encodeMenu),
+    m("json", "braces", "JSON", jsonMenu),
+    b("palette", "command", "palette", true),
+  ];
+}
+
+function buildToolbar() {
+  const items: ToolbarItem[] = [];
+  let pendingSep = false;
+  for (const d of toolbarDefs()) {
+    if (d.group && items.length) pendingSep = true;
+    if (settings.toolbarHidden.includes(d.id)) continue;
+    if (pendingSep) items.push("sep");
+    pendingSep = false;
+    items.push(d.item);
+  }
+  initToolbar(document.getElementById("toolbar")!, items, () => [
+    { label: "Ẩn thanh công cụ", run: toggleToolbar },
+    { label: "Tuỳ chỉnh thanh công cụ…", run: () => showPrefs("toolbar") },
+  ]);
+}
+
+function toggleToolbar() {
+  settings.toolbar = !settings.toolbar;
+  applySettings();
+  scheduleSession();
+  if (!settings.toolbar) toast("Đã ẩn thanh công cụ. Bật lại ở menu Xem › Thanh công cụ, hoặc trong Cài đặt.");
+}
+
+// ---------------------------------------------------------------- cài đặt
+
+function showPrefs(page?: string) {
+  const values = settings as unknown as PrefsValues;
+  openPrefs(
+    {
+      values,
+      toolbarEntries: toolbarDefs().map((d) => ({ id: d.id, title: d.item.title, icon: d.item.icon })),
+      changed: (key) => {
+        if (key === "wrap" || key === "whitespace" || key === "autocomplete" || key === "closeBrackets") {
+          // toggleSetting đảo giá trị, nên đảo lại trước khi gọi
+          settings[key] = !settings[key];
+          toggleSetting(key);
+          return;
+        }
+        if (key === "toolbarHidden") buildToolbar();
+        applySettings();
+        if (key === "fontSize") view.requestMeasure();
+        scheduleSession();
+      },
+      reset: () => {
+        Object.assign(settings, JSON.parse(JSON.stringify(DEFAULTS)));
+        applySettings();
+        buildToolbar();
+        view.dispatch({
+          effects: [
+            wrapConf.reconfigure(wrapExtension(settings.wrap)),
+            whitespaceConf.reconfigure(whitespaceExtension(settings.whitespace)),
+            autocompleteConf.reconfigure(autocompleteExtension(settings.autocomplete)),
+            bracketsConf.reconfigure(bracketsExtension(settings.closeBrackets)),
+          ],
+        });
+        view.requestMeasure();
+        renderStatus();
+        scheduleSession();
+      },
+    },
+    page,
+  );
+}
+
+export function initChrome() {
+  buildToolbar();
 }
 
 // ---------------------------------------------------------------- rendering
@@ -1207,6 +1360,7 @@ function statusItem(text: string, onClick?: () => void, title?: string) {
 }
 
 function renderStatus() {
+  refreshToolbar();
   const t = active;
   if (!t) return;
   const st = view.state;
@@ -1395,7 +1549,7 @@ export function ensureTab() {
 export const MENU_COMMANDS = new Set([
   "new", "open", "open-folder", "quick-open", "save", "save-as", "close-tab",
   "palette", "toggle-sidebar", "toggle-wrap", "next-tab", "prev-tab",
-  "find", "replace", "find-in-files", "find-next", "find-prev", "find-selected", "goto-line",
+  "find", "replace", "find-in-files", "find-next", "find-prev", "find-selected", "goto-line", "settings",
 ]);
 
 export { isMac };

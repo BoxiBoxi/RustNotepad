@@ -1,7 +1,7 @@
 import "./styles.css";
 import { api } from "./api";
 import {
-  applySettings, closeFind, ensureTab, isFindOpen, isMac, menubarMenus, MENU_COMMANDS, openDropped, openPath,
+  applySettings, closeFind, ensureTab, initChrome, isFindOpen, isMac, menubarMenus, MENU_COMMANDS, openDropped, openPath,
   restoreSession, runCommand, saveSessionNow, showPalette, toggleSidebar, view,
 } from "./app";
 import { initMenubar } from "./menubar";
@@ -45,6 +45,7 @@ window.addEventListener(
       else if (key === "l" && isMac && !e.shiftKey) id = "goto-line";
       else if (key === "e" && isMac && !e.shiftKey) id = "find-selected";
       else if (key === "b" && !e.shiftKey) id = "toggle-sidebar";
+      else if (key === "," && !e.shiftKey) id = "settings";
       else if (key === "=" || key === "+") id = "font-bigger";
       else if (key === "-") id = "font-smaller";
       else if (key === "0") id = "font-reset";
@@ -71,7 +72,9 @@ document.getElementById("btn-open-file")!.onclick = () => runCommand("open");
 
 async function boot() {
   applySettings();
+  initChrome();
   const restored = await restoreSession();
+  initChrome(); // dựng lại theo cài đặt đã khôi phục
   if (!restored) ensureTab();
 
   // file truyền vào từ dòng lệnh (`rnp file.txt`) hoặc Finder "Mở bằng"

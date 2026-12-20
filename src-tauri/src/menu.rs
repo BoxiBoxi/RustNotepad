@@ -16,6 +16,8 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
     let app_menu = SubmenuBuilder::new(app, "RustNotepad")
         .about(None)
         .separator()
+        .item(&item("settings", "Cài đặt…", Some("CmdOrCtrl+,"))?)
+        .separator()
         .services()
         .separator()
         .hide()
