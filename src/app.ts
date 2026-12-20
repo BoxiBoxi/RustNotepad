@@ -1236,14 +1236,14 @@ function toggleMenubar() {
   settings.menubar = !settings.menubar;
   applySettings();
   scheduleSession();
-  if (!settings.menubar) toast(t("Đã ẩn thanh menu. Nhấn Alt để hiện tạm, hoặc bật lại trong Cài đặt."));
+  if (!settings.menubar) toast(t("Đã ẩn thanh menu. Nhấn Alt để hiện tạm; bật lại: chuột phải vào hàng tab, hoặc Cài đặt."));
 }
 
 function toggleToolbar() {
   settings.toolbar = !settings.toolbar;
   applySettings();
   scheduleSession();
-  if (!settings.toolbar) toast(t("Đã ẩn thanh công cụ. Bật lại ở menu Xem › Thanh công cụ, hoặc trong Cài đặt."));
+  if (!settings.toolbar) toast(t("Đã ẩn thanh công cụ. Bật lại: chuột phải vào hàng tab, menu Xem, hoặc Cài đặt."));
 }
 
 // ---------------------------------------------------------------- cài đặt
@@ -1296,8 +1296,30 @@ function showPrefs(page?: string) {
   );
 }
 
+/** Menu bật lại các thanh: luôn có ở hàng tab và thanh trạng thái, kể cả khi đã ẩn hết thanh menu và thanh công cụ. */
+function chromeMenu(): MenuItem[] {
+  return [
+    ...(isMac ? [] : [{ label: t("Thanh menu"), checked: settings.menubar, hint: "Alt", run: toggleMenubar }]),
+    { label: t("Thanh công cụ"), checked: settings.toolbar, run: toggleToolbar },
+    { label: t("Thanh bên"), checked: settings.sidebar, hint: `${MOD}B`, run: toggleSidebar },
+    { sep: true },
+    { label: t("Cài đặt…"), hint: `${MOD},`, run: () => showPrefs() },
+  ];
+}
+
+let chromeMenuBound = false;
 export function initChrome() {
   buildToolbar();
+  if (chromeMenuBound) return;
+  chromeMenuBound = true;
+  for (const target of [el.tabs, el.status]) {
+    target.addEventListener("contextmenu", (e) => {
+      // chuột phải vào một tab cụ thể vẫn có menu riêng của tab (nếu có)
+      if ((e.target as HTMLElement).closest(".tab")) return;
+      e.preventDefault();
+      showContextMenu(e.clientX, e.clientY, chromeMenu());
+    });
+  }
 }
 
 // ---------------------------------------------------------------- rendering

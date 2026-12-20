@@ -310,7 +310,7 @@ const EN: Record<string, string> = {
   "Thanh menu": "Menu bar",
   "Ẩn/hiện thanh menu": "Toggle menu bar",
   "Khi ẩn, nhấn Alt để hiện tạm": "When hidden, press Alt to show it",
-  "Đã ẩn thanh menu. Nhấn Alt để hiện tạm, hoặc bật lại trong Cài đặt.": "Menu bar hidden. Press Alt to show it, or turn it back on in Settings.",
+  "Đã ẩn thanh menu. Nhấn Alt để hiện tạm; bật lại: chuột phải vào hàng tab, hoặc Cài đặt.": "Menu bar hidden. Press Alt to show it; to bring it back: right-click the tab bar, or Settings.",
   "Giao diện": "Appearance",
   "Theo hệ thống": "System",
   "Sáng": "Light",
@@ -323,7 +323,7 @@ const EN: Record<string, string> = {
   "Giới thiệu RustNotepad": "About RustNotepad",
   "Ẩn thanh công cụ": "Hide toolbar",
   "Tuỳ chỉnh thanh công cụ…": "Customize toolbar…",
-  "Đã ẩn thanh công cụ. Bật lại ở menu Xem › Thanh công cụ, hoặc trong Cài đặt.": "Toolbar hidden. Turn it back on in View › Toolbar, or in Settings.",
+  "Đã ẩn thanh công cụ. Bật lại: chuột phải vào hàng tab, menu Xem, hoặc Cài đặt.": "Toolbar hidden. To bring it back: right-click the tab bar, use the View menu, or Settings.",
 
   // ---- tab, thanh trạng thái
   "Đóng": "Close",
