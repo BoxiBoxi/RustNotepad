@@ -7,12 +7,12 @@
   --sidebar-w: 220px;
 
   /* sáng */
-  --win: #fffdfb; --side: #f6f2ee; --bar: #efe9e4; --tab-off: #efe9e4; --btn: #f3ede8;
-  --line: #e4dbd4; --text: #2a211c; --muted: #8a7c73; --faint: #b7aaa1;
-  --cur-line: rgba(224, 120, 40, 0.06); --sel: rgba(234, 88, 12, 0.26); --mark: rgba(234, 88, 12, 0.13); --mark-b: rgba(234, 88, 12, 0.55); --markall: rgba(130, 90, 230, 0.28);
+  --win: #ffffff; --side: #f3f3f3; --bar: #f3f3f3; --tab-off: #f9f9f9; --btn: #e9e9e9;
+  --line: #e3e3e3; --text: #1b1b1b; --muted: #6e6e6e; --faint: #a3a3a3;
+  --cur-line: rgba(0, 0, 0, 0.035); --sel: rgba(234, 88, 12, 0.26); --mark: rgba(234, 88, 12, 0.13); --mark-b: rgba(234, 88, 12, 0.55); --markall: rgba(130, 90, 230, 0.28);
   --accent: #e0560a; --accent-soft: rgba(224, 86, 10, 0.1);
-  --k: #c2410c; --s: #3f7d20; --f: #0b66b0; --t: #946200; --n: #8a3fc0; --c: #a0928a; --m: #c3245a; --p: #5b4636; --del: #c8352a;
-  --pop: #ffffff; --pop-b: #e4dbd4; --shadow: 0 18px 50px rgba(60, 30, 10, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --k: #c2410c; --s: #3f7d20; --f: #0b66b0; --t: #946200; --n: #8a3fc0; --c: #8f8f8f; --m: #c3245a; --p: #5b4636; --del: #c8352a;
+  --pop: #ffffff; --pop-b: #e3e3e3; --shadow: 0 16px 40px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.06);
   --ok: #2f9a46;
   color-scheme: light;
 }
@@ -20,23 +20,23 @@
 /* tối: theo hệ thống, hoặc chọn tay */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --win: #1c1917; --side: #171412; --bar: #13100f; --tab-off: #13100f; --btn: #26201d;
-    --line: #2c2522; --text: #e9e0da; --muted: #8f817a; --faint: #5d524c;
+    --win: #1c1c1c; --side: #202020; --bar: #202020; --tab-off: #191919; --btn: #2e2e2e;
+    --line: #303030; --text: #e6e6e6; --muted: #9a9a9a; --faint: #5e5e5e;
     --cur-line: rgba(255, 200, 160, 0.05); --sel: rgba(242, 106, 27, 0.4); --mark: rgba(251, 138, 60, 0.2); --mark-b: rgba(251, 138, 60, 0.65); --markall: rgba(160, 120, 255, 0.35);
     --accent: #f26a1b; --accent-soft: rgba(242, 106, 27, 0.14);
-    --k: #ff8a4c; --s: #b5d88a; --f: #82c6f5; --t: #f2cc7a; --n: #d4a6f2; --c: #7a6c64; --m: #ff86a5; --p: #e6c9b5; --del: #ff7a6b;
-    --pop: #221d1a; --pop-b: #3a312c; --shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --k: #ff8a4c; --s: #b5d88a; --f: #82c6f5; --t: #f2cc7a; --n: #d4a6f2; --c: #767676; --m: #ff86a5; --p: #e6c9b5; --del: #ff7a6b;
+    --pop: #2b2b2b; --pop-b: #3a3a3a; --shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
     --ok: #3fcf5a;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --win: #1c1917; --side: #171412; --bar: #13100f; --tab-off: #13100f; --btn: #26201d;
-  --line: #2c2522; --text: #e9e0da; --muted: #8f817a; --faint: #5d524c;
+  --win: #1c1c1c; --side: #202020; --bar: #202020; --tab-off: #191919; --btn: #2e2e2e;
+  --line: #303030; --text: #e6e6e6; --muted: #9a9a9a; --faint: #5e5e5e;
   --cur-line: rgba(255, 200, 160, 0.05); --sel: rgba(242, 106, 27, 0.4); --mark: rgba(251, 138, 60, 0.2); --mark-b: rgba(251, 138, 60, 0.65); --markall: rgba(160, 120, 255, 0.35);
   --accent: #f26a1b; --accent-soft: rgba(242, 106, 27, 0.14);
-  --k: #ff8a4c; --s: #b5d88a; --f: #82c6f5; --t: #f2cc7a; --n: #d4a6f2; --c: #7a6c64; --m: #ff86a5; --p: #e6c9b5; --del: #ff7a6b;
-  --pop: #221d1a; --pop-b: #3a312c; --shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --k: #ff8a4c; --s: #b5d88a; --f: #82c6f5; --t: #f2cc7a; --n: #d4a6f2; --c: #767676; --m: #ff86a5; --p: #e6c9b5; --del: #ff7a6b;
+  --pop: #2b2b2b; --pop-b: #3a3a3a; --shadow: 0 18px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
   --ok: #3fcf5a;
   color-scheme: dark;
 }
@@ -80,7 +80,7 @@ body.mac #titlebar {
 body.no-sidebar #body { grid-template-columns: 0 1fr; }
 body.no-sidebar #sidebar { visibility: hidden; }
 
-#sidebar { background: var(--side); border-right: 1px solid var(--line); overflow: auto; padding: 8px 0 16px; min-width: 0; }
+#sidebar { background: var(--side); overflow: auto; padding: 8px 0 16px; min-width: 0; }
 #sidebar h4 {
   margin: 4px 12px 6px 14px; font-size: 10.5px; letter-spacing: 0.1em; color: var(--muted); font-weight: 600;
   display: flex; justify-content: space-between; align-items: center;
@@ -110,7 +110,7 @@ body.no-sidebar #sidebar { visibility: hidden; }
 }
 
 /* ---------- tab ---------- */
-#main { display: grid; grid-template-rows: 36px 1fr auto; min-width: 0; min-height: 0; }
+#main { display: grid; grid-template-rows: 36px 1fr auto; min-width: 0; min-height: 0; background: var(--win); border: 1px solid var(--line); border-right: 0; border-bottom: 0; border-top-left-radius: 9px; overflow: hidden; }
 #editor-wrap { position: relative; min-height: 0; min-width: 0; display: grid; }
 #tabs {
   display: flex; align-items: stretch; background: var(--tab-off); border-bottom: 1px solid var(--line);
@@ -146,7 +146,7 @@ body.no-sidebar #sidebar { visibility: hidden; }
 /* ---------- thanh trạng thái ---------- */
 #status {
   display: flex; align-items: center; gap: 1px; padding: 0 6px; background: var(--bar);
-  border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden;
+  font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden;
 }
 #status > * { padding: 0 8px; height: 20px; display: flex; align-items: center; border-radius: 4px; }
 #status button:hover { background: var(--accent-soft); color: var(--accent); }
@@ -293,7 +293,7 @@ body.no-sidebar #sidebar { visibility: hidden; }
 #sidebar h4 button, #find .x, #results-close { display: inline-flex; align-items: center; justify-content: center; }
 
 /* ---------- thanh menu (Windows / Linux) ---------- */
-#menubar { display: flex; align-items: stretch; gap: 1px; padding: 0 6px; background: var(--win); font-size: 12.5px; }
+#menubar { display: flex; align-items: stretch; gap: 1px; padding: 0 6px; background: var(--bar); font-size: 12.5px; }
 #menubar button { padding: 0 9px; margin: 3px 0; border-radius: 5px; color: var(--text); }
 #menubar button:hover { background: var(--btn); }
 #menubar button.on { background: var(--accent); color: #fff; }
@@ -301,7 +301,7 @@ body.no-sidebar #sidebar { visibility: hidden; }
 .ctxmenu .item.on:not(.disabled) .hint, .ctxmenu .item.on .check { color: rgba(255, 255, 255, 0.85); }
 
 /* ---------- thanh công cụ ---------- */
-#toolbar { display: flex; align-items: center; gap: 1px; height: 34px; flex: none; padding: 0 6px; background: var(--win); border-bottom: 1px solid var(--line); overflow: hidden; }
+#toolbar { display: flex; align-items: center; gap: 1px; height: 34px; flex: none; padding: 0 6px 4px; background: var(--bar); overflow: hidden; }
 body.no-toolbar #toolbar { display: none; }
 .tb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 1px; height: 26px; min-width: 28px; padding: 0 5px; border-radius: 6px; color: var(--p); flex: none; }
 .tb-btn:hover { background: var(--btn); color: var(--text); }
@@ -355,4 +355,3 @@ body.no-toolbar #toolbar { display: none; }
 .pf-tbitem input { accent-color: var(--accent); margin: 0; }
 .pf-ic { display: inline-flex; color: var(--p); }
 body.mac #titlebar { flex: none; }
-body.no-toolbar #menubar { border-bottom: 1px solid var(--line); }
