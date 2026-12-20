@@ -8,7 +8,7 @@ import {
 } from "@codemirror/commands";
 import { startCompletion } from "@codemirror/autocomplete";
 import { foldAll, LanguageDescription, unfoldAll } from "@codemirror/language";
-import { api, ENCODINGS, LineEnding, OpenedDoc } from "./api";
+import { api, ENCODINGS, isTauri, LineEnding, OpenedDoc } from "./api";
 import {
   autocompleteConf, autocompleteExtension, bracketsConf, bracketsExtension, createState, languageByName,
   languageConf, languageForFile, languageList, loadLanguage, onEditorUpdate, whitespaceConf, whitespaceExtension,
@@ -71,6 +71,8 @@ export const settings = {
   recent: [] as string[],
   autocomplete: true,
   closeBrackets: true,
+  /** Tự tải lại tab khi file bị sửa bên ngoài */
+  autoReload: true,
   find: defaultFindSettings(),
   /** Thanh công cụ: mặc định bật trên Windows/Linux, tắt trên macOS */
   toolbar: !isMac,
@@ -246,6 +248,7 @@ export async function openPath(path: string, activate = true): Promise<Tab | nul
     }
     addRecent(path);
     scheduleSession();
+    void rememberStamps([path]);
     return tab;
   } catch (e) {
     toast(String(e), "error");
@@ -291,6 +294,7 @@ async function save(tab: Tab | null = active): Promise<boolean> {
   if (!tab.path) return saveAs(tab);
   try {
     await api.saveFile(tab.path, tab.state.doc.toString(), tab.encoding, tab.bom, tab.lineEnding);
+    await rememberStamps([tab.path]);
     tab.saved = tab.state.doc;
     tab.metaDirty = false;
     addRecent(tab.path);
@@ -419,6 +423,10 @@ const TOOLS: [id: string, title: string, category: string][] = [
   ["json_format", "Format JSON", "JSON"],
   ["json_minify", "Minify JSON", "JSON"],
   ["json_sort_keys", t("Sắp xếp key JSON A → Z"), "JSON"],
+  ["json_to_yaml", "JSON → YAML", "JSON"],
+  ["yaml_to_json", "YAML → JSON", "YAML"],
+  ["xml_format", "Format XML", "XML"],
+  ["xml_minify", "Minify XML", "XML"],
   ["json_escape", t("Escape thành chuỗi JSON"), "JSON"],
   ["json_unescape", t("Bỏ escape chuỗi JSON"), "JSON"],
   ["base64url_encode", t("Mã hoá Base64URL"), t("Mã hoá")],
@@ -1052,7 +1060,11 @@ const encodeMenu = (): MenuItem[] => [
   SEP, cmd("jwt-decode"),
 ];
 const escapeMenu = (): MenuItem[] => tools("js_escape", "js_unescape", "-", "unicode_escape", "unicode_unescape", "-", "json_escape", "json_unescape", "-", "regex_escape", "sql_escape");
-const jsonMenu = (): MenuItem[] => [cmd("json-validate"), SEP, ...tools("json_format", "json_minify", "json_sort_keys"), SEP, ...tools("json_escape", "json_unescape"), SEP, cmd("jwt-decode")];
+const jsonMenu = (): MenuItem[] => [
+  cmd("json-validate"), SEP, ...tools("json_format", "json_minify", "json_sort_keys"), SEP,
+  ...tools("json_to_yaml", "yaml_to_json"), SEP, ...tools("xml_format", "xml_minify"), SEP,
+  ...tools("json_escape", "json_unescape"), SEP, cmd("jwt-decode"),
+];
 const transformLinesMenu = (): MenuItem[] => [
   cmd("filter-keep"), cmd("filter-remove"), SEP, cmd("prefix"), cmd("suffix"), cmd("wrap"), SEP,
   cmd("join-with"), cmd("split-by"), SEP, ...tools("sql_in", "json_array"), SEP, cmd("count-dupes"),
@@ -1869,7 +1881,84 @@ async function reloadFromDisk(paths: string[]) {
     }
   }
   renderAll();
+  await rememberStamps(paths);
   if (dirty) toast(t("{0} tab đang có thay đổi chưa lưu nên không được tải lại", dirty), "warn");
+}
+
+// ---------------------------------------------------------------- theo dõi file trên đĩa
+/** Dấu "mtime:size" của mỗi file lúc mở / lưu / tải lại gần nhất. */
+const stamps = new Map<string, string | null>();
+let watching = false;
+
+async function rememberStamps(paths: (string | null)[]) {
+  const list = paths.filter((p): p is string => !!p);
+  if (!list.length) return;
+  const got = await api.fileStamps(list).catch(() => null);
+  if (got) list.forEach((p, i) => stamps.set(p, got[i]));
+}
+
+/** Thay nội dung tab bằng bản trên đĩa, chỉ đổi phần khác nhau để giữ con trỏ và vị trí cuộn. */
+function applyDiskText(tab: Tab, doc: OpenedDoc) {
+  const old = tab.state.doc.toString();
+  const next = doc.text;
+  const atEnd = tab.state.selection.main.head === old.length && old.length > 0;
+  let p = 0;
+  const max = Math.min(old.length, next.length);
+  while (p < max && old.charCodeAt(p) === next.charCodeAt(p)) p++;
+  let s = 0;
+  while (s < max - p && old.charCodeAt(old.length - 1 - s) === next.charCodeAt(next.length - 1 - s)) s++;
+  const spec: TransactionSpec = { changes: { from: p, to: old.length - s, insert: next.slice(p, next.length - s) }, userEvent: "reload" };
+  // con trỏ đang ở cuối file (đang theo dõi log): giữ ở cuối, kiểu tail -f
+  if (atEnd) Object.assign(spec, { selection: { anchor: next.length }, scrollIntoView: true });
+  updateTab(tab, spec);
+  Object.assign(tab, { saved: tab.state.doc, encoding: doc.encoding, bom: doc.bom, lineEnding: doc.lineEnding, metaDirty: false });
+}
+
+async function checkDisk() {
+  if (watching || !settings.autoReload) return;
+  const list = [...new Set(tabs.map((tb) => tb.path).filter((p): p is string => !!p))];
+  if (!list.length) return;
+  watching = true;
+  try {
+    const got = await api.fileStamps(list);
+    for (let i = 0; i < list.length; i++) {
+      const path = list[i];
+      const now = got[i];
+      if (!stamps.has(path)) {
+        stamps.set(path, now);
+        continue;
+      }
+      if (stamps.get(path) === now) continue;
+      stamps.set(path, now);
+      const tab = tabs.find((tb) => tb.path === path);
+      if (!tab) continue;
+      if (now === null) {
+        toast(t("\"{0}\" đã bị xoá hoặc đổi tên bên ngoài. Lưu lại để giữ nội dung.", tab.name), "warn");
+        tab.metaDirty = true;
+        renderAll();
+        continue;
+      }
+      if (isDirty(tab)) {
+        const ok = await confirmDialog(t("\"{0}\" vừa được sửa bên ngoài, trong khi bạn cũng đang sửa. Tải lại bản trên đĩa và bỏ thay đổi của bạn?", tab.name), t("Tải lại"));
+        if (!ok) continue;
+      }
+      try {
+        applyDiskText(tab, await api.openFile(path));
+        if (tab === active) refreshPreview();
+      } catch (e) {
+        toast(String(e), "error");
+      }
+    }
+    renderAll();
+  } finally {
+    watching = false;
+  }
+}
+
+if (isTauri) {
+  window.addEventListener("focus", () => void checkDisk());
+  // chỉ kiểm tra khi cửa sổ đang được dùng, để không tốn pin
+  window.setInterval(() => document.hasFocus() && void checkDisk(), 2000);
 }
 
 initFind({

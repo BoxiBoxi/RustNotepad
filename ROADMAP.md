@@ -68,7 +68,7 @@
 - [x] Đổi kiểu chữ: UPPER, lower, Title, camelCase, snake_case, kebab-case
 - [x] Encode/decode: Base64, Base64URL, URL, HTML entities, Hex, JWT decode, escape JS/JSON/\uXXXX/regex/SQL
 - [x] Hash (MD5, SHA-1, SHA-256), tạo UUID, đổi Unix timestamp ↔ ngày giờ
-- [ ] Format, minify, kiểm tra lỗi ~~JSON~~ (xong, có nhảy tới chỗ lỗi, sắp key) / XML / YAML
+- [x] Format, minify, kiểm tra lỗi JSON (nhảy tới chỗ lỗi, sắp key) / XML, đổi JSON ↔ YAML
 - [ ] Tự tải lại khi file bị sửa ở ngoài, chế độ theo dõi log kiểu `tail -f`
 - [x] Hiện ký tự ẩn, phát hiện ký tự zero-width hoặc ký tự lạ
 - [ ] Tự đổi dark/light theo hệ thống (xong), chế độ Zen

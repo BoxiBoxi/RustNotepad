@@ -106,6 +106,9 @@ export const mockApi = {
   async replaceInFiles() {
     throw "Thay trong thư mục chỉ chạy trong app (cần lõi Rust)";
   },
+  async fileStamps(paths: string[]) {
+    return paths.map(() => "0:0");
+  },
   async transformText(tool: string, text: string) {
     if (tool === "upper") return text.toUpperCase();
     if (tool === "lower") return text.toLowerCase();

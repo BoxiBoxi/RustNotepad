@@ -24,6 +24,23 @@ pub fn save_file(
     document::save(&path, &text, &encoding, bom, &line_ending)
 }
 
+/// Dấu thời gian + kích thước của từng file ("mtime_ms:size"), None nếu không còn.
+/// Giao diện so sánh để biết file bị sửa bên ngoài.
+#[tauri::command]
+pub fn file_stamps(paths: Vec<String>) -> Vec<Option<String>> {
+    paths
+        .iter()
+        .map(|p| {
+            let m = std::fs::metadata(p).ok()?;
+            if !m.is_file() {
+                return None;
+            }
+            let ms = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_millis();
+            Some(format!("{ms}:{}", m.len()))
+        })
+        .collect()
+}
+
 #[tauri::command]
 pub fn read_dir(path: String) -> Result<Vec<document::DirEntry>, String> {
     document::list_dir(&path)

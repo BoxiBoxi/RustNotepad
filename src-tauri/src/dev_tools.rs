@@ -15,6 +15,11 @@ pub fn transform(tool: &str, arg: &str, text: &str) -> Option<Result<String, Str
         "json_sort_keys" => parse(text).and_then(|v| pretty(&sort_keys(v))),
         "json_escape" => serde_json::to_string(text).map_err(|e| e.to_string()),
         "json_unescape" => json_unescape(text),
+        // XML / YAML
+        "xml_format" => xml_rewrite(text, true),
+        "xml_minify" => xml_rewrite(text, false),
+        "yaml_to_json" => serde_yaml::from_str::<Value>(text).map_err(|e| format!("YAML lỗi: {e}")).and_then(|v| pretty(&v)),
+        "json_to_yaml" => parse(text).and_then(|v| serde_yaml::to_string(&v).map_err(|e| e.to_string())),
         // JWT
         "jwt_decode" => jwt_decode(text),
         // Mã hoá
@@ -105,6 +110,37 @@ fn json_unescape(text: &str) -> Result<String, String> {
     let t = text.trim();
     let quoted = if t.starts_with('"') && t.ends_with('"') && t.len() >= 2 { t.to_owned() } else { format!("\"{t}\"") };
     serde_json::from_str::<String>(&quoted).map_err(|e| json_error(&e))
+}
+
+// ---------------------------------------------------------------- XML
+
+fn xml_rewrite(text: &str, indent: bool) -> Result<String, String> {
+    use quick_xml::events::{BytesText, Event};
+    use quick_xml::{Reader, Writer};
+    let mut reader = Reader::from_str(text.trim_start_matches('\u{feff}'));
+    reader.config_mut().trim_text(true);
+    let mut writer = if indent { Writer::new_with_indent(Vec::new(), b' ', 2) } else { Writer::new(Vec::new()) };
+    loop {
+        let ev = reader.read_event().map_err(|e| {
+            let pos = reader.buffer_position() as usize;
+            let before = &text[..pos.min(text.len())];
+            let line = before.matches('\n').count() + 1;
+            let col = before.len() - before.rfind('\n').map(|i| i + 1).unwrap_or(0) + 1;
+            format!("XML lỗi ở dòng {line}, cột {col}: {e}")
+        })?;
+        match ev {
+            Event::Eof => break,
+            // giữ nguyên khoảng trắng đáng kể bên trong chữ
+            Event::Text(t) if t.is_empty() => {}
+            Event::Text(t) => writer.write_event(Event::Text(BytesText::from_escaped(String::from_utf8_lossy(&t).into_owned()))).map_err(|e| e.to_string())?,
+            other => writer.write_event(other).map_err(|e| e.to_string())?,
+        }
+    }
+    let mut out = String::from_utf8(writer.into_inner()).map_err(|e| e.to_string())?;
+    if indent {
+        out.push('\n');
+    }
+    Ok(out)
 }
 
 // ---------------------------------------------------------------- JWT
@@ -407,6 +443,16 @@ mod tests {
         assert!(err.starts_with("JSON lỗi ở dòng 3, cột 1"), "{err}");
         assert_eq!(run("json_escape", "", "a\"b\nc"), r#""a\"b\nc""#);
         assert_eq!(run("json_unescape", "", r#"a\"b\nc"#), "a\"b\nc");
+    }
+
+    #[test]
+    fn xml_yaml() {
+        assert_eq!(run("xml_format", "", "<a><b x=\"1\">hi</b><c/></a>"), "<a>\n  <b x=\"1\">hi</b>\n  <c/>\n</a>\n");
+        assert_eq!(run("xml_minify", "", "<a>\n  <b>hi</b>\n</a>"), "<a><b>hi</b></a>");
+        let err = transform("xml_format", "", "<a>\n<b></a>").unwrap().unwrap_err();
+        assert!(err.starts_with("XML lỗi ở dòng 2"), "{err}");
+        assert_eq!(run("yaml_to_json", "", "a: 1\nb: [x, y]\n"), "{\n  \"a\": 1,\n  \"b\": [\n    \"x\",\n    \"y\"\n  ]\n}");
+        assert_eq!(run("json_to_yaml", "", r#"{"a":1,"b":["x"]}"#), "a: 1\nb:\n- x\n");
     }
 
     #[test]

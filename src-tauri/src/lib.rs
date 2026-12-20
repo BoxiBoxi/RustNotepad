@@ -49,6 +49,7 @@ pub fn run() {
             commands::reopen_with_encoding,
             commands::save_file,
             commands::read_dir,
+            commands::file_stamps,
             commands::path_kind,
             commands::load_session,
             commands::save_session,

@@ -26,6 +26,8 @@ Viết bằng **Tauri 2** (lõi Rust) và **CodeMirror 6**. Gõ tiếng Việt (
 - Thanh bên có cây thư mục và danh sách tab đang mở (chưa mở thư mục thì cây hiện thư mục chứa file đang mở, bấm "Mở làm thư mục" để giữ lại); thanh trạng thái hiện dòng/cột, số từ, bảng mã, kiểu xuống dòng, ngôn ngữ (bấm vào để đổi)
 - **Thanh công cụ** (mặc định bật trên Windows/Linux): nút một chạm cho lệnh hay dùng và nút thả xuống cho Đổi kiểu chữ, Thao tác dòng, Khoảng trắng, Chèn, Tiếng Việt, Mã hoá, JSON; tắt hoặc chọn nút trong Cài đặt, hay chuột phải vào thanh
 - **Công cụ cho dev**: kiểm tra JSON (nhảy tới chỗ lỗi), sắp key JSON, escape/unescape (JSON, JS/C, \uXXXX, regex, SQL), giải mã JWT, Base64URL, Hex, SHA-512, CRC32
+- **XML / YAML**: format và minify XML (báo dòng, cột lỗi), đổi JSON ↔ YAML
+- **Tự tải lại** khi file bị sửa bên ngoài (giữ con trỏ; con trỏ ở cuối thì bám theo cuối như `tail -f`), hỏi trước nếu tab đang sửa dở
 - **Lọc và biến đổi dòng**: giữ/xoá dòng theo chữ hoặc /regex/, thêm tiền tố/hậu tố, bọc dòng, nối bằng / tách theo dấu phân cách, dòng → SQL IN (…) / mảng JSON, đếm dòng lặp, trích email / URL / IP / số
 - **Tính nhanh** biểu thức (`Ctrl/⌘+Shift+Y`), ô Σ tổng / trung bình các số đang chọn ở thanh trạng thái, đổi hệ số 10 ↔ 16 ↔ 2
 - **Mở rộng / thu hẹp vùng chọn** (`Shift+Alt+→ / ←`), gập / mở tất cả, đường kẻ thụt lề
