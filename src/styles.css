@@ -293,7 +293,7 @@ body.no-sidebar #sidebar { visibility: hidden; }
 #sidebar h4 button, #find .x, #results-close { display: inline-flex; align-items: center; justify-content: center; }
 
 /* ---------- thanh menu (Windows / Linux) ---------- */
-#menubar { display: flex; align-items: stretch; gap: 1px; padding: 0 6px; background: var(--bar); border-bottom: 1px solid var(--line); font-size: 12.5px; }
+#menubar { display: flex; align-items: stretch; gap: 1px; padding: 0 6px; background: var(--win); font-size: 12.5px; }
 #menubar button { padding: 0 9px; margin: 3px 0; border-radius: 5px; color: var(--text); }
 #menubar button:hover { background: var(--btn); }
 #menubar button.on { background: var(--accent); color: #fff; }
@@ -301,7 +301,7 @@ body.no-sidebar #sidebar { visibility: hidden; }
 .ctxmenu .item.on:not(.disabled) .hint, .ctxmenu .item.on .check { color: rgba(255, 255, 255, 0.85); }
 
 /* ---------- thanh công cụ ---------- */
-#toolbar { display: flex; align-items: center; gap: 1px; height: 34px; flex: none; padding: 0 6px; background: var(--bar); border-bottom: 1px solid var(--line); overflow: hidden; }
+#toolbar { display: flex; align-items: center; gap: 1px; height: 34px; flex: none; padding: 0 6px; background: var(--win); border-bottom: 1px solid var(--line); overflow: hidden; }
 body.no-toolbar #toolbar { display: none; }
 .tb-btn { display: inline-flex; align-items: center; justify-content: center; gap: 1px; height: 26px; min-width: 28px; padding: 0 5px; border-radius: 6px; color: var(--p); flex: none; }
 .tb-btn:hover { background: var(--btn); color: var(--text); }
@@ -355,3 +355,4 @@ body.no-toolbar #toolbar { display: none; }
 .pf-tbitem input { accent-color: var(--accent); margin: 0; }
 .pf-ic { display: inline-flex; color: var(--p); }
 body.mac #titlebar { flex: none; }
+body.no-toolbar #menubar { border-bottom: 1px solid var(--line); }
