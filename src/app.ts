@@ -73,7 +73,6 @@ let nextId = 1;
 const el = {
   tabs: document.getElementById("tabs")!,
   openList: document.getElementById("open-list")!,
-  openCount: document.getElementById("open-count")!,
   status: document.getElementById("status")!,
   title: document.getElementById("win-title")!,
   toast: document.getElementById("toast")!,
@@ -1090,7 +1089,6 @@ function renderTabs() {
   el.tabs.replaceChildren(...tabs.map((t) => make(t, "tab")), plus);
   el.tabs.querySelector(".tab.on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
   el.openList.replaceChildren(...tabs.map((t) => make(t, "row")));
-  el.openCount.textContent = String(tabs.length);
 }
 
 let wordCount: number | null = null;

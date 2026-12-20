@@ -280,4 +280,3 @@ body.no-sidebar #sidebar { visibility: hidden; }
 .tree .implicit { display: flex; flex-wrap: wrap; gap: 2px 6px; padding: 2px 12px 6px; font-size: 11px; color: var(--faint); }
 .tree .implicit a { color: var(--accent); cursor: pointer; }
 .tree .implicit a:hover { text-decoration: underline; }
-#sidebar h4 .h4-right { display: inline-flex; align-items: center; gap: 4px; }
