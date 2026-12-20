@@ -483,3 +483,27 @@ body:not(.mac) ::-webkit-scrollbar-thumb { border-radius: 4px; border-right: cal
 .cmp-body .cm-merge-b .cm-changedLineGutter { background: var(--ok); }
 .cmp-body .cm-merge-a .cm-changedLineGutter { background: var(--del); }
 .cmp-body .cm-collapsedLines { background: var(--side); color: var(--muted); font: 11.5px var(--ui); padding: 4px 10px; cursor: pointer; }
+
+/* ===== CSV: màu từng cột (editor và bảng) ===== */
+:root { --csv0: #c2410c; --csv1: #0b66b0; --csv2: #3f7d20; --csv3: #8a3fc0; --csv4: #b45309; --csv5: #0f766e; --csv6: #c3245a; --csv7: #4b5563; }
+:root[data-theme="dark"] { --csv0: #ff8a4c; --csv1: #82c6f5; --csv2: #b5d88a; --csv3: #d4a6f2; --csv4: #f2cc7a; --csv5: #5eead4; --csv6: #ff86a5; --csv7: #cbd5e1; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --csv0: #ff8a4c; --csv1: #82c6f5; --csv2: #b5d88a; --csv3: #d4a6f2; --csv4: #f2cc7a; --csv5: #5eead4; --csv6: #ff86a5; --csv7: #cbd5e1; }
+}
+.cm-csv-c0 { color: var(--csv0); } .cm-csv-c1 { color: var(--csv1); } .cm-csv-c2 { color: var(--csv2); } .cm-csv-c3 { color: var(--csv3); }
+.cm-csv-c4 { color: var(--csv4); } .cm-csv-c5 { color: var(--csv5); } .cm-csv-c6 { color: var(--csv6); } .cm-csv-c7 { color: var(--csv7); }
+.cm-csv-sep { color: var(--faint); }
+.pv-csv { flex: 1; overflow: auto; min-height: 0; }
+.pv-csv[hidden] { display: none; }
+.pv-csv table { border-collapse: separate; border-spacing: 0; font: 12.5px var(--mono); min-width: 100%; }
+.pv-csv th, .pv-csv td { padding: 4px 10px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); white-space: pre; max-width: 420px; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+.pv-csv thead th { position: sticky; top: 0; z-index: 1; background: var(--side); font-weight: 650; cursor: pointer; user-select: none; }
+.pv-csv thead th:hover { background: var(--btn); }
+.pv-csv .rn { position: sticky; left: 0; background: var(--side); color: var(--faint); text-align: right; font-size: 11px; cursor: default; }
+.pv-csv thead .rn { z-index: 2; }
+.pv-csv tbody tr { cursor: pointer; }
+.pv-csv tbody tr:hover td { background: var(--accent-soft); }
+.pv-csv tbody tr:nth-child(even) td:not(.rn) { background-color: rgba(127, 127, 127, 0.04); }
+.pv-csv .c0 { color: var(--csv0); } .pv-csv .c1 { color: var(--csv1); } .pv-csv .c2 { color: var(--csv2); } .pv-csv .c3 { color: var(--csv3); }
+.pv-csv .c4 { color: var(--csv4); } .pv-csv .c5 { color: var(--csv5); } .pv-csv .c6 { color: var(--csv6); } .pv-csv .c7 { color: var(--csv7); }
+.pv-note { padding: 8px 12px; color: var(--muted); font-size: 12px; }

@@ -87,7 +87,7 @@
 ### Nhóm C (phần 1)
 - [x] So sánh 2 file (diff đặt cạnh nhau)
 - [x] Xem trước Markdown trực tiếp (kèm xem trước HTML)
-- [ ] Xem CSV dạng bảng, tô màu từng cột
+- [x] Xem CSV dạng bảng, tô màu từng cột
 
 ## v0.3 — Năng suất
 

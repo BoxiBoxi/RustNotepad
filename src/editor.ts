@@ -16,7 +16,10 @@ import {
   bracketMatching, foldGutter, foldKeymap, HighlightStyle, indentOnInput,
   LanguageDescription, syntaxHighlighting,
 } from "@codemirror/language";
-import { languages } from "@codemirror/language-data";
+import { languages as builtinLanguages } from "@codemirror/language-data";
+import { csvLanguages } from "./csv";
+
+const languages = [...builtinLanguages, ...csvLanguages];
 import { tags as t } from "@lezer/highlight";
 
 export const languageConf = new Compartment();

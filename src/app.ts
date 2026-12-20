@@ -22,6 +22,7 @@ import { bookmarkLines, clearBookmarks, countSelectionMatches } from "./decorati
 import { addCursorVertical, cursorsAtLineEnds, duplicate, gotoBookmark, insertLineAbove, joinLines, toggleBookmark } from "./editing";
 import { MenuItem, showContextMenu } from "./contextmenu";
 import { closeCompare, openCompare, type CompareSide } from "./compare";
+import { alignColumns, compactColumns, csvToJson, csvToMarkdown, delimiterFor } from "./csv";
 import { initPreview, isPreviewOn, previewKind, refreshPreview, schedulePreview, togglePreview } from "./preview";
 import { hooks } from "./hooks";
 import { initToolbar, refreshToolbar, ToolbarItem } from "./toolbar";
@@ -1002,6 +1003,35 @@ const encodeMenu = (): MenuItem[] =>
   tools("base64_encode", "base64_decode", "url_encode", "url_decode", "html_encode", "html_decode", "-", "md5", "sha1", "sha256");
 const jsonMenu = (): MenuItem[] => tools("json_format", "json_minify");
 
+// ---- CSV: căn cột (trên vùng chọn hoặc cả file), chuyển sang JSON / bảng Markdown (mở tab mới)
+function csvSource() {
+  const st = view.state;
+  const sel = st.selection.main;
+  const text = sel.empty ? st.doc.toString() : st.sliceDoc(sel.from, sel.to);
+  return { text, from: sel.empty ? 0 : sel.from, to: sel.empty ? st.doc.length : sel.to, delim: delimiterFor(active?.language ?? null, st.doc.toString()) };
+}
+function csvReplace(fn: (text: string, delim: string) => string) {
+  const s = csvSource();
+  const out = fn(s.text, s.delim);
+  if (out === s.text) return toast(t("Không có gì thay đổi"));
+  view.dispatch({ changes: { from: s.from, to: s.to, insert: out }, userEvent: "input.csv" });
+}
+function csvOpen(fn: (text: string, delim: string) => string, ext: string) {
+  const s = csvSource();
+  const base = (active?.name ?? "data").replace(/\.[^.]+$/, "");
+  const tab = addTab({ doc: fn(s.text, s.delim), name: `${base}.${ext}` });
+  void applyLanguage(tab, languageForFile(tab.name));
+}
+const csvMenu = (): MenuItem[] => [
+  { label: t("Căn thẳng cột"), run: () => csvReplace(alignColumns) },
+  { label: t("Bỏ căn cột (xoá khoảng trắng thừa)"), run: () => csvReplace(compactColumns) },
+  SEP,
+  { label: t("CSV → JSON (tab mới)"), run: () => csvOpen(csvToJson, "json") },
+  { label: t("CSV → bảng Markdown (tab mới)"), run: () => csvOpen(csvToMarkdown, "md") },
+  SEP,
+  { label: t("Xem dạng bảng"), checked: isPreviewOn(), run: runPreview },
+];
+
 const selectionMenu = (): MenuItem[] => {
   const st = view.state;
   return [
@@ -1034,6 +1064,7 @@ function editorContextMenu(x: number, y: number) {
     { label: t("Tiếng Việt"), submenu: vnMenu() },
     { label: t("Mã hoá"), submenu: encodeMenu() },
     { label: "JSON", submenu: jsonMenu() },
+    ...(isCsv() ? [{ label: "CSV", submenu: csvMenu() }] : []),
     { label: t("Trên vùng chọn"), submenu: selectionMenu() },
     SEP,
     cmd("find"), cmd("replace"),
@@ -1133,6 +1164,7 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
         { label: t("Tiếng Việt"), submenu: vnMenu() },
         { label: t("Mã hoá"), submenu: encodeMenu() },
         { label: "JSON", submenu: jsonMenu() },
+        { label: "CSV", submenu: csvMenu() },
         { label: t("Trên vùng chọn"), submenu: selectionMenu() },
         SEP, cmd("timestamp-convert"), cmd("insert-uuid"), cmd("insert-sequence"),
         SEP, cmd("settings"),
@@ -1368,7 +1400,11 @@ function compareWith() {
 }
 
 function runPreview() {
-  if (!togglePreview()) toast(t("Chỉ xem trước được file Markdown và HTML"));
+  if (!togglePreview()) toast(t("Chỉ xem trước được file Markdown, HTML và CSV"));
+}
+
+function isCsv() {
+  return previewKind(active?.path ?? null, active?.language ?? null) === "csv";
 }
 
 initPreview({
@@ -1509,7 +1545,8 @@ function renderStatus() {
   parts.push(grow);
   if (settings.wrap) parts.push(statusItem(t("Tự xuống dòng"), () => toggleSetting("wrap"), t("Tắt tự xuống dòng ({0}Z)", ALT)));
   if (previewKind(tb.path, tb.language)) {
-    const pv = statusItem(isPreviewOn() ? t("Đóng xem trước") : t("Xem trước"), runPreview, t("Xem trước Markdown / HTML"));
+    const pvLabel = previewKind(tb.path, tb.language) === "csv" ? t("Xem dạng bảng") : t("Xem trước");
+    const pv = statusItem(isPreviewOn() ? t("Đóng xem trước") : pvLabel, runPreview, t("Xem trước Markdown / HTML"));
     if (isPreviewOn()) pv.classList.add("on");
     parts.push(pv);
   }
