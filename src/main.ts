@@ -13,6 +13,22 @@ import { isWindows, listenEvent, onCloseRequested, onDropPaths } from "./platfor
 
 document.body.classList.add(isMac ? "mac" : isWindows ? "win" : "linux");
 document.documentElement.lang = lang;
+
+// thanh cuộn tự ẩn (Windows / Linux): đánh dấu khung đang cuộn để con trượt hiện ra, rồi mờ dần
+if (!isMac) {
+  const timers = new WeakMap<Element, number>();
+  document.addEventListener(
+    "scroll",
+    (e) => {
+      const el = e.target instanceof Element ? e.target : null;
+      if (!el) return;
+      el.classList.add("scrolling");
+      clearTimeout(timers.get(el));
+      timers.set(el, window.setTimeout(() => el.classList.remove("scrolling"), 900));
+    },
+    { capture: true, passive: true },
+  );
+}
 translateDom();
 if (isMac && lang !== "vi") void invokeMenuLanguage(lang);
 
