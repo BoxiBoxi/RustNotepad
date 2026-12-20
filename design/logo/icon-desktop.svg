@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="adp" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#FF8A3D"/>
+      <stop offset="1" stop-color="#DD4A08"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(-240.3 -244.6) scale(1.452)">
+    <!-- trang giấy -->
+    <path d="M318 196 H630 L770 336 V794 Q770 846 718 846 H318 Q266 846 266 794 V248 Q266 196 318 196 Z" fill="url(#adp)" stroke="#A83806" stroke-width="8" stroke-linejoin="round"/>
+    <!-- góc gấp -->
+    <path d="M630 196 V300 Q630 336 666 336 H770 Z" fill="#FFD6B5" stroke="#A83806" stroke-width="8" stroke-linejoin="round"/>
+    <!-- dòng chữ -->
+    <rect x="336" y="300" width="214" height="44" rx="22" fill="#FFFFFF" opacity="0.55"/>
+    <rect x="336" y="384" width="330" height="44" rx="22" fill="#FFFFFF" opacity="0.55"/>
+    <rect x="336" y="722" width="250" height="44" rx="22" fill="#FFFFFF" opacity="0.55"/>
+    <!-- dòng đang gõ (nét ngang của dấu +) -->
+    <rect x="330" y="532" width="376" height="66" rx="33" fill="#FFFFFF"/>
+    <!-- con trỏ chữ I (nét dọc của dấu +) -->
+    <g fill="#3A1205">
+      <rect x="486" y="448" width="62" height="234" rx="16"/>
+      <rect x="440" y="436" width="154" height="44" rx="22"/>
+      <rect x="440" y="650" width="154" height="44" rx="22"/>
+    </g>
+  </g>
+</svg>

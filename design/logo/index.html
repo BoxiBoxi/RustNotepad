@@ -60,7 +60,7 @@
 <body>
 <main>
   <h1>RustNotepad</h1>
-  <p class="sub">App icon · v1 · Trang giấy + con trỏ thành dấu "+" · Màu cam gỉ sét</p>
+  <p class="sub">App icon · v2 · macOS có khối nền, Windows/Linux không nền · Trang giấy + con trỏ thành dấu "+" · Màu cam gỉ sét</p>
 
   <section class="hero">
     <div id="master" class="master"></div>
@@ -93,6 +93,7 @@
   <h2>Tất cả kích thước</h2>
   <div class="tabs">
     <button id="tabMac" class="on" onclick="setVariant('mac')">macOS (có lề + bóng)</button>
+    <button id="tabDesk" onclick="setVariant('desktop')">Windows / Linux (không nền)</button>
     <button id="tabIos" onclick="setVariant('ios')">iOS (tràn viền)</button>
   </div>
   <div class="grid" id="grid"></div>
@@ -112,7 +113,38 @@ function squircle(cx, cy, r, n = 5, N = 240) {
 }
 
 // variant: 'ios' = full-bleed 1024 squircle; 'mac' = 824 body on 1024 canvas with shadow (macOS grid)
+// Windows / Linux: không có khối nền, chính trang giấy là hình icon (phủ gần hết khung, màu đậm)
+function desktopSVG(id = 'a') {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="${id}dp" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#FF8A3D"/>
+      <stop offset="1" stop-color="#DD4A08"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(-240.3 -244.6) scale(1.452)">
+    <!-- trang giấy -->
+    <path d="M318 196 H630 L770 336 V794 Q770 846 718 846 H318 Q266 846 266 794 V248 Q266 196 318 196 Z" fill="url(#${id}dp)" stroke="#A83806" stroke-width="8" stroke-linejoin="round"/>
+    <!-- góc gấp -->
+    <path d="M630 196 V300 Q630 336 666 336 H770 Z" fill="#FFD6B5" stroke="#A83806" stroke-width="8" stroke-linejoin="round"/>
+    <!-- dòng chữ -->
+    <rect x="336" y="300" width="214" height="44" rx="22" fill="#FFFFFF" opacity="0.55"/>
+    <rect x="336" y="384" width="330" height="44" rx="22" fill="#FFFFFF" opacity="0.55"/>
+    <rect x="336" y="722" width="250" height="44" rx="22" fill="#FFFFFF" opacity="0.55"/>
+    <!-- dòng đang gõ (nét ngang của dấu +) -->
+    <rect x="330" y="532" width="376" height="66" rx="33" fill="#FFFFFF"/>
+    <!-- con trỏ chữ I (nét dọc của dấu +) -->
+    <g fill="#3A1205">
+      <rect x="486" y="448" width="62" height="234" rx="16"/>
+      <rect x="440" y="436" width="154" height="44" rx="22"/>
+      <rect x="440" y="650" width="154" height="44" rx="22"/>
+    </g>
+  </g>
+</svg>`;
+}
+
 function iconSVG(variant = 'ios', id = 'a') {
+  if (variant === 'desktop') return desktopSVG(id);
   const mac = variant === 'mac';
   const R = mac ? 412 : 512;
   const shape = squircle(512, mac ? 500 : 512, R);
@@ -183,6 +215,9 @@ const SIZES = {
     [1024, 'App Store / 512@2x'], [512, '512@1x · 256@2x'], [256, '256@1x · 128@2x'],
     [128, '128@1x'], [64, '32@2x'], [32, '32@1x · 16@2x'], [16, '16@1x (Finder list)']
   ],
+  desktop: [
+    [256, 'Windows .ico / Linux'], [128, 'Linux'], [64, 'Taskbar 4K'], [48, 'Explorer'], [32, 'Taskbar'], [24, 'Taskbar 150%'], [16, 'Tiêu đề cửa sổ']
+  ],
   ios: [
     [1024, 'App Store'], [180, 'iPhone @3x'], [167, 'iPad Pro @2x'], [152, 'iPad @2x'],
     [120, 'iPhone @2x'], [87, 'Spotlight @3x'], [80, 'Spotlight @2x'], [76, 'iPad @1x'],
@@ -228,6 +263,7 @@ function setVariant(v) {
   variant = v;
   document.getElementById('tabMac').classList.toggle('on', v === 'mac');
   document.getElementById('tabIos').classList.toggle('on', v === 'ios');
+  document.getElementById('tabDesk').classList.toggle('on', v === 'desktop');
   renderGrid();
 }
 function renderGrid() {
@@ -258,9 +294,11 @@ function renderContext() {
   }
   for (const id of ['tinyDark', 'tinyLight']) {
     const row = document.getElementById(id);
-    for (const s of [128, 64, 32, 24, 16]) {
-      const t = document.createElement('div'); t.className = 't';
-      t.appendChild(el('mac', s)); t.append(s + 'px'); row.appendChild(t);
+    for (const v of ['mac', 'desktop']) {
+      for (const s of [128, 64, 32, 24, 16]) {
+        const t = document.createElement('div'); t.className = 't';
+        t.appendChild(el(v, s)); t.append((v === 'mac' ? 'macOS ' : 'Win ') + s + 'px'); row.appendChild(t);
+      }
     }
   }
 }
