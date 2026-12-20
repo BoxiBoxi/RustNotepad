@@ -77,19 +77,6 @@ export class FileTree {
       return;
     }
     const frag = document.createDocumentFragment();
-    if (this.implicit) {
-      const note = document.createElement("div");
-      note.className = "implicit";
-      const text = document.createElement("span");
-      text.textContent = "Thư mục của file đang mở";
-      const pin = document.createElement("a");
-      pin.textContent = "Mở làm thư mục";
-      pin.title = "Giữ thư mục này ở thanh bên kể cả khi chuyển sang file khác";
-      const path = this.root.path;
-      pin.onclick = () => this.onPin(path);
-      note.append(text, pin);
-      frag.append(note);
-    }
     this.renderNode(this.root, 0, frag);
     this.el.replaceChildren(frag);
   }
@@ -115,6 +102,18 @@ export class FileTree {
     label.className = "name";
     label.textContent = node.name;
     row.append(label);
+    if (depth === 0 && this.implicit) {
+      // đang hiện thư mục chứa file: nút ghim để giữ lại làm thư mục làm việc
+      const pin = document.createElement("button");
+      pin.className = "pin";
+      pin.title = "Ghim làm thư mục làm việc";
+      pin.append(icon("pin", 13, 2));
+      pin.onclick = (e) => {
+        e.stopPropagation();
+        this.onPin(node.path);
+      };
+      row.append(pin);
+    }
     row.onclick = async () => {
       if (!node.isDir) return this.onOpenFile(node.path);
       node.open = !node.open;
