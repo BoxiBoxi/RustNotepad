@@ -23,7 +23,7 @@ Viết bằng **Tauri 2** (lõi Rust) và **CodeMirror 6**. Gõ tiếng Việt (
 - Thao tác cho dev: nhân đôi dòng `⌘D`, xoá dòng, chuyển/sao chép dòng, nối dòng, thêm con trỏ dòng trên/dưới, comment, gợi ý từ trong văn bản, tự đóng ngoặc
 - **Bảng lệnh** `⌘⇧P` (gõ không dấu vẫn tìm ra lệnh có dấu), **Đi tới file** `⌘P`
 - Công cụ text chạy bằng Rust: sắp xếp dòng, xoá dòng trùng/trống, đổi kiểu chữ (camelCase, snake_case…), Base64, URL, JSON format/minify, chuẩn hoá Unicode NFC/NFD, bỏ dấu tiếng Việt, tạo slug
-- Thanh bên có cây thư mục và danh sách tab đang mở; thanh trạng thái hiện dòng/cột, số từ, bảng mã, kiểu xuống dòng, ngôn ngữ (bấm vào để đổi)
+- Thanh bên có cây thư mục và danh sách tab đang mở (chưa mở thư mục thì cây hiện thư mục chứa file đang mở, bấm "Mở làm thư mục" để giữ lại); thanh trạng thái hiện dòng/cột, số từ, bảng mã, kiểu xuống dòng, ngôn ngữ (bấm vào để đổi)
 - Giao diện sáng / tối theo hệ thống hoặc chọn tay, phóng to/thu nhỏ chữ
 - Menu macOS bằng tiếng Việt
 

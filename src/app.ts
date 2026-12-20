@@ -84,7 +84,22 @@ export const view = new EditorView({
   state: createState("", settings),
 });
 
-const tree = new FileTree(document.getElementById("tree")!, (p) => void openPath(p), () => void openFolderDialog());
+const tree = new FileTree(
+  document.getElementById("tree")!,
+  (p) => void openPath(p),
+  () => void openFolderDialog(),
+  (p) => void setFolder(p),
+);
+
+/** Chưa mở thư mục nào thì cây hiện thư mục chứa file đang mở (giống Sublime, BBEdit). */
+function syncTree() {
+  if (settings.folder || !active?.path) return;
+  const dir = dirname(active.path);
+  if (tree.rootPath !== dir || !tree.isImplicit) void tree.setRoot(dir, true);
+}
+
+/** Thư mục để liệt kê file cho "Đi tới file": thư mục đã mở, hoặc thư mục chứa file đang mở. */
+const browseRoot = () => settings.folder ?? tree.rootPath;
 
 // ---------------------------------------------------------------- helpers
 
@@ -162,6 +177,7 @@ function activateTab(tab: Tab) {
   const top = tab.scrollTop;
   requestAnimationFrame(() => (view.scrollDOM.scrollTop = top));
   tree.setActive(tab.path);
+  syncTree();
   view.focus();
   renderAll();
   scheduleWordCount();
@@ -275,6 +291,7 @@ async function saveAs(tab: Tab | null = active): Promise<boolean> {
   if (oldName !== tab.name) void applyLanguage(tab, languageForFile(tab.name) ?? languageByName(tab.language ?? ""));
   const ok = await save(tab);
   tree.setActive(active?.path ?? null);
+  syncTree();
   return ok;
 }
 
@@ -290,8 +307,8 @@ async function openFilesDialog() {
 export async function setFolder(path: string | null) {
   settings.folder = path;
   await tree.setRoot(path);
-  folderFilesCache = null;
   tree.setActive(active?.path ?? null);
+  syncTree();
   document.body.classList.toggle("no-sidebar", !settings.sidebar);
   scheduleSession();
 }
@@ -676,7 +693,7 @@ function languageMenu() {
   openPalette(items, "Chọn ngôn ngữ để tô màu cú pháp…", afterPalette);
 }
 
-let folderFilesCache: string[] | null = null;
+let folderFilesCache: { root: string; files: string[] } | null = null;
 
 async function listFolderFiles(root: string, limit = 3000): Promise<string[]> {
   const skip = new Set(["node_modules", "target", "dist", "build", ".git", ".next", ".venv", "__pycache__"]);
@@ -709,10 +726,10 @@ async function quickOpen() {
     seen.add(p);
     items.push({ category: "Gần đây", label: basename(p), hint: dirname(p), run: () => void openPath(p) });
   }
-  if (settings.folder) {
-    folderFilesCache ??= await listFolderFiles(settings.folder);
-    const root = settings.folder;
-    for (const p of folderFilesCache) {
+  const root = browseRoot();
+  if (root) {
+    if (folderFilesCache?.root !== root) folderFilesCache = { root, files: await listFolderFiles(root) };
+    for (const p of folderFilesCache.files) {
       if (seen.has(p)) continue;
       items.push({ label: basename(p), hint: dirname(p).slice(root.length).replace(/^[\\/]/, "") || "·", run: () => void openPath(p) });
     }
@@ -1231,6 +1248,7 @@ export async function restoreSession(): Promise<boolean> {
   }
   if (settings.folder && (await api.pathKind(settings.folder)) === "dir") await tree.setRoot(settings.folder);
   else settings.folder = null;
+  folderFilesCache = null;
   if (!tabs.length) return false;
   activateTab(tabs[Math.min(Math.max(0, s.active), tabs.length - 1)]);
   return true;
