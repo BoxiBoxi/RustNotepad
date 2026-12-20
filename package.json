@@ -8,7 +8,7 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
-    "icons": "tauri icon design/logo/icon-desktop.svg -o src-tauri/icons && tauri icon design/logo/icon-macos.svg -o .icons-mac && node -e \"require('fs').copyFileSync('.icons-mac/icon.icns','src-tauri/icons/icon.icns')\""
+    "icons": "tauri icon design/logo/v2/windows/RustNotepad-1024.png -o src-tauri/icons && node -e \"const f=require('fs');f.rmSync('src-tauri/icons/android',{recursive:true,force:true});f.rmSync('src-tauri/icons/ios',{recursive:true,force:true});f.copyFileSync('design/logo/v2/windows/RustNotepad.ico','src-tauri/icons/icon.ico');f.copyFileSync('design/logo/v2/mac/RustNotepad.icns','src-tauri/icons/icon.icns')\""
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.20.4",

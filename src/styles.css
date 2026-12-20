@@ -76,7 +76,7 @@ body.mac #titlebar {
 .tb-icons svg { width: 16px; height: 16px; }
 
 /* ---------- thân ---------- */
-#body { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 0; }
+#body { display: grid; grid-template-columns: var(--sidebar-w) 1fr; min-height: 0; background: var(--side); }
 body.no-sidebar #body { grid-template-columns: 0 1fr; }
 body.no-sidebar #sidebar { visibility: hidden; }
 
