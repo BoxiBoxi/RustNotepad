@@ -19,6 +19,8 @@ export interface PrefsValues {
   autocomplete: boolean;
   closeBrackets: boolean;
   autoReload: boolean;
+  vim: boolean;
+  minimap: boolean;
   sidebar: boolean;
   toolbar: boolean;
   menubar: boolean;
@@ -94,7 +96,7 @@ function row(label: string, control: Node, note?: string) {
   return h("div", { class: "pf-row" }, h("div", { class: "pf-label" }, label, ...(note ? [h("small", {}, note)] : [])), control);
 }
 
-function toggle(ctx: PrefsContext, key: "wrap" | "whitespace" | "autocomplete" | "closeBrackets" | "autoReload" | "sidebar" | "toolbar" | "menubar") {
+function toggle(ctx: PrefsContext, key: "wrap" | "whitespace" | "autocomplete" | "closeBrackets" | "autoReload" | "vim" | "minimap" | "sidebar" | "toolbar" | "menubar") {
   const input = h("input", { type: "checkbox", checked: ctx.values[key] }) as HTMLInputElement;
   input.addEventListener("change", () => {
     ctx.values[key] = input.checked;
@@ -189,6 +191,8 @@ function editorPage(ctx: PrefsContext) {
     row(t("Hiện ký tự ẩn"), toggle(ctx, "whitespace"), t("Dấu cách, tab, ký tự zero-width")),
     row(t("Tự gợi ý khi gõ"), toggle(ctx, "autocomplete"), t("Gợi ý từ có trong văn bản (Ctrl+Space để gọi tay)")),
     row(t("Tự đóng ngoặc, dấu nháy"), toggle(ctx, "closeBrackets")),
+    row("Minimap", toggle(ctx, "minimap"), t("Bản thu nhỏ của file ở mép phải, bấm để nhảy tới")),
+    row(t("Phím Vim"), toggle(ctx, "vim"), t("Chế độ thường / chèn / chọn như Vim")),
     row(t("Tự tải lại khi file đổi trên đĩa"), toggle(ctx, "autoReload"), t("Con trỏ ở cuối file thì luôn bám theo cuối, tiện xem log (tail -f)")),
   ];
 }

@@ -28,6 +28,7 @@ Viết bằng **Tauri 2** (lõi Rust) và **CodeMirror 6**. Gõ tiếng Việt (
 - **Công cụ cho dev**: kiểm tra JSON (nhảy tới chỗ lỗi), sắp key JSON, escape/unescape (JSON, JS/C, \uXXXX, regex, SQL), giải mã JWT, Base64URL, Hex, SHA-512, CRC32
 - **XML / YAML**: format và minify XML (báo dòng, cột lỗi), đổi JSON ↔ YAML
 - **Tự tải lại** khi file bị sửa bên ngoài (giữ con trỏ; con trỏ ở cuối thì bám theo cuối như `tail -f`), hỏi trước nếu tab đang sửa dở
+- **Minimap**, **phím Vim** (tuỳ chọn) và **chế độ Zen** (ẩn mọi thanh, Esc để thoát)
 - **Lọc và biến đổi dòng**: giữ/xoá dòng theo chữ hoặc /regex/, thêm tiền tố/hậu tố, bọc dòng, nối bằng / tách theo dấu phân cách, dòng → SQL IN (…) / mảng JSON, đếm dòng lặp, trích email / URL / IP / số
 - **Tính nhanh** biểu thức (`Ctrl/⌘+Shift+Y`), ô Σ tổng / trung bình các số đang chọn ở thanh trạng thái, đổi hệ số 10 ↔ 16 ↔ 2
 - **Mở rộng / thu hẹp vùng chọn** (`Shift+Alt+→ / ←`), gập / mở tất cả, đường kẻ thụt lề

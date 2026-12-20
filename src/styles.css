@@ -519,3 +519,17 @@ body:not(.mac) ::-webkit-scrollbar-thumb { border-radius: 4px; border-right: cal
 .ask-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 .ask-btns button { height: 28px; padding: 0 14px; border-radius: 6px; background: var(--btn); }
 .ask-btns .ask-ok { background: var(--accent); color: #fff; font-weight: 600; }
+
+/* ===== Chế độ Zen ===== */
+body.zen #menubar, body.zen #toolbar, body.zen #sidebar, body.zen #tabs, body.zen #status, body.zen #titlebar { display: none !important; }
+body.zen #body { grid-template-columns: 1fr; }
+body.zen #main { border: 0; border-radius: 0; grid-template-rows: 1fr auto; }
+body.zen .cm-content { max-width: 860px; margin: 0 auto; padding-top: 6vh; }
+body.zen .cm-gutters { display: none; }
+
+/* ===== Minimap ===== */
+.cm-minimap-gutter { border-left: 1px solid var(--line); }
+.cm-minimap-overlay { background: var(--accent-soft) !important; }
+/* thanh trạng thái của Vim */
+.cm-vim-panel { padding: 2px 10px; font: 12px var(--mono); background: var(--bar); color: var(--muted); border-top: 1px solid var(--line); }
+.cm-vim-panel input { background: transparent; color: var(--text); border: 0; outline: none; font: inherit; }

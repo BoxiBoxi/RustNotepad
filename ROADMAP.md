@@ -71,10 +71,10 @@
 - [x] Format, minify, kiểm tra lỗi JSON (nhảy tới chỗ lỗi, sắp key) / XML, đổi JSON ↔ YAML
 - [x] Tự tải lại khi file bị sửa ở ngoài, chế độ theo dõi log kiểu `tail -f`
 - [x] Hiện ký tự ẩn, phát hiện ký tự zero-width hoặc ký tự lạ
-- [ ] Tự đổi dark/light theo hệ thống (xong), chế độ Zen
+- [x] Tự đổi dark/light theo hệ thống, chế độ Zen
 - [x] Lệnh CLI `rnp file.txt` để mở từ terminal (macOS: alias `open -a`, xem README)
-- [ ] Phím tắt kiểu Vim (tuỳ chọn)
-- [ ] Tính toán nhanh: bôi đen biểu thức rồi bấm phím tắt để ra kết quả
+- [x] Phím tắt kiểu Vim (tuỳ chọn)
+- [x] Tính toán nhanh: bôi đen biểu thức rồi bấm phím tắt để ra kết quả
 
 ## v0.2 — Tiếng Việt và xem file
 
@@ -91,7 +91,7 @@
 
 ## v0.3 — Năng suất
 
-- [ ] Minimap
+- [x] Minimap
 - [x] Regex tester: tô sáng kết quả khớp ngay khi gõ (trong bảng Tìm, chế độ Regex)
 - [ ] Snippet
 - [x] Đánh dấu dòng (bookmark), Mark All

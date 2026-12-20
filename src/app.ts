@@ -11,6 +11,7 @@ import { foldAll, LanguageDescription, unfoldAll } from "@codemirror/language";
 import { api, ENCODINGS, isTauri, LineEnding, OpenedDoc } from "./api";
 import {
   autocompleteConf, autocompleteExtension, bracketsConf, bracketsExtension, createState, languageByName,
+  minimapConf, minimapExtension, vimConf, vimExtension,
   languageConf, languageForFile, languageList, loadLanguage, onEditorUpdate, whitespaceConf, whitespaceExtension,
   wrapConf, wrapExtension,
 } from "./editor";
@@ -73,6 +74,8 @@ export const settings = {
   closeBrackets: true,
   /** Tự tải lại tab khi file bị sửa bên ngoài */
   autoReload: true,
+  vim: false,
+  minimap: false,
   find: defaultFindSettings(),
   /** Thanh công cụ: mặc định bật trên Windows/Linux, tắt trên macOS */
   toolbar: !isMac,
@@ -193,6 +196,8 @@ function activateTab(tab: Tab) {
       whitespaceConf.reconfigure(whitespaceExtension(settings.whitespace)),
       autocompleteConf.reconfigure(autocompleteExtension(settings.autocomplete)),
       bracketsConf.reconfigure(bracketsExtension(settings.closeBrackets)),
+      vimConf.reconfigure(vimExtension(settings.vim)),
+      minimapConf.reconfigure(minimapExtension(settings.minimap)),
     ],
   });
   onTabSwitched();
@@ -920,6 +925,9 @@ const commands: Command[] = [
   { id: "hex-dec", title: t("Hex → Thập phân"), category: t("Đổi hệ số"), run: () => convertBase(16, 10) },
   { id: "dec-bin", title: t("Thập phân → Nhị phân"), category: t("Đổi hệ số"), run: () => convertBase(10, 2) },
   { id: "bin-dec", title: t("Nhị phân → Thập phân"), category: t("Đổi hệ số"), run: () => convertBase(2, 10) },
+  { id: "toggle-vim", title: t("Bật/tắt phím Vim"), category: t("Xem"), run: () => toggleSetting("vim") },
+  { id: "toggle-minimap", title: t("Bật/tắt minimap"), category: t("Xem"), run: () => toggleSetting("minimap") },
+  { id: "zen", title: t("Chế độ Zen (chỉ còn văn bản)"), category: t("Xem"), run: toggleZen },
   { id: "fold-all", title: t("Gập tất cả"), category: t("Xem"), hint: isMac ? "⌃⌥[" : "Ctrl+Alt+[", run: () => void foldAll(view) },
   { id: "unfold-all", title: t("Mở tất cả"), category: t("Xem"), hint: isMac ? "⌃⌥]" : "Ctrl+Alt+]", run: () => void unfoldAll(view) },
   { id: "expand-selection", title: t("Mở rộng vùng chọn"), category: t("Chọn"), hint: isMac ? "⌃⇧⌘→" : "Shift+Alt+→", run: () => void expandSelection(view) },
@@ -975,9 +983,10 @@ export function showPalette() {
   );
 }
 
-type Toggle = "wrap" | "whitespace" | "autocomplete" | "closeBrackets";
+type Toggle = "wrap" | "whitespace" | "autocomplete" | "closeBrackets" | "vim" | "minimap";
 const TOGGLE_LABEL: Record<Toggle, string> = {
   wrap: t("Tự xuống dòng"), whitespace: t("Hiện ký tự ẩn"), autocomplete: t("Tự gợi ý khi gõ"), closeBrackets: t("Tự đóng ngoặc"),
+  vim: t("Phím Vim"), minimap: "Minimap",
 };
 
 function toggleSetting(key: Toggle) {
@@ -987,9 +996,11 @@ function toggleSetting(key: Toggle) {
     whitespace: () => whitespaceConf.reconfigure(whitespaceExtension(settings.whitespace)),
     autocomplete: () => autocompleteConf.reconfigure(autocompleteExtension(settings.autocomplete)),
     closeBrackets: () => bracketsConf.reconfigure(bracketsExtension(settings.closeBrackets)),
+    vim: () => vimConf.reconfigure(vimExtension(settings.vim)),
+    minimap: () => minimapConf.reconfigure(minimapExtension(settings.minimap)),
   }[key]();
   view.dispatch({ effects: effect });
-  if (key === "autocomplete" || key === "closeBrackets") toast(`${TOGGLE_LABEL[key]}: ${settings[key] ? t("bật") : t("tắt")}`);
+  if (key === "autocomplete" || key === "closeBrackets" || key === "vim") toast(`${TOGGLE_LABEL[key]}: ${settings[key] ? t("bật") : t("tắt")}`);
   renderStatus();
   scheduleSession();
 }
@@ -1040,6 +1051,8 @@ const autoMenu = (): MenuItem[] => [
   cmd("complete"),
   { label: t("Tự gợi ý khi gõ"), checked: settings.autocomplete, run: () => toggleSetting("autocomplete") },
   { label: t("Tự đóng ngoặc, dấu nháy"), checked: settings.closeBrackets, run: () => toggleSetting("closeBrackets") },
+  { label: "Minimap", checked: settings.minimap, run: () => toggleSetting("minimap") },
+  { label: t("Phím Vim"), checked: settings.vim, run: () => toggleSetting("vim") },
 ];
 
 const eolMenu = (): MenuItem[] => [
@@ -1221,6 +1234,7 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
         cmd("next-tab"), cmd("prev-tab"), SEP,
         { label: t("Xem trước Markdown / HTML"), checked: isPreviewOn(), hint: `${MOD}${SHIFT}V`, run: runPreview },
         { label: t("Toàn màn hình"), hint: "F11", run: toggleFullscreen },
+        cmd("zen"),
         SEP,
         cmd("settings"),
       ],
@@ -1381,7 +1395,7 @@ function showPrefs(page?: string) {
       values,
       toolbarEntries: toolbarDefs().map((d) => ({ id: d.id, title: d.item.title, icon: d.item.icon })),
       changed: (key) => {
-        if (key === "wrap" || key === "whitespace" || key === "autocomplete" || key === "closeBrackets") {
+        if (key === "wrap" || key === "whitespace" || key === "autocomplete" || key === "closeBrackets" || key === "vim" || key === "minimap") {
           // toggleSetting đảo giá trị, nên đảo lại trước khi gọi
           settings[key] = !settings[key];
           toggleSetting(key);
@@ -1411,6 +1425,8 @@ function showPrefs(page?: string) {
             whitespaceConf.reconfigure(whitespaceExtension(settings.whitespace)),
             autocompleteConf.reconfigure(autocompleteExtension(settings.autocomplete)),
             bracketsConf.reconfigure(bracketsExtension(settings.closeBrackets)),
+            vimConf.reconfigure(vimExtension(settings.vim)),
+            minimapConf.reconfigure(minimapExtension(settings.minimap)),
           ],
         });
         view.requestMeasure();
@@ -1577,6 +1593,20 @@ function convertBase(from: number, to: number) {
   if (!changes.length) return toast(t("Hãy chọn một số hợp lệ"), "warn");
   view.dispatch({ changes, userEvent: "input.convert" });
 }
+
+/** Zen: ẩn mọi thanh, chỉ còn vùng soạn thảo ở giữa. Esc hoặc chạy lại lệnh để thoát. */
+function toggleZen() {
+  const on = document.body.classList.toggle("zen");
+  if (on) toast(t("Chế độ Zen. Nhấn Esc để thoát."));
+  view.requestMeasure();
+  view.focus();
+}
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && document.body.classList.contains("zen") && !document.querySelector("#palette:not([hidden]), #prefs, #ask, .ctxmenu")) {
+    // Vim dùng Esc để về chế độ thường: chỉ thoát Zen khi Vim đang tắt
+    if (!settings.vim) toggleZen();
+  }
+});
 
 function runPreview() {
   if (!togglePreview()) toast(t("Chỉ xem trước được file Markdown, HTML và CSV"));

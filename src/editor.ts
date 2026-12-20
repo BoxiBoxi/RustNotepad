@@ -19,6 +19,8 @@ import {
 import { languages as builtinLanguages } from "@codemirror/language-data";
 import { csvLanguages } from "./csv";
 import { indentationMarkers } from "@replit/codemirror-indentation-markers";
+import { vim } from "@replit/codemirror-vim";
+import { showMinimap } from "@replit/codemirror-minimap";
 
 const languages = [...builtinLanguages, ...csvLanguages];
 import { tags as t } from "@lezer/highlight";
@@ -28,12 +30,16 @@ export const wrapConf = new Compartment();
 export const whitespaceConf = new Compartment();
 export const autocompleteConf = new Compartment();
 export const bracketsConf = new Compartment();
+export const vimConf = new Compartment();
+export const minimapConf = new Compartment();
 
 export interface EditorOptions {
   wrap: boolean;
   whitespace: boolean;
   autocomplete: boolean;
   closeBrackets: boolean;
+  vim: boolean;
+  minimap: boolean;
 }
 
 /** Gợi ý từ có trong văn bản: tự bật khi đã gõ từ 3 ký tự, hoặc Ctrl+Space. */
@@ -46,6 +52,15 @@ function wordCompletion(ctx: CompletionContext) {
 export const autocompleteExtension = (on: boolean): Extension =>
   autocompletion({ activateOnTyping: on, icons: false, maxRenderedOptions: 50 });
 export const bracketsExtension = (on: boolean): Extension => (on ? closeBrackets() : []);
+export const vimExtension = (on: boolean): Extension => (on ? vim({ status: true }) : []);
+export const minimapExtension = (on: boolean): Extension =>
+  on
+    ? showMinimap.compute([], () => ({
+        create: () => ({ dom: Object.assign(document.createElement("div"), { className: "rnp-minimap" }) }),
+        displayText: "blocks",
+        showOverlay: "mouse-over",
+      }))
+    : [];
 
 let updateHandler: (u: ViewUpdate) => void = () => {};
 export function onEditorUpdate(fn: (u: ViewUpdate) => void) {
@@ -147,6 +162,8 @@ export function createState(doc: string, opts: EditorOptions): EditorState {
   return EditorState.create({
     doc,
     extensions: [
+      // Vim phải đứng đầu để bắt phím trước các keymap khác
+      vimConf.of(vimExtension(opts.vim)),
       lineNumbers(),
       highlightActiveLineGutter(),
       // hiện cả ký tự zero-width, khoảng trắng lạ (U+00A0, U+200B…)
@@ -169,6 +186,7 @@ export function createState(doc: string, opts: EditorOptions): EditorState {
       EditorState.languageData.of(() => [{ autocomplete: wordCompletion }]),
       autocompleteConf.of(autocompleteExtension(opts.autocomplete)),
       bracketsConf.of(bracketsExtension(opts.closeBrackets)),
+      minimapConf.of(minimapExtension(opts.minimap)),
       languageConf.of([]),
       wrapConf.of(opts.wrap ? EditorView.lineWrapping : []),
       whitespaceConf.of(opts.whitespace ? highlightWhitespace() : []),
