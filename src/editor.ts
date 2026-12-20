@@ -6,7 +6,11 @@ import {
   lineNumbers, rectangularSelection, ViewUpdate,
 } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
-import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
+import {
+  autocompletion, closeBrackets, closeBracketsKeymap, completeAnyWord, CompletionContext, completionKeymap,
+} from "@codemirror/autocomplete";
+import { editorDecorations } from "./decorations";
+import { editingKeys } from "./editing";
 import {
   bracketMatching, foldGutter, foldKeymap, HighlightStyle, indentOnInput,
   LanguageDescription, syntaxHighlighting,
@@ -17,6 +21,26 @@ import { tags as t } from "@lezer/highlight";
 export const languageConf = new Compartment();
 export const wrapConf = new Compartment();
 export const whitespaceConf = new Compartment();
+export const autocompleteConf = new Compartment();
+export const bracketsConf = new Compartment();
+
+export interface EditorOptions {
+  wrap: boolean;
+  whitespace: boolean;
+  autocomplete: boolean;
+  closeBrackets: boolean;
+}
+
+/** Gợi ý từ có trong văn bản: tự bật khi đã gõ từ 3 ký tự, hoặc Ctrl+Space. */
+function wordCompletion(ctx: CompletionContext) {
+  const w = ctx.matchBefore(/[\p{L}\p{N}_$]+/u);
+  if (!ctx.explicit && (!w || w.to - w.from < 3)) return null;
+  return completeAnyWord(ctx);
+}
+
+export const autocompleteExtension = (on: boolean): Extension =>
+  autocompletion({ activateOnTyping: on, icons: false, maxRenderedOptions: 50 });
+export const bracketsExtension = (on: boolean): Extension => (on ? closeBrackets() : []);
 
 let updateHandler: (u: ViewUpdate) => void = () => {};
 export function onEditorUpdate(fn: (u: ViewUpdate) => void) {
@@ -103,9 +127,18 @@ const theme = EditorView.theme({
   ".cm-highlightSpace": { backgroundImage: "radial-gradient(circle at 50% 55%, var(--faint) 12%, transparent 13%)" },
   ".cm-highlightTab": { backgroundImage: "none", position: "relative" },
   ".cm-specialChar": { color: "var(--del)" },
+  ".cm-markAll": { backgroundColor: "var(--markall)", borderRadius: "2px" },
+  ".cm-bookmark-gutter": { width: "14px" },
+  ".cm-bookmark-gutter .cm-gutterElement": { cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center" },
+  ".cm-bookmark": { width: "8px", height: "8px", borderRadius: "50%", backgroundColor: "var(--accent)" },
+  ".cm-tooltip.cm-tooltip-autocomplete": { padding: "3px", boxShadow: "var(--shadow)" },
+  ".cm-tooltip.cm-tooltip-autocomplete > ul": { fontFamily: "var(--mono)", fontSize: "12.5px", maxHeight: "16em" },
+  ".cm-tooltip.cm-tooltip-autocomplete > ul > li": { padding: "2px 8px", borderRadius: "4px" },
+  ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: "var(--accent)", color: "#fff" },
+  ".cm-completionMatchedText": { textDecoration: "none", fontWeight: "700" },
 });
 
-export function createState(doc: string, opts: { wrap: boolean; whitespace: boolean }): EditorState {
+export function createState(doc: string, opts: EditorOptions): EditorState {
   return EditorState.create({
     doc,
     extensions: [
@@ -124,9 +157,12 @@ export function createState(doc: string, opts: { wrap: boolean; whitespace: bool
       rectangularSelection(), // Alt + kéo chuột = chọn theo cột
       crosshairCursor(),
       highlightActiveLine(),
-      highlightSelectionMatches({ wholeWords: true }),
-      search({ top: true }),
-      keymap.of([...defaultKeymap, ...searchKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
+      editorDecorations,
+      editingKeys,
+      keymap.of([...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...historyKeymap, ...foldKeymap, indentWithTab]),
+      EditorState.languageData.of(() => [{ autocomplete: wordCompletion }]),
+      autocompleteConf.of(autocompleteExtension(opts.autocomplete)),
+      bracketsConf.of(bracketsExtension(opts.closeBrackets)),
       languageConf.of([]),
       wrapConf.of(opts.wrap ? EditorView.lineWrapping : []),
       whitespaceConf.of(opts.whitespace ? highlightWhitespace() : []),

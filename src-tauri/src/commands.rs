@@ -1,6 +1,6 @@
 //! Các lệnh giao diện gọi qua `invoke`.
 
-use crate::{document, session, text_tools, PendingFiles};
+use crate::{document, search, session, text_tools, PendingFiles};
 use tauri::{AppHandle, State};
 
 #[tauri::command]
@@ -59,4 +59,22 @@ pub fn take_pending_files(state: State<PendingFiles>) -> Vec<String> {
 #[tauri::command]
 pub fn transform_text(tool: String, text: String) -> Result<String, String> {
     text_tools::transform(&tool, &text)
+}
+
+#[tauri::command]
+pub async fn find_in_files(dir: String, options: search::SearchOptions) -> Result<search::SearchResult, String> {
+    tauri::async_runtime::spawn_blocking(move || search::find(&dir, &options))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn replace_in_files(
+    dir: String,
+    options: search::SearchOptions,
+    replacement: String,
+) -> Result<search::ReplaceResult, String> {
+    tauri::async_runtime::spawn_blocking(move || search::replace(&dir, &options, &replacement))
+        .await
+        .map_err(|e| e.to_string())?
 }

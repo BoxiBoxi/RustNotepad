@@ -1,7 +1,7 @@
 import "./styles.css";
 import { api } from "./api";
 import {
-  applySettings, ensureTab, isMac, MENU_COMMANDS, openDropped, openPath, restoreSession,
+  applySettings, closeFind, ensureTab, isFindOpen, isMac, MENU_COMMANDS, openDropped, openPath, restoreSession,
   runCommand, saveSessionNow, showPalette, toggleSidebar, view,
 } from "./app";
 import { isOpen as paletteOpen } from "./palette";
@@ -21,12 +21,26 @@ window.addEventListener(
     let id: string | null = null;
     if (e.ctrlKey && key === "tab") id = e.shiftKey ? "prev-tab" : "next-tab";
     else if (e.key === "F1") id = "palette";
+    else if (e.key === "F3" && !e.altKey) id = mod ? (e.shiftKey ? "find-selected-prev" : "find-selected") : e.shiftKey ? "find-prev" : "find-next";
+    else if (e.key === "F4" && !mod && !e.altKey) id = e.shiftKey ? "result-prev" : "result-next";
+    else if (e.key === "Escape" && isFindOpen() && !document.querySelector(".cm-tooltip-autocomplete, .ctxmenu, #palette:not([hidden])")) {
+      e.preventDefault();
+      closeFind();
+      return;
+    } else if (mod && e.altKey && !e.shiftKey && e.code === "KeyF") id = "replace";
     else if (mod && !e.altKey) {
       if (key === "n") id = "new";
       else if (key === "o") id = e.shiftKey ? "open-folder" : "open";
       else if (key === "s") id = e.shiftKey ? "save-as" : "save";
       else if (key === "w") id = "close-tab";
       else if (key === "p") id = e.shiftKey ? "palette" : "quick-open";
+      else if (key === "f") id = e.shiftKey ? "find-in-files" : "find";
+      else if (key === "h" && !isMac && !e.shiftKey) id = "replace";
+      else if (key === "m" && !isMac && !e.shiftKey) id = "mark";
+      else if (key === "g" && isMac) id = e.shiftKey ? "find-prev" : "find-next";
+      else if (key === "g" && !isMac && !e.shiftKey) id = "goto-line";
+      else if (key === "l" && isMac && !e.shiftKey) id = "goto-line";
+      else if (key === "e" && isMac && !e.shiftKey) id = "find-selected";
       else if (key === "b" && !e.shiftKey) id = "toggle-sidebar";
       else if (key === "=" || key === "+") id = "font-bigger";
       else if (key === "-") id = "font-smaller";

@@ -1,6 +1,6 @@
 // Dữ liệu giả khi chạy giao diện trong trình duyệt (không có Tauri).
 // Chỉ phục vụ xem thử giao diện; app thật dùng lệnh Rust.
-import type { DirEntry, OpenedDoc } from "./api";
+import type { DirEntry, OpenedDoc, SearchOptions, SearchResult } from "./api";
 
 const files = new Map<string, string>([
   ["/demo/src/main.rs", `use std::fs;
@@ -78,9 +78,34 @@ export const mockApi = {
   async takePendingFiles() {
     return [] as string[];
   },
+  async findInFiles(dir: string, o: SearchOptions): Promise<SearchResult> {
+    let src = o.regex ? o.query : o.query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (o.wholeWord) src = `\\b(?:${src})\\b`;
+    const re = new RegExp(src, "g" + (o.caseSensitive ? "" : "i") + (o.dotAll ? "s" : "") + "mu");
+    const files = [];
+    let total = 0;
+    for (const [path, text] of files_(dir)) {
+      const hits = [];
+      for (const [i, line] of text.split("\n").entries()) {
+        const ranges: [number, number][] = [...line.matchAll(re)].filter((m) => m[0]).map((m) => [m.index!, m.index! + m[0].length]);
+        if (ranges.length) hits.push({ line: i + 1, text: line, ranges });
+        total += ranges.length;
+      }
+      if (hits.length) files.push({ path, hits });
+    }
+    return { files, totalMatches: total, filesSearched: files_(dir).length, truncated: false };
+  },
+  async replaceInFiles() {
+    throw "Thay trong thư mục chỉ chạy trong app (cần lõi Rust)";
+  },
   async transformText(tool: string, text: string) {
     if (tool === "upper") return text.toUpperCase();
     if (tool === "lower") return text.toLowerCase();
     throw "Công cụ này chỉ chạy trong app (cần lõi Rust)";
   },
 };
+
+function files_(dir: string): [string, string][] {
+  const prefix = dir.replace(/\/$/, "") + "/";
+  return [...files].filter(([p]) => p.startsWith(prefix));
+}

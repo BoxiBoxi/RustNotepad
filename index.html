@@ -34,7 +34,91 @@
         </aside>
         <main id="main">
           <nav id="tabs"></nav>
-          <div id="editor"></div>
+          <div id="editor-wrap">
+            <div id="editor"></div>
+            <div id="find" hidden data-mode="find">
+              <div class="find-head">
+                <div class="find-tabs">
+                  <button data-mode="find">Tìm</button>
+                  <button data-mode="replace">Thay</button>
+                  <button data-mode="files">Trong thư mục</button>
+                  <button data-mode="mark">Đánh dấu</button>
+                </div>
+                <span id="find-status"></span>
+                <button class="x" data-act="close" title="Đóng (Esc)">×</button>
+              </div>
+              <div class="find-body">
+                <div class="find-fields">
+                  <label><span>Tìm</span><input id="find-q" list="find-history" spellcheck="false" autocomplete="off" placeholder="Từ cần tìm…" /></label>
+                  <label data-modes="replace files"><span>Thay bằng</span><input id="find-r" list="replace-history" spellcheck="false" autocomplete="off" placeholder="Để trống để xoá" /></label>
+                  <label data-modes="files"><span>Thư mục</span><span class="row"><input id="find-dir" spellcheck="false" autocomplete="off" /><button data-act="pick-dir" title="Chọn thư mục">…</button></span></label>
+                  <label data-modes="files"><span>Chỉ file</span><input id="find-include" spellcheck="false" autocomplete="off" placeholder="*.rs, *.ts, src/**  (trống = mọi file)" /></label>
+                  <label data-modes="files"><span>Bỏ qua</span><input id="find-exclude" spellcheck="false" autocomplete="off" placeholder="node_modules, target" /></label>
+                  <datalist id="find-history"></datalist>
+                  <datalist id="replace-history"></datalist>
+                </div>
+                <div class="find-buttons">
+                  <div data-modes="find replace">
+                    <button data-act="prev" title="Tìm ngược (⇧↵)">↑ Trước</button>
+                    <button data-act="next" class="primary" title="Tìm tiếp (↵)">Tìm tiếp ↓</button>
+                  </div>
+                  <div data-modes="find">
+                    <button data-act="count">Đếm</button>
+                    <button data-act="select-all" title="Chọn mọi kết quả thành nhiều con trỏ">Chọn hết</button>
+                  </div>
+                  <div data-modes="find">
+                    <button data-act="all-doc">Tìm hết trong file</button>
+                    <button data-act="all-tabs">Tìm hết trong các tab</button>
+                  </div>
+                  <div data-modes="replace">
+                    <button data-act="replace">Thay</button>
+                    <button data-act="replace-all" class="primary">Thay hết</button>
+                  </div>
+                  <div data-modes="replace">
+                    <button data-act="replace-tabs">Thay hết trong các tab</button>
+                  </div>
+                  <div data-modes="files">
+                    <button data-act="files-find" class="primary">Tìm hết</button>
+                    <button data-act="files-replace">Thay trong các file</button>
+                  </div>
+                  <div data-modes="mark">
+                    <button data-act="mark" class="primary">Đánh dấu hết</button>
+                    <button data-act="mark-clear">Xoá đánh dấu</button>
+                  </div>
+                  <div data-modes="mark">
+                    <button data-act="mark-copy">Copy đoạn đã đánh dấu</button>
+                  </div>
+                </div>
+              </div>
+              <div class="find-opts">
+                <label><input type="checkbox" id="o-case" /> Phân biệt hoa/thường</label>
+                <label><input type="checkbox" id="o-word" /> Khớp nguyên từ</label>
+                <label data-modes="find replace mark"><input type="checkbox" id="o-wrap" /> Quay vòng</label>
+                <label data-modes="find replace"><input type="checkbox" id="o-back" /> Tìm ngược</label>
+                <label data-modes="find replace mark"><input type="checkbox" id="o-sel" /> Trong vùng chọn</label>
+                <label data-modes="mark"><input type="checkbox" id="o-bookmark" checked /> Bookmark dòng</label>
+                <label data-modes="mark"><input type="checkbox" id="o-purge" checked /> Xoá dấu cũ trước</label>
+                <span class="grow"></span>
+                <span class="modes">
+                  <label title="Tìm đúng chuỗi đã gõ"><input type="radio" name="find-mode" value="normal" checked /> Thường</label>
+                  <label title="Hiểu \n \r \t \0 \xHH \uHHHH"><input type="radio" name="find-mode" value="extended" /> Mở rộng</label>
+                  <label title="Biểu thức chính quy"><input type="radio" name="find-mode" value="regex" /> Regex</label>
+                  <label class="dot"><input type="checkbox" id="o-dot" /> . khớp xuống dòng</label>
+                </span>
+                <label title="Bảng tìm mờ đi khi bạn quay lại gõ trong editor"><input type="checkbox" id="o-transp" /> Mờ khi rời</label>
+              </div>
+            </div>
+          </div>
+          <div id="results" hidden>
+            <div class="results-head">
+              <b id="results-title"></b>
+              <span id="results-summary"></span>
+              <span class="grow"></span>
+              <span class="hint">F4 / ⇧F4 để duyệt</span>
+              <button id="results-close" title="Đóng">×</button>
+            </div>
+            <div id="results-list"></div>
+          </div>
         </main>
       </div>
 

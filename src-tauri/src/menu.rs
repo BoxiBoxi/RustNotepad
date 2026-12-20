@@ -47,6 +47,19 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .select_all()
         .build()?;
 
+    let find = SubmenuBuilder::new(app, "Tìm")
+        .item(&item("find", "Tìm…", Some("CmdOrCtrl+F"))?)
+        .item(&item("replace", "Thay thế…", Some("CmdOrCtrl+Alt+F"))?)
+        .item(&item("find-in-files", "Tìm trong thư mục…", Some("CmdOrCtrl+Shift+F"))?)
+        .item(&item("mark", "Đánh dấu…", None)?)
+        .separator()
+        .item(&item("find-next", "Tìm tiếp", Some("CmdOrCtrl+G"))?)
+        .item(&item("find-prev", "Tìm ngược lại", Some("CmdOrCtrl+Shift+G"))?)
+        .item(&item("find-selected", "Tìm từ đang chọn", Some("CmdOrCtrl+E"))?)
+        .separator()
+        .item(&item("goto-line", "Đi tới dòng…", Some("CmdOrCtrl+L"))?)
+        .build()?;
+
     let view = SubmenuBuilder::new(app, "Xem")
         .item(&item("palette", "Bảng lệnh…", Some("CmdOrCtrl+Shift+P"))?)
         .item(&item("toggle-sidebar", "Ẩn/hiện thanh bên", Some("CmdOrCtrl+B"))?)
@@ -65,6 +78,6 @@ pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
         .build()?;
 
     MenuBuilder::new(app)
-        .items(&[&app_menu, &file, &edit, &view, &window])
+        .items(&[&app_menu, &file, &edit, &find, &view, &window])
         .build()
 }

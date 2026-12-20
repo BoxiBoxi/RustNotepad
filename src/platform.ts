@@ -80,3 +80,35 @@ export function dirname(path: string) {
   parts.pop();
   return parts.join(path.includes("\\") ? "\\" : "/");
 }
+
+export async function clipboardWrite(text: string) {
+  if (isTauri) {
+    const { writeText } = await import("@tauri-apps/plugin-clipboard-manager");
+    return writeText(text);
+  }
+  return navigator.clipboard.writeText(text);
+}
+
+export async function clipboardRead(): Promise<string> {
+  if (isTauri) {
+    const { readText } = await import("@tauri-apps/plugin-clipboard-manager");
+    return (await readText()) ?? "";
+  }
+  return navigator.clipboard.readText();
+}
+
+export async function openUrl(url: string) {
+  if (isTauri) {
+    const { openUrl } = await import("@tauri-apps/plugin-opener");
+    return openUrl(url);
+  }
+  window.open(url, "_blank");
+}
+
+export async function revealInFolder(path: string) {
+  if (!isTauri) return;
+  const { revealItemInDir } = await import("@tauri-apps/plugin-opener");
+  return revealItemInDir(path);
+}
+
+export const isAbsolutePath = (p: string) => /^(\/|[A-Za-z]:[\\/]|\\\\)/.test(p);

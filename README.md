@@ -15,7 +15,12 @@ Viết bằng **Tauri 2** (lõi Rust) và **CodeMirror 6**. Gõ tiếng Việt (
 - Lưu file an toàn (ghi file tạm rồi đổi tên, giữ quyền file và symlink)
 - **Khôi phục phiên**: tắt app vẫn giữ tab và nội dung chưa lưu
 - Tô màu cú pháp cho khoảng 100 ngôn ngữ, thu gọn code, multi-cursor (`⌘D`), chọn theo cột (Alt + kéo chuột)
-- Tìm / thay (regex, hoa thường, cả từ), đi tới dòng, đánh dấu mọi chỗ trùng với từ đang chọn
+- **Tìm kiếm kiểu Notepad++** (`⌘F`): các tab Tìm / Thay / Trong thư mục / Đánh dấu; khớp hoa thường, nguyên từ, quay vòng, tìm ngược, trong vùng chọn; chế độ Thường / Mở rộng (`\n \t \xHH`) / Regex (có `. khớp xuống dòng`, `$1` khi thay); đếm, chọn hết thành multi-cursor, tìm hết trong file hoặc mọi tab, lịch sử tìm, bảng mờ khi rời
+- **Tìm / thay trong thư mục** chạy bằng Rust (bỏ qua file nhị phân và theo `.gitignore`, giữ nguyên bảng mã khi thay); kết quả nhóm theo file, bấm để nhảy tới, `F4` để duyệt
+- **Đánh dấu (Mark)** mọi chỗ khớp và bookmark dòng; copy / xoá / chỉ giữ các dòng có bookmark
+- **Tô sáng khi bôi đen**: mọi chỗ trùng với vùng chọn được tô, thanh trạng thái báo số chỗ trùng
+- **Menu chuột phải** giống Notepad++: Chèn, Sao chép vào clipboard, Thụt lề, Đổi kiểu chữ, Thao tác dòng, Comment, Tự gợi ý, Chuyển xuống dòng, Khoảng trắng, Tiếng Việt, Mã hoá, JSON, Trên vùng chọn (mở file/URL, tìm Google), Bookmark
+- Thao tác cho dev: nhân đôi dòng `⌘D`, xoá dòng, chuyển/sao chép dòng, nối dòng, thêm con trỏ dòng trên/dưới, comment, gợi ý từ trong văn bản, tự đóng ngoặc
 - **Bảng lệnh** `⌘⇧P` (gõ không dấu vẫn tìm ra lệnh có dấu), **Đi tới file** `⌘P`
 - Công cụ text chạy bằng Rust: sắp xếp dòng, xoá dòng trùng/trống, đổi kiểu chữ (camelCase, snake_case…), Base64, URL, JSON format/minify, chuẩn hoá Unicode NFC/NFD, bỏ dấu tiếng Việt, tạo slug
 - Thanh bên có cây thư mục và danh sách tab đang mở; thanh trạng thái hiện dòng/cột, số từ, bảng mã, kiểu xuống dòng, ngôn ngữ (bấm vào để đổi)
@@ -36,9 +41,27 @@ Trên Windows/Linux thay `⌘` bằng `Ctrl`.
 | `⌘S` / `⌘⇧S` | Lưu / lưu thành |
 | `⌘W` | Đóng tab |
 | `Ctrl+Tab`, `⌘1`…`⌘9` | Chuyển tab |
-| `⌘F` | Tìm / thay |
-| `⌘⌥G` | Đi tới dòng |
-| `⌘D` | Chọn thêm chỗ trùng tiếp theo (multi-cursor) |
+| `⌘F` / `⌘⌥F` (Win: `Ctrl+H`) | Tìm / thay |
+| `⌘⇧F` | Tìm / thay trong thư mục |
+| `⌘G` `⌘⇧G` (Win: `F3` `Shift+F3`) | Tìm tiếp / tìm ngược |
+| `⌘E` (Win: `Ctrl+F3`) | Tìm từ đang chọn |
+| `F4` / `⇧F4` | Kết quả tìm tiếp / trước |
+| `⌘L` (Win: `Ctrl+G`) | Đi tới dòng |
+| `⌘D` | Nhân đôi dòng / vùng chọn |
+| `⌘⇧D` / `⌘⇧L` | Chọn thêm chỗ trùng tiếp theo / chọn mọi chỗ trùng |
+| `⌘⌥↑` `⌘⌥↓` | Thêm con trỏ dòng trên / dưới |
+| `⇧⌥I` | Con trỏ ở cuối mỗi dòng đã chọn |
+| `⌘⇧K` | Xoá dòng |
+| `⌥↑` `⌥↓` (Win thêm `Ctrl+Shift+↑↓`) | Chuyển dòng lên / xuống |
+| `⇧⌥↑` `⇧⌥↓` | Sao chép dòng lên / xuống |
+| `⌘J` | Nối dòng |
+| `⌘↵` / `⌘⇧↵` | Chèn dòng trống bên dưới / bên trên |
+| `⌘/` / `⇧⌥A` | Comment dòng / khối |
+| `⌘⇧U` / `⌘U` | CHỮ HOA / chữ thường |
+| `⌃U` `⌃⇧U` (Win: `Alt+U` `Alt+Shift+U`) | Viết Hoa Đầu Từ |
+| `⌃⌥U` (Win: `Ctrl+Alt+U`) | Viết hoa đầu câu |
+| `⌘F2` / `F2` / `⇧F2` | Bật/tắt bookmark / tới bookmark sau / trước |
+| `Ctrl+Space` | Gợi ý từ |
 | `⌘B` | Ẩn/hiện thanh bên |
 | `⌥Z` | Tự xuống dòng |
 | `⌘+` / `⌘-` / `⌘0` | Cỡ chữ |

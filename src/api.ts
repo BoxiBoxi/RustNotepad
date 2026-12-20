@@ -35,9 +35,48 @@ const tauriApi = {
   saveSession: (data: string) => invoke<void>("save_session", { data }),
   takePendingFiles: () => invoke<string[]>("take_pending_files"),
   transformText: (tool: string, text: string) => invoke<string>("transform_text", { tool, text }),
+  findInFiles: (dir: string, options: SearchOptions) => invoke<SearchResult>("find_in_files", { dir, options }),
+  replaceInFiles: (dir: string, options: SearchOptions, replacement: string) =>
+    invoke<ReplaceResult>("replace_in_files", { dir, options, replacement }),
 };
 
 export const api: typeof tauriApi = isTauri ? tauriApi : (mockApi as unknown as typeof tauriApi);
+
+export interface SearchOptions {
+  query: string;
+  regex: boolean;
+  caseSensitive: boolean;
+  wholeWord: boolean;
+  dotAll: boolean;
+  include: string;
+  exclude: string;
+}
+
+export interface LineHit {
+  line: number;
+  text: string;
+  /** vị trí khớp trong text (chỉ số chuỗi JS) */
+  ranges: [number, number][];
+}
+
+export interface FileHit {
+  path: string;
+  hits: LineHit[];
+}
+
+export interface SearchResult {
+  files: FileHit[];
+  totalMatches: number;
+  filesSearched: number;
+  truncated: boolean;
+}
+
+export interface ReplaceResult {
+  filesChanged: number;
+  replacements: number;
+  changedPaths: string[];
+  skipped: string[];
+}
 
 export const ENCODINGS: [label: string, title: string][] = [
   ["UTF-8", "UTF-8"],

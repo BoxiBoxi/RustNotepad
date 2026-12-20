@@ -57,7 +57,7 @@
 - [x] Chuyển kiểu xuống dòng CRLF / LF
 - [x] Syntax highlight và code folding cho các ngôn ngữ phổ biến
 - [x] Find / Replace (regex, phân biệt hoa thường, cả từ)
-- [ ] **Find in Files** (tìm trong thư mục)
+- [x] **Find in Files** (tìm / thay trong thư mục, lọc theo đuôi file, bỏ qua .gitignore)
 - [x] **Khôi phục phiên**: tắt app vẫn giữ tab chưa lưu (tự lưu định kỳ)
 - [x] Multi-cursor, chọn theo cột (Alt+kéo chuột)
 - [x] Thanh trạng thái: dòng/cột, encoding, kiểu xuống dòng, ngôn ngữ, số từ
@@ -66,8 +66,8 @@
 - [x] Command palette (Cmd+Shift+P), Go to file (Cmd+P)
 - [x] Công cụ dòng: sắp xếp, xoá dòng trùng, xoá dòng trống, trim, đảo thứ tự
 - [x] Đổi kiểu chữ: UPPER, lower, Title, camelCase, snake_case, kebab-case
-- [ ] Encode/decode: ~~Base64, URL~~ (xong), còn HTML entities, JWT decode
-- [ ] Hash (MD5, SHA-1, SHA-256), ~~tạo UUID~~ (xong), đổi timestamp
+- [ ] Encode/decode: ~~Base64, URL, HTML entities~~ (xong), còn JWT decode
+- [x] Hash (MD5, SHA-1, SHA-256), tạo UUID, đổi Unix timestamp ↔ ngày giờ
 - [ ] Format, minify, kiểm tra lỗi ~~JSON~~ (xong) / XML / YAML
 - [ ] Tự tải lại khi file bị sửa ở ngoài, chế độ theo dõi log kiểu `tail -f`
 - [x] Hiện ký tự ẩn, phát hiện ký tự zero-width hoặc ký tự lạ
@@ -92,10 +92,10 @@
 ## v0.3 — Năng suất
 
 - [ ] Minimap
-- [ ] Regex tester: tô sáng kết quả khớp ngay khi gõ
+- [x] Regex tester: tô sáng kết quả khớp ngay khi gõ (trong bảng Tìm, chế độ Regex)
 - [ ] Snippet
-- [ ] Đánh dấu dòng (bookmark), Mark All
-- [ ] Column Editor: chèn dãy số tăng dần theo cột
+- [x] Đánh dấu dòng (bookmark), Mark All
+- [ ] Column Editor: ~~chèn dãy số 1, 2, 3 theo con trỏ~~ (xong), còn bước nhảy, số có định dạng
 
 ## Để sau
 

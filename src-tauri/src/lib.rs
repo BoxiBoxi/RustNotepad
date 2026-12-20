@@ -3,6 +3,7 @@
 mod commands;
 mod document;
 mod menu;
+mod search;
 mod session;
 mod text_tools;
 
@@ -26,6 +27,8 @@ fn files_from_args() -> Vec<String> {
 pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
         .manage(PendingFiles(Mutex::new(files_from_args())))
         .setup(|app| {
             let menu = menu::build(app.handle())?;
@@ -50,6 +53,8 @@ pub fn run() {
             commands::save_session,
             commands::take_pending_files,
             commands::transform_text,
+            commands::find_in_files,
+            commands::replace_in_files,
         ])
         .build(tauri::generate_context!())
         .expect("không khởi động được RustNotepad");
