@@ -72,6 +72,22 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, 
   return e;
 }
 
+/** Gom các dòng cài đặt liền nhau vào một khối (macOS: một khối bo góc; Windows: mỗi dòng một thẻ). */
+function groupRows(nodes: Node[]): Node[] {
+  const out: Node[] = [];
+  let group: HTMLElement | null = null;
+  for (const n of nodes) {
+    if (n instanceof HTMLElement && n.classList.contains("pf-row")) {
+      if (!group) out.push((group = h("div", { class: "pf-group" })));
+      group.append(n);
+    } else {
+      group = null;
+      out.push(n);
+    }
+  }
+  return out;
+}
+
 function row(label: string, control: Node, note?: string) {
   return h("div", { class: "pf-row" }, h("div", { class: "pf-label" }, label, ...(note ? [h("small", {}, note)] : [])), control);
 }
@@ -223,7 +239,7 @@ export function openPrefs(ctx: PrefsContext, page = "general") {
   const show = (id: string) => {
     nav.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.p === id));
     const def = PAGES.find(([p]) => p === id) ?? PAGES[0];
-    body.replaceChildren(h("h3", {}, def[1]), ...def[2](ctx));
+    body.replaceChildren(h("h3", {}, def[1]), ...groupRows(def[2](ctx)));
   };
   for (const [id, label] of PAGES) {
     const b = h("button", {}, label);
