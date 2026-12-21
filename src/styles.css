@@ -286,7 +286,7 @@ body.no-sidebar #sidebar { visibility: hidden; }
 .tree .row:hover .pin { display: inline-flex; }
 .tree .row .pin:hover { background: var(--accent-soft); color: var(--accent); }
 
-/* icon Lucide */
+/* icon Phosphor */
 .icon { display: inline-flex; align-items: center; justify-content: center; }
 .chev .ic { transition: transform 0.12s ease; }
 .chev.open .ic { transform: rotate(90deg); }
@@ -357,6 +357,17 @@ body.no-toolbar #toolbar { display: none; }
 .pf-ic { display: inline-flex; color: var(--p); }
 body.mac #titlebar { flex: none; }
 
+/* macOS: thanh công cụ gọn nằm trên hàng tiêu đề (app.ts chuyển #toolbar vào #titlebar) */
+/* tiêu đề luôn ở giữa cửa sổ như app Mac; chừa chỗ hai bên cho thanh công cụ và nút bên phải */
+body.mac #titlebar { position: relative; }
+body.mac #titlebar .title { position: absolute; left: 50%; transform: translateX(-50%); max-width: calc(100% - 700px); }
+body.mac #titlebar .tb-icons { margin-left: auto; }
+body.mac.no-toolbar #titlebar .title { max-width: calc(100% - 220px); }
+body.mac #titlebar #toolbar { height: auto; padding: 0; background: none; gap: 2px; flex: none; }
+body.mac #titlebar .tb-btn { height: 26px; min-width: 30px; color: var(--muted); }
+body.mac #titlebar .tb-btn:hover { color: var(--text); }
+body.mac #titlebar .tb-btn.active, body.mac #titlebar .tb-btn.on { color: var(--accent); }
+body.mac #titlebar .tb-sep { height: 16px; margin: 0 4px; background: transparent; }
 /* ===== Kiểu riêng theo hệ điều hành ===== */
 
 /* Windows (Fluent): mỗi dòng cài đặt là một thẻ, tiêu đề trang to */

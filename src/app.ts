@@ -77,8 +77,8 @@ export const settings = {
   vim: false,
   minimap: false,
   find: defaultFindSettings(),
-  /** Thanh công cụ: mặc định bật trên Windows/Linux, tắt trên macOS */
-  toolbar: !isMac,
+  /** Thanh công cụ: bật mặc định. Trên macOS là bản gọn nằm trên hàng tiêu đề. */
+  toolbar: true,
   menubar: true,
   toolbarHidden: [] as string[],
   accent: null as string | null,
@@ -1341,6 +1341,7 @@ function toolbarDefs(): ToolbarDef[] {
   const m = (id: string, icon: ToolbarDef["item"]["icon"], title: string, menu: () => MenuItem[], group = false): ToolbarDef => ({
     id, group, item: { icon, title, menu },
   });
+  if (isMac) return macToolbarDefs(b, m);
   return [
     b("new", "filePlus", "new"),
     b("open", "folderOpen", "open"),
@@ -1368,7 +1369,38 @@ function toolbarDefs(): ToolbarDef[] {
     m("json", "braces", "JSON", jsonMenu),
     { id: "compare", group: true, item: { icon: "diff", title: t("So sánh với…"), run: compareWith } },
     { id: "preview", item: { icon: "eye", title: t("Xem trước Markdown / HTML"), hint: `${MOD}${SHIFT}V`, run: runPreview, active: () => isPreviewOn() } },
-    b("palette", "command", "palette", true),
+    b("palette", "palette", "palette", true),
+  ];
+}
+
+/**
+ * Thanh công cụ gọn cho macOS, nằm trên hàng tiêu đề: chỉ việc hay dùng.
+ * Mọi lệnh khác đã có ở thanh menu hệ thống và bảng lệnh (nút ⌘ bên phải hàng tiêu đề);
+ * các nhóm công cụ văn bản gom vào một nút "Công cụ".
+ */
+function macToolbarDefs(
+  b: (id: string, icon: ToolbarDef["item"]["icon"], cmdId: string, group?: boolean) => ToolbarDef,
+  m: (id: string, icon: ToolbarDef["item"]["icon"], title: string, menu: () => MenuItem[], group?: boolean) => ToolbarDef,
+): ToolbarDef[] {
+  return [
+    b("new", "filePlus", "new"),
+    b("open", "folderOpen", "open"),
+    b("save", "save", "save"),
+    b("find", "search", "find", true),
+    { id: "wrap", group: true, item: { icon: "wrap", title: t("Tự xuống dòng"), hint: `${ALT}Z`, run: () => toggleSetting("wrap"), active: () => settings.wrap } },
+    { id: "preview", item: { icon: "eye", title: t("Xem trước Markdown / HTML"), hint: `${MOD}${SHIFT}V`, run: runPreview, active: () => isPreviewOn() } },
+    m("tools", "tools", t("Công cụ"), () => [
+      { label: t("Đổi kiểu chữ"), submenu: caseMenu() },
+      { label: t("Thao tác dòng"), submenu: lineMenu() },
+      { label: t("Khoảng trắng"), submenu: whitespaceMenu() },
+      { label: t("Chèn"), submenu: insertMenu() },
+      { label: t("Tiếng Việt"), submenu: vnMenu() },
+      { label: t("Mã hoá"), submenu: encodeMenu() },
+      { label: "JSON", submenu: jsonMenu() },
+      SEP,
+      cmd("comment"),
+      { label: t("So sánh với…"), run: compareWith },
+    ], true),
   ];
 }
 
@@ -1651,6 +1683,11 @@ function chromeMenu(): MenuItem[] {
 
 let chromeMenuBound = false;
 export function initChrome() {
+  // macOS: thanh công cụ gọn nằm bên trái hàng tiêu đề, cạnh nút đèn giao thông
+  if (isMac) {
+    const bar = document.getElementById("titlebar")!;
+    bar.insertBefore(document.getElementById("toolbar")!, document.getElementById("win-title"));
+  }
   buildToolbar();
   if (chromeMenuBound) return;
   chromeMenuBound = true;

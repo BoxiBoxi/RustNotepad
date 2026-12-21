@@ -87,6 +87,9 @@ for (const id of ["btn-open-folder", "btn-open-file"]) document.getElementById(i
 for (const id of ["results-close"]) document.getElementById(id)!.innerHTML = iconSvg("x", 14, 2);
 document.querySelector("#find .x")!.innerHTML = iconSvg("x", 14, 2);
 if (!isMac) initMenubar(document.getElementById("menubar")!, menubarMenus);
+// icon hàng tiêu đề (macOS) lấy cùng bộ Phosphor với phần còn lại
+document.getElementById("btn-sidebar")!.innerHTML = iconSvg("sidebar", 16);
+document.getElementById("btn-palette")!.innerHTML = iconSvg("command", 16);
 document.getElementById("btn-palette")!.onclick = showPalette;
 document.getElementById("btn-sidebar")!.onclick = toggleSidebar;
 document.getElementById("btn-open-folder")!.onclick = () => runCommand("open-folder");
