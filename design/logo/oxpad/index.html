@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>oxpad: so sánh hướng logo</title>
+<style>
+  body{margin:0;font:14px -apple-system,system-ui,sans-serif;background:#f2f2f4;color:#1d1d1f}
+  h1{font-size:20px;margin:24px 32px 4px}
+  p.note{margin:0 32px 16px;color:#6e6e73}
+  .row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:0 32px 32px}
+  .card{background:#fff;border-radius:14px;padding:16px}
+  .card h2{font-size:15px;margin:0 0 10px}
+  .big{width:100%;max-width:256px;display:block;margin:0 auto}
+  .sizes{display:flex;align-items:flex-end;gap:14px;margin-top:12px;padding:12px;border-radius:10px}
+  .light{background:#e8e8ec}.dark{background:#1e1e20}
+  .sizes span{font-size:11px;color:#8e8e93;margin-left:auto}
+</style></head><body>
+<h1>oxpad: các hướng logo</h1>
+<p class="note">Mỗi hướng ở cỡ lớn, rồi 64 / 32 / 16 px trên nền sáng và nền tối (kiểu Dock, Finder, thanh tab).</p>
+<div class="row">
+  <div class="card"><h2>A: O cạnh con trỏ</h2><img class="big" src="concept-a.svg"></div>
+  <div class="card"><h2>B: ox kèm con trỏ</h2><img class="big" src="concept-b.svg"></div>
+  <div class="card"><h2>C: vòng O, con trỏ bên trong</h2><img class="big" src="concept-c.svg"></div>
+  <div class="card"><h2>D: ox không con trỏ</h2><img class="big" src="concept-d.svg"></div>
+</div>
+<div class="row" id="small"></div>
+<script>
+for (const k of ['a','b','c','d']) {
+  const card = document.createElement('div'); card.className = 'card';
+  for (const bg of ['light','dark']) {
+    const s = document.createElement('div'); s.className = 'sizes ' + bg;
+    for (const n of [64,32,16]) { const i = new Image(n,n); i.src = `concept-${k}.svg`; s.append(i); }
+    const t = document.createElement('span'); t.textContent = '64 · 32 · 16'; s.append(t);
+    card.append(s);
+  }
+  document.getElementById('small').append(card);
+}
+</script>
+</body></html>

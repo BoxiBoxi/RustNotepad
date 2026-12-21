@@ -5,7 +5,7 @@
   <stop offset="0" stop-color="#2c2c31"/><stop offset="1" stop-color="#050506"/></linearGradient>
 <linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="420">
   <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="glyph" gradientUnits="userSpaceOnUse" x1="430" y1="360" x2="600" y2="820">
+<linearGradient id="glyph" gradientUnits="userSpaceOnUse" x1="380" y1="330" x2="640" y2="730">
   <stop offset="0" stop-color="#ffd2a6"/><stop offset="1" stop-color="#ff6a1a"/></linearGradient>
 <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
   <stop offset="0" stop-color="#8c8c93"/><stop offset=".5" stop-color="#5d5d64"/><stop offset="1" stop-color="#3a3a40"/></linearGradient>
@@ -19,7 +19,7 @@
 <rect x="0" y="0" width="1024" height="1024" fill="url(#glowp)" clip-path="url(#pg)"/>
 <path d="M260 64H640L874 298V850A110 110 0 0 1 764 960H260A110 110 0 0 1 150 850V174A110 110 0 0 1 260 64Z" fill="none" stroke="url(#rim)" stroke-width="5"/>
 <path d="M640 64V218A80 80 0 0 0 720 298H874Z" fill="url(#back)" stroke="url(#back)" stroke-width="10" stroke-linejoin="round"/>
-<g fill="url(#glyph)">
-<rect x="312" y="350" width="320" height="92" rx="46"/>
-<rect x="426" y="350" width="92" height="420" rx="46"/>
-<rect x="668" y="340" width="42" height="440" rx="21"/></g></svg>
+<!-- chữ "ox" của oxpad, cùng hình với icon Mac, thu 0.85 cho vừa tờ giấy, đặt dưới góc gấp -->
+<g fill="none" stroke="url(#glyph)" stroke-width="84" stroke-linecap="round" transform="translate(512 560) scale(.85) translate(-512 -530)">
+<circle cx="380" cy="530" r="124"/>
+<path d="M611 406L771 654M771 406L611 654"/></g></svg>

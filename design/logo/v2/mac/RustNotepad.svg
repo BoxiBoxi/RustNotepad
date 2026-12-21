@@ -1,25 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024"><defs>
-<linearGradient id="back" gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="960">
-  <stop offset="0" stop-color="#4a4a4f"/><stop offset="1" stop-color="#1c1c1f"/></linearGradient>
-<linearGradient id="front" gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="960">
-  <stop offset="0" stop-color="#2c2c31"/><stop offset="1" stop-color="#050506"/></linearGradient>
-<linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="420">
-  <stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<linearGradient id="glyph" gradientUnits="userSpaceOnUse" x1="430" y1="360" x2="600" y2="820">
+<!-- Icon Mac của oxpad: chữ "ox" trên khối vuông bo góc 824px giữa khung 1024 theo lưới icon
+     của Apple (lề 100px), để macOS 26+ không đặt icon vào tấm nền xám.
+     Góc gấp gợi tờ giấy: tờ giấy + "ox" = oxpad. -->
+<linearGradient id="body" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="924">
+  <stop offset="0" stop-color="#34343a"/><stop offset="1" stop-color="#0a0a0c"/></linearGradient>
+<linearGradient id="rim" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="420">
+  <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="glyph" gradientUnits="userSpaceOnUse" x1="380" y1="330" x2="640" y2="730">
   <stop offset="0" stop-color="#ffd2a6"/><stop offset="1" stop-color="#ff6a1a"/></linearGradient>
-<linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
-  <stop offset="0" stop-color="#8c8c93"/><stop offset=".5" stop-color="#5d5d64"/><stop offset="1" stop-color="#3a3a40"/></linearGradient>
-<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="512" cy="590" r="330">
-  <stop offset="0" stop-color="#ff6a1a" stop-opacity=".34"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
-<radialGradient id="glowp" gradientUnits="userSpaceOnUse" cx="512" cy="560" r="330">
-  <stop offset="0" stop-color="#ff6a1a" stop-opacity=".34"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
-</defs><g transform="translate(92 92) scale(0.82)">
-<path d="M260 64H640L874 298V850A110 110 0 0 1 764 960H260A110 110 0 0 1 150 850V174A110 110 0 0 1 260 64Z" fill="url(#front)"/>
-<clipPath id="pg"><path d="M260 64H640L874 298V850A110 110 0 0 1 764 960H260A110 110 0 0 1 150 850V174A110 110 0 0 1 260 64Z"/></clipPath>
-<rect x="0" y="0" width="1024" height="1024" fill="url(#glowp)" clip-path="url(#pg)"/>
-<path d="M260 64H640L874 298V850A110 110 0 0 1 764 960H260A110 110 0 0 1 150 850V174A110 110 0 0 1 260 64Z" fill="none" stroke="url(#rim)" stroke-width="5"/>
-<path d="M640 64V218A80 80 0 0 0 720 298H874Z" fill="url(#back)" stroke="url(#back)" stroke-width="10" stroke-linejoin="round"/>
-<g fill="url(#glyph)">
-<rect x="312" y="350" width="320" height="92" rx="46"/>
-<rect x="426" y="350" width="92" height="420" rx="46"/>
-<rect x="668" y="340" width="42" height="440" rx="21"/></g></g></svg>
+<radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="512" cy="540" r="380">
+  <stop offset="0" stop-color="#ff6a1a" stop-opacity=".38"/><stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/></radialGradient>
+<linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="740" y1="100" x2="924" y2="284">
+  <stop offset="0" stop-color="#5a5a61"/><stop offset="1" stop-color="#2e2e33"/></linearGradient>
+<!-- color-interpolation-filters sRGB: lọc trong linearRGB 8-bit làm nền tối bị sọc -->
+<filter id="shadow" x="-10%" y="-10%" width="120%" height="125%" color-interpolation-filters="sRGB">
+  <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000" flood-opacity=".35"/></filter>
+<clipPath id="sq"><rect x="100" y="100" width="824" height="824" rx="185"/></clipPath>
+</defs>
+<!-- bóng đổ tách riêng khỏi nền để chuyển màu nền không bị sọc -->
+<rect x="100" y="100" width="824" height="824" rx="185" fill="#000" filter="url(#shadow)"/>
+<rect x="100" y="100" width="824" height="824" rx="185" fill="url(#body)"/>
+<g clip-path="url(#sq)">
+  <rect x="100" y="100" width="824" height="824" fill="url(#glow)"/>
+  <path d="M760 100H924V264Z" fill="#000" fill-opacity=".28"/>
+  <path d="M760 100V214A50 50 0 0 0 810 264H924Z" fill="url(#fold)"/>
+</g>
+<rect x="102" y="102" width="820" height="820" rx="183" fill="none" stroke="url(#rim)" stroke-width="4"/>
+<!-- chữ "ox": o và x cao bằng nhau (364–696), lề trái/phải ~115px -->
+<g fill="none" stroke="url(#glyph)" stroke-width="84" stroke-linecap="round">
+  <circle cx="380" cy="530" r="124"/>
+  <path d="M611 406L771 654M771 406L611 654"/>
+</g></svg>
