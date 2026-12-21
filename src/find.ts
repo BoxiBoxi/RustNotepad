@@ -543,6 +543,71 @@ export async function copyMarked() {
   ctx.toast(t("Đã copy {0} đoạn đã đánh dấu", parts.length));
 }
 
+// ---------------------------------------------------------------- vị trí, kéo thả
+
+/** Vị trí người dùng đã kéo tới (tính từ góc trên trái vùng editor); null = nằm giữa. */
+let dragged: { left: number; top: number } | null = null;
+const MARGIN = 8;
+
+/** Đặt bảng tìm vào vị trí: giữa vùng editor, hoặc chỗ đã kéo tới; luôn nằm gọn trong vùng editor. */
+function placePanel() {
+  if (panel.hidden) return;
+  const wrap = panel.offsetParent as HTMLElement | null;
+  if (!wrap) return;
+  const W = wrap.clientWidth;
+  const H = wrap.clientHeight;
+  const w = panel.offsetWidth;
+  const h = panel.offsetHeight;
+  const want = dragged ?? { left: (W - w) / 2, top: MARGIN };
+  const left = Math.max(MARGIN, Math.min(want.left, W - w - MARGIN));
+  const top = Math.max(MARGIN, Math.min(want.top, H - Math.min(h, 40) - MARGIN));
+  panel.style.left = `${Math.round(left)}px`;
+  panel.style.top = `${Math.round(top)}px`;
+}
+
+function initPanelPosition() {
+  const head = panel.querySelector<HTMLElement>(".find-head")!;
+  head.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || (e.target as HTMLElement).closest("button, input, select, a")) return;
+    e.preventDefault();
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const from = { left: panel.offsetLeft, top: panel.offsetTop };
+    head.setPointerCapture(e.pointerId);
+    panel.classList.add("dragging");
+    const move = (ev: PointerEvent) => {
+      dragged = { left: from.left + ev.clientX - startX, top: from.top + ev.clientY - startY };
+      placePanel();
+    };
+    const up = () => {
+      head.removeEventListener("pointermove", move);
+      panel.classList.remove("dragging");
+      // lưu đúng vị trí đang hiển thị (đã bị giới hạn trong vùng editor)
+      dragged = { left: panel.offsetLeft, top: panel.offsetTop };
+    };
+    head.addEventListener("pointermove", move);
+    head.addEventListener("pointerup", up, { once: true });
+    head.addEventListener("pointercancel", up, { once: true });
+  });
+  // nhấp đúp thanh tiêu đề: về giữa
+  head.addEventListener("dblclick", (e) => {
+    if ((e.target as HTMLElement).closest("button, input, select, a")) return;
+    dragged = null;
+    placePanel();
+  });
+  // đổi cỡ cửa sổ, đóng/mở sidebar, xem trước, đổi chế độ tìm: giữ bảng trong vùng editor
+  const ro = new ResizeObserver(() => placePanel());
+  ro.observe(panel);
+  if (panel.parentElement) ro.observe(panel.parentElement);
+  // focus hay cuộn tới kết quả có thể làm trình duyệt cuộn khung overflow:hidden chứa bảng,
+  // đẩy cả bảng lệch đi: luôn đưa các khung đó về 0
+  for (const box of [panel.parentElement, document.getElementById("main")]) {
+    box?.addEventListener("scroll", () => {
+      if (box.scrollLeft || box.scrollTop) box.scrollTo(0, 0);
+    });
+  }
+}
+
 // ---------------------------------------------------------------- mở / đóng
 
 export function openFind(m: FindMode = "find") {
@@ -559,7 +624,8 @@ export function openFind(m: FindMode = "find") {
   }
   incAnchor = sel.from;
   setMode(m);
-  q.focus();
+  placePanel();
+  q.focus({ preventScroll: true });
   q.select();
 }
 
@@ -587,6 +653,7 @@ export function findSelected(forward = true) {
   if (panel.hidden) {
     panel.hidden = false;
     setMode(mode === "files" ? "find" : mode);
+    placePanel();
   }
   findNext(forward);
 }
@@ -721,6 +788,7 @@ export function closeResults() {
 
 export function initFind(c: FindContext) {
   ctx = c;
+  initPanelPosition();
   const s = c.settings;
   chk.case.checked = s.caseSensitive;
   chk.word.checked = s.wholeWord;

@@ -199,13 +199,16 @@ body.no-sidebar #sidebar { visibility: hidden; }
 
 /* ---------- bảng tìm ---------- */
 #find {
-  position: absolute; top: 8px; right: 18px; z-index: 20; width: min(640px, calc(100% - 36px));
+  /* left / top do find.ts tính: mở ra nằm giữa, kéo được bằng thanh tiêu đề */
+  position: absolute; top: 8px; left: 18px; z-index: 20; width: min(640px, calc(100% - 16px));
   background: var(--pop); border: 1px solid var(--pop-b); border-radius: 10px; box-shadow: var(--shadow);
   font-size: 12.5px; transition: opacity 0.15s;
 }
 #find.transp:not(:focus-within) { opacity: 0.55; }
 #find.transp:not(:focus-within):hover { opacity: 1; }
-.find-head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 0 8px; }
+.find-head { display: flex; align-items: center; gap: 8px; padding: 6px 6px 0 8px; cursor: grab; user-select: none; touch-action: none; }
+#find.dragging .find-head { cursor: grabbing; }
+#find.dragging { transition: none; }
 .find-tabs { display: flex; gap: 2px; }
 .find-tabs button { padding: 4px 10px; border-radius: 6px; color: var(--muted); }
 .find-tabs button:hover { background: var(--btn); color: var(--text); }
