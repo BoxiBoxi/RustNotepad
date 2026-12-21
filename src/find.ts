@@ -481,7 +481,7 @@ async function findInFiles() {
       hits: f.hits,
     }));
     const summary = t("{0} kết quả trong {1} file · đã tìm {2} file · {3} ms{4}", res.totalMatches, res.files.length, res.filesSearched, ms, res.truncated ? t(" · đã dừng ở giới hạn") : "");
-    showResults(`"${q.value}" trong ${root}`, groups, summary);
+    showResults(t("\"{0}\" trong {1}", q.value, root), groups, summary);
     setStatus(res.totalMatches ? t("{0} kết quả trong {1} file", res.totalMatches, res.files.length) : t("Không tìm thấy"), res.totalMatches ? "ok" : "warn");
   } catch (e) {
     setStatus(translateError(String(e)), "error");

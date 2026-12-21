@@ -493,6 +493,7 @@ const EN: Record<string, string> = {
   "Đang tìm…": "Searching…",
   " · đã dừng ở giới hạn": " · stopped at the limit",
   "{0} kết quả trong {1} file · đã tìm {2} file · {3} ms{4}": "{0} results in {1} files · searched {2} files · {3} ms{4}",
+  "\"{0}\" trong {1}": "\"{0}\" in {1}",
   "{0} kết quả trong {1} file": "{0} results in {1} files",
   "Thay mọi chỗ khớp \"{0}\" bằng \"{1}\" trong các file của:\n{2}\n\nThao tác ghi thẳng vào file và không hoàn tác được.": "Replace every match of \"{0}\" with \"{1}\" in the files of:\n{2}\n\nThis writes directly to the files and cannot be undone.",
   "Thay trong các file": "Replace in files",

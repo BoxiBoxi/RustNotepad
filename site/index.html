@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oxpad – Notepad++ Alternative for Mac, Linux &amp; Windows</title>
+  <meta name="description" content="Notepad++ for Mac and Linux? Oxpad is a free, lightweight editor with Notepad++-style Find in Files, regex replace, bookmarks and encoding tools.">
+  <link rel="canonical" href="https://oxpad.app/">
+  <link rel="alternate" hreflang="en" href="https://oxpad.app/">
+  <link rel="alternate" hreflang="vi" href="https://oxpad.app/vi/">
+  <link rel="alternate" hreflang="x-default" href="https://oxpad.app/">
+  <meta name="theme-color" content="#ea580c">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Oxpad">
+  <meta property="og:url" content="https://oxpad.app/">
+  <meta property="og:title" content="Oxpad – the Notepad++-style text editor for Mac">
+  <meta property="og:description" content="Free, lightweight editor for macOS with Find in Files, regex replace, bookmarks and encoding tools.">
+  <meta property="og:image" content="https://oxpad.app/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="750">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="vi_VN">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" as="image" href="/assets/hero-light-1280.webp" imagesrcset="/assets/hero-light-1280.webp 1280w, /assets/hero-light-2560.webp 2560w" imagesizes="(min-width: 1200px) 1160px, 94vw" media="(prefers-color-scheme: light)">
+  <link rel="stylesheet" href="/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Oxpad",
+        "url": "https://oxpad.app/",
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "Text editor",
+        "operatingSystem": "macOS, Windows, Linux",
+        "description": "A free, lightweight Notepad++-style text editor for Mac, Windows and Linux.",
+        "image": "https://oxpad.app/assets/og-image.jpg",
+        "screenshot": "https://oxpad.app/assets/find-in-files-1280.webp",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "inLanguage": ["en", "vi"]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is there a Notepad++ for Mac?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Notepad++ is built on the Windows API and only runs on Windows; there is no official macOS version. On a Mac you can run it through a compatibility layer such as Wine, or use a native editor with a similar workflow, such as Oxpad." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there a Notepad++ for Linux?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Not natively. The Linux packages you may find (for example the Snap) run the Windows version through Wine. Oxpad is a native Linux build with the same Notepad++-style search, bookmarks and encoding tools." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Oxpad free?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Oxpad is free to download and use, with no account, ads or tracking." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Oxpad made by the Notepad++ team?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Oxpad is an independent project written from scratch in Rust (Tauri) and CodeMirror. It borrows ideas from the Notepad++ workflow but contains no Notepad++ code and is not affiliated with it." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can Oxpad open files with legacy encodings?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. Oxpad detects the encoding when it opens a file (BOM, UTF-8, then a statistical guess), keeps the encoding, BOM and line endings when saving, and lets you reopen or save with another encoding such as UTF-16, Windows-1252 or Windows-1258." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/assets/icon-128.png" alt="" width="30" height="30">Oxpad</a>
+    <nav aria-label="Main">
+      <a href="/notepad-plus-plus-for-mac/">Mac</a>
+      <a href="/notepad-plus-plus-for-linux/">Linux</a>
+      <a href="/#features">Features</a>
+      <a href="/#faq">FAQ</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="lang" href="/vi/" hreflang="vi" lang="vi"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#DA251D"/><polygon fill="#FFDD00" points="15,4.4 16.35,8.55 20.71,8.55 17.18,11.11 18.53,15.25 15,12.69 11.47,15.25 12.82,11.11 9.29,8.55 13.65,8.55"/></svg><span class="lang-name">Tiếng Việt</span></a>
+      <a class="nav-dl" href="/#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Free · macOS, Windows, Linux</span>
+      <h1>The <em>Notepad++</em>-style text editor for Mac</h1>
+      <p class="lead">Notepad++ never came to macOS. Oxpad brings the workflow you know: Find in Files, regex replace, Mark, bookmarks, encoding tools. It's a fast, native-feeling app that stays out of your way.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.528V3a1 1 0 0 1 1-1h0"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/></svg>Download for Mac</a>
+        <a class="btn btn-ghost" href="#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>Windows &amp; Linux</a>
+      </div>
+      <p class="platforms">No account. No ads. No tracking.</p>
+
+      <div class="shot">
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="/assets/hero-dark-1280.webp 1280w, /assets/hero-dark-2560.webp 2560w" sizes="(min-width: 1200px) 1160px, 94vw">
+          <img src="/assets/hero-light-1280.webp" srcset="/assets/hero-light-1280.webp 1280w, /assets/hero-light-2560.webp 2560w" sizes="(min-width: 1200px) 1160px, 94vw" width="1280" height="800" alt="Oxpad text editor on macOS with a folder tree, tabs and Rust syntax highlighting" fetchpriority="high">
+        </picture>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="section-head center" style="text-align:center">
+        <h2>Looking for Notepad++ on Mac or Linux?</h2>
+        <p>Notepad++ is built on the Windows API, so there's no official macOS or Linux version. Running it through Wine feels foreign, and most alternatives are either heavy IDEs or stripped-down notepads. Oxpad gives you one editor, with the same shortcuts and the same session, on every machine you use.</p>
+      </div>
+      <div class="why">
+        <div>
+          <div class="ico" aria-hidden="true">⌘</div>
+          <h3>Feels at home on macOS</h3>
+          <p>Native menus, <kbd>⌘</kbd> shortcuts, Finder integration, light and dark mode. Typing with Telex, VNI and other input methods works properly because the editor uses the system WebKit.</p>
+        </div>
+        <div>
+          <div class="ico" aria-hidden="true">⌕</div>
+          <h3>The search panel you miss</h3>
+          <p>Find, Replace, In folder and Mark tabs, with Normal, Extended (<code>\n \t \xHH</code>) and Regex modes. Count, find all, and replace across every open tab.</p>
+        </div>
+        <div>
+          <div class="ico" aria-hidden="true">⚡</div>
+          <h3>Light and fast</h3>
+          <p>A Rust core and the system WebView instead of a bundled browser. It opens quickly, restores your session and never loses unsaved text.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Everything you used Notepad++ for</h2>
+        <p>…and a few things it needed plugins for.</p>
+      </div>
+
+      <div class="feature">
+        <div>
+          <div class="tag">Find in Files</div>
+          <h3>Search a whole folder in milliseconds</h3>
+          <p>A Rust search engine looks through your project, skips binary files and respects <code>.gitignore</code>. Results are grouped by file; click one to jump there, or press <kbd>F4</kbd> to step through them.</p>
+          <ul>
+            <li>Include and exclude filters (<code>*.rs, src/**</code>)</li>
+            <li>Replace in files that keeps each file's encoding</li>
+            <li>Match case, whole word, regex with <code>$1</code> groups</li>
+          </ul>
+        </div>
+        <div class="shot">
+          <img src="/assets/find-in-files-1280.webp" srcset="/assets/find-in-files-1280.webp 1280w, /assets/find-in-files-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="Find in Files panel in Oxpad with results grouped by file">
+        </div>
+      </div>
+
+      <div class="feature flip">
+        <div>
+          <div class="tag">Find &amp; Replace</div>
+          <h3>Notepad++-style search modes</h3>
+          <p>The same options you rely on, in a panel that fades when you click back into the text.</p>
+          <ul>
+            <li>Normal, Extended and Regex, including <em>. matches newline</em></li>
+            <li>Wrap around, backward, in selection</li>
+            <li>Mark every match, bookmark lines, then copy, delete or keep only bookmarked lines</li>
+          </ul>
+        </div>
+        <div class="shot">
+          <img src="/assets/replace-1280.webp" srcset="/assets/replace-1280.webp 1280w, /assets/replace-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="Replace panel in Oxpad, dark theme, with Normal, Extended and Regex modes">
+        </div>
+      </div>
+
+      <div class="feature">
+        <div>
+          <div class="tag">Command palette</div>
+          <h3>Every tool is one shortcut away</h3>
+          <p>Press <kbd>⌘⇧P</kbd> and type. Change case, sort lines, remove duplicates, format JSON, Base64, URL encode, hashes and more, all without leaving the keyboard. <kbd>⌘P</kbd> jumps to any file.</p>
+        </div>
+        <div class="shot">
+          <img src="/assets/palette-1280.webp" srcset="/assets/palette-1280.webp 1280w, /assets/palette-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="Oxpad command palette listing case conversion commands">
+        </div>
+      </div>
+
+      <div class="feature flip">
+        <div>
+          <div class="tag">CSV / TSV</div>
+          <h3>Rainbow columns and a real table view</h3>
+          <p>Each column gets its own color. Open the table view for sticky headers, click-to-sort and click-a-row-to-jump. Align columns, or convert to JSON or a Markdown table.</p>
+        </div>
+        <div class="shot">
+          <img src="/assets/csv-table-1280.webp" srcset="/assets/csv-table-1280.webp 1280w, /assets/csv-table-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="CSV file in Oxpad with colored columns and a sortable table view">
+        </div>
+      </div>
+
+      <div class="feature">
+        <div>
+          <div class="tag">Preview</div>
+          <h3>Markdown and HTML, side by side</h3>
+          <p><kbd>⌘⇧V</kbd> splits the window and updates as you type. Markdown scrolls with the editor. HTML runs in a sandboxed frame with JavaScript off by default.</p>
+        </div>
+        <div class="shot">
+          <img src="/assets/markdown-preview-1280.webp" srcset="/assets/markdown-preview-1280.webp 1280w, /assets/markdown-preview-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="Markdown file with live preview next to the editor in Oxpad">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>And the small things that add up</h2>
+      </div>
+      <div class="grid">
+        <div><h3>Encodings done right</h3><p>Auto-detects on open, keeps encoding, BOM and line endings on save. UTF-16, Windows-1252, Windows-1258 and more.</p></div>
+        <div><h3>Session restore</h3><p>Quit any time. Tabs and unsaved text are there when you come back.</p></div>
+        <div><h3>Multi-cursor &amp; column select</h3><p><kbd>⌘D</kbd>, select all matches, or Option-drag for a column.</p></div>
+        <div><h3>Line operations</h3><p>Duplicate, move, join, sort, dedupe, filter lines by text or regex, add prefix or suffix.</p></div>
+        <div><h3>Compare files</h3><p>Side-by-side diff with in-line highlights. Compare with the saved version, another tab or a file.</p></div>
+        <div><h3>Developer tools</h3><p>JSON validate, format and sort keys. XML/YAML, JWT decode, escape and unescape, Hex, SHA-512, CRC32.</p></div>
+        <div><h3>Auto-reload</h3><p>Files changed on disk reload in place. Cursor at the end? It follows like <code>tail -f</code>.</p></div>
+        <div><h3>Syntax for ~100 languages</h3><p>Highlighting, folding, indent guides, minimap and bracket matching.</p></div>
+        <div><h3>Vim keys &amp; Zen mode</h3><p>Optional Vim bindings, plus a distraction-free mode that hides everything but your text.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Oxpad vs Notepad++</h2>
+        <p>Same habits, now on every desktop.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Feature</th><th>Notepad++</th><th class="us">Oxpad</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Runs natively on macOS</td><td class="no">No</td><td class="us yes">Yes</td></tr>
+            <tr><td>Windows</td><td class="yes">Yes</td><td class="us yes">Yes</td></tr>
+            <tr><td>Linux</td><td class="no">Wine only</td><td class="us yes">Yes</td></tr>
+            <tr><td>Find / Replace / In folder / Mark</td><td class="yes">Yes</td><td class="us yes">Yes</td></tr>
+            <tr><td>Normal, Extended and Regex modes</td><td class="yes">Yes</td><td class="us yes">Yes</td></tr>
+            <tr><td>Bookmarks and bookmarked-line actions</td><td class="yes">Yes</td><td class="us yes">Yes</td></tr>
+            <tr><td>Encoding detection and conversion</td><td class="yes">Yes</td><td class="us yes">Yes</td></tr>
+            <tr><td>Session restore with unsaved changes</td><td class="yes">Yes</td><td class="us yes">Yes</td></tr>
+            <tr><td>Command palette</td><td class="no">No</td><td class="us yes">Yes</td></tr>
+            <tr><td>CSV table view</td><td class="no">Plugin</td><td class="us yes">Built in</td></tr>
+            <tr><td>Markdown / HTML live preview</td><td class="no">Plugin</td><td class="us yes">Built in</td></tr>
+            <tr><td>File compare</td><td class="no">Plugin</td><td class="us yes">Built in</td></tr>
+            <tr><td>Plugin ecosystem</td><td class="yes">Large</td><td class="us no">Not yet</td></tr>
+            <tr><td>Price</td><td>Free</td><td class="us">Free</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Notepad++ is a great editor and has years of plugins behind it. Oxpad is for people who want that workflow on a Mac, or on every machine they use.</p>
+    </div>
+  </section>
+
+  <section id="faq" class="alt">
+    <div class="wrap faq">
+      <h2 class="center" style="text-align:center">Frequently asked questions</h2>
+      <details open>
+        <summary>Is there a Notepad++ for Mac?</summary>
+        <p>No. Notepad++ is built on the Windows API and only runs on Windows; there is no official macOS version. On a Mac you can run it through a compatibility layer such as Wine, or use a native editor with a similar workflow, such as Oxpad.</p>
+      </details>
+      <details>
+        <summary>Is there a Notepad++ for Linux?</summary>
+        <p>Not natively. The Linux packages you may find (for example the Snap) run the Windows version through Wine. Oxpad is a native Linux build with the same Notepad++-style search, bookmarks and encoding tools.</p>
+      </details>
+      <details>
+        <summary>Is Oxpad free?</summary>
+        <p>Yes. Oxpad is free to download and use, with no account, ads or tracking.</p>
+      </details>
+      <details>
+        <summary>Is Oxpad made by the Notepad++ team?</summary>
+        <p>No. Oxpad is an independent project written from scratch in Rust (Tauri) and CodeMirror. It borrows ideas from the Notepad++ workflow but contains no Notepad++ code and is not affiliated with it.</p>
+      </details>
+      <details>
+        <summary>Can Oxpad open files with legacy encodings?</summary>
+        <p>Yes. Oxpad detects the encoding when it opens a file (BOM, UTF-8, then a statistical guess), keeps the encoding, BOM and line endings when saving, and lets you reopen or save with another encoding such as UTF-16, Windows-1252 or Windows-1258.</p>
+      </details>
+      <details>
+        <summary>Which Notepad++ shortcuts work?</summary>
+        <p>On Windows and Linux the familiar ones work: <kbd>Ctrl+H</kbd>, <kbd>F3</kbd>, <kbd>Ctrl+F3</kbd>, <kbd>Ctrl+G</kbd>, <kbd>Ctrl+F2</kbd> / <kbd>F2</kbd> for bookmarks. On a Mac they follow macOS conventions: <kbd>⌘F</kbd>, <kbd>⌘G</kbd>, <kbd>⌘E</kbd>, <kbd>⌘L</kbd>, <kbd>⌘F2</kbd>.</p>
+      </details>
+      <details>
+        <summary>Does it support Vietnamese?</summary>
+        <p>Yes. The interface is available in English and Vietnamese, Vietnamese input methods work correctly on macOS, and there are tools to convert TCVN3 (ABC) and VNI-Windows text to Unicode. <a href="/vi/" hreflang="vi">Đọc bằng tiếng Việt →</a></p>
+      </details>
+    </div>
+  </section>
+
+  <section id="download" class="download">
+    <div class="wrap">
+      <img src="/assets/icon-128.png" alt="" width="96" height="96" style="margin:0 auto 20px">
+      <h2>Get Oxpad</h2>
+      <p class="lead" style="margin-bottom:0">Free for macOS, Windows and Linux.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/BoxiBoxi/RustNotepad/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.528V3a1 1 0 0 1 1-1h0"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/></svg>Download for Mac</a>
+        <a class="btn btn-ghost" href="https://github.com/BoxiBoxi/RustNotepad/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>Windows</a>
+        <a class="btn btn-ghost" href="https://github.com/BoxiBoxi/RustNotepad/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>Linux</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Oxpad. Oxpad is an independent project and is not affiliated with or endorsed by Notepad++. Notepad++ is a trademark of its respective owner.</p>
+    <p><a href="/notepad-plus-plus-for-mac/">Notepad++ for Mac</a> · <a href="/notepad-plus-plus-for-linux/">Notepad++ for Linux</a> · <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

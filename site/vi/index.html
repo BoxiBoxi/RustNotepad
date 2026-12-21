@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Oxpad – Notepad++ cho Mac và Linux, miễn phí</title>
+  <meta name="description" content="Notepad++ cho Mac và Linux: Oxpad miễn phí, nhẹ, tìm trong thư mục, regex, bookmark như Notepad++, gõ tiếng Việt chuẩn, chuyển mã TCVN3/VNI.">
+  <link rel="canonical" href="https://oxpad.app/vi/">
+  <link rel="alternate" hreflang="en" href="https://oxpad.app/">
+  <link rel="alternate" hreflang="vi" href="https://oxpad.app/vi/">
+  <link rel="alternate" hreflang="x-default" href="https://oxpad.app/">
+  <meta name="theme-color" content="#ea580c">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Oxpad">
+  <meta property="og:url" content="https://oxpad.app/vi/">
+  <meta property="og:title" content="Oxpad – trình soạn thảo kiểu Notepad++ cho Mac">
+  <meta property="og:description" content="Miễn phí, nhẹ, gõ tiếng Việt chuẩn. Tìm trong thư mục, thay bằng regex, chuyển mã TCVN3/VNI sang Unicode.">
+  <meta property="og:image" content="https://oxpad.app/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="750">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Oxpad",
+        "url": "https://oxpad.app/vi/",
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "Trình soạn thảo văn bản",
+        "operatingSystem": "macOS, Windows, Linux",
+        "description": "Trình soạn thảo kiểu Notepad++ miễn phí, nhẹ, cho Mac, Windows và Linux, có công cụ tiếng Việt.",
+        "image": "https://oxpad.app/assets/og-image.jpg",
+        "screenshot": "https://oxpad.app/assets/find-in-files-vi-1280.webp",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "VND" },
+        "inLanguage": ["vi", "en"]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Có Notepad++ cho Mac không?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Không. Notepad++ viết trên nền Windows API nên chỉ chạy trên Windows, không có bản chính thức cho macOS. Trên Mac bạn có thể chạy qua Wine, hoặc dùng một trình soạn thảo chạy thẳng trên Mac có cách làm việc tương tự như Oxpad." }
+          },
+          {
+            "@type": "Question",
+            "name": "Có Notepad++ cho Linux không?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Không có bản chạy thẳng trên Linux. Các gói Linux bạn tìm thấy (ví dụ bản Snap) thực chất chạy bản Windows qua Wine. Oxpad có bản Linux thật, với tìm kiếm, bookmark và công cụ bảng mã kiểu Notepad++." }
+          },
+          {
+            "@type": "Question",
+            "name": "Oxpad có miễn phí không?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Có. Oxpad miễn phí, không cần tài khoản, không quảng cáo, không theo dõi." }
+          },
+          {
+            "@type": "Question",
+            "name": "Làm sao chuyển văn bản TCVN3 hoặc VNI sang Unicode?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Mở file trong Oxpad, chọn đoạn văn bản (hoặc cả file) rồi chọn Tiếng Việt › TCVN3 / VNI → Unicode (tự nhận). Oxpad tự nhận loại mã TCVN3 (ABC) hay VNI-Windows, và có thể đọc lại byte gốc của file cũ để chuyển chính xác." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/vi/"><img src="/assets/icon-128.png" alt="" width="30" height="30">Oxpad</a>
+    <nav aria-label="Menu chính">
+      <a href="#tinh-nang">Tính năng</a>
+      <a href="#so-sanh">So sánh</a>
+      <a href="#hoi-dap">Hỏi đáp</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="lang" href="/" hreflang="en" lang="en"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.00" width="30" height="1.54" fill="#B22234"/><rect y="3.08" width="30" height="1.54" fill="#B22234"/><rect y="6.15" width="30" height="1.54" fill="#B22234"/><rect y="9.23" width="30" height="1.54" fill="#B22234"/><rect y="12.31" width="30" height="1.54" fill="#B22234"/><rect y="15.38" width="30" height="1.54" fill="#B22234"/><rect y="18.46" width="30" height="1.54" fill="#B22234"/><rect width="13" height="10.77" fill="#3C3B6E"/></svg><span class="lang-name">English</span></a>
+      <a class="nav-dl" href="#tai-ve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Tải về</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Miễn phí · macOS, Windows, Linux</span>
+      <h1>Trình soạn thảo kiểu <em>Notepad++</em> cho Mac</h1>
+      <p class="lead">Notepad++ chưa bao giờ có bản cho Mac hay Linux. Oxpad mang đúng cách làm việc bạn đã quen: tìm trong thư mục, thay bằng regex, đánh dấu, bookmark, đổi bảng mã. Thêm vào đó là gõ tiếng Việt chuẩn và bộ công cụ chuyển mã.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#tai-ve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.528V3a1 1 0 0 1 1-1h0"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/></svg>Tải cho Mac</a>
+        <a class="btn btn-ghost" href="#tai-ve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>Windows &amp; Linux</a>
+      </div>
+      <p class="platforms">Không cần tài khoản. Không quảng cáo. Không theo dõi.</p>
+
+      <div class="shot">
+        <img src="/assets/find-in-files-vi-1280.webp" srcset="/assets/find-in-files-vi-1280.webp 1280w, /assets/find-in-files-vi-2560.webp 2560w" sizes="(min-width: 1200px) 1160px, 94vw" width="1280" height="800" alt="Oxpad trên macOS với bảng Tìm trong thư mục giao diện tiếng Việt" fetchpriority="high">
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="section-head center" style="text-align:center">
+        <h2>Tìm Notepad++ cho Mac hoặc Linux?</h2>
+        <p>Notepad++ chỉ chạy trên Windows. Chạy qua Wine thì chậm và lạ tay, còn các app khác thì hoặc nặng như IDE, hoặc quá sơ sài. Oxpad là một trình soạn thảo dùng chung trên mọi máy, cùng phím tắt và cùng cách làm việc.</p>
+      </div>
+      <div class="why">
+        <div>
+          <div class="ico" aria-hidden="true">Ắ</div>
+          <h3>Gõ tiếng Việt chuẩn trên Mac</h3>
+          <p>Telex, VNI chạy đúng vì editor dùng WebKit của hệ điều hành, không bị mất dấu hay nhảy chữ như nhiều app khác.</p>
+        </div>
+        <div>
+          <div class="ico" aria-hidden="true">⌕</div>
+          <h3>Bảng tìm kiếm quen thuộc</h3>
+          <p>Các tab Tìm, Thay, Trong thư mục, Đánh dấu. Chế độ Thường, Mở rộng (<code>\n \t \xHH</code>), Regex. Đếm, tìm hết, thay trong mọi tab.</p>
+        </div>
+        <div>
+          <div class="ico" aria-hidden="true">⚡</div>
+          <h3>Nhẹ và nhanh</h3>
+          <p>Lõi Rust, dùng WebView có sẵn của hệ điều hành thay vì kèm cả trình duyệt. Mở nhanh, tắt app vẫn giữ tab và nội dung chưa lưu.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tinh-nang">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Những gì bạn từng dùng Notepad++ để làm</h2>
+        <p>…cộng thêm vài thứ Notepad++ phải cài plugin mới có.</p>
+      </div>
+
+      <div class="feature">
+        <div>
+          <div class="tag">Tiếng Việt</div>
+          <h3>Chuyển mã TCVN3, VNI sang Unicode</h3>
+          <p>Mở file văn bản cũ bị lỗi font, Oxpad tự nhận loại mã TCVN3 (ABC) hay VNI-Windows rồi chuyển sang Unicode, trên vùng chọn hoặc cả file. Có thể đọc lại byte gốc để chuyển chính xác.</p>
+          <ul>
+            <li>Bỏ dấu tiếng Việt, tạo slug cho URL</li>
+            <li>Chuẩn hoá Unicode NFC / NFD</li>
+            <li>Mở và lưu đúng bảng mã Windows-1258</li>
+          </ul>
+        </div>
+        <div class="shot">
+          <img src="/assets/palette-1280.webp" srcset="/assets/palette-1280.webp 1280w, /assets/palette-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="Bảng lệnh của Oxpad với các lệnh đổi kiểu chữ">
+        </div>
+      </div>
+
+      <div class="feature flip">
+        <div>
+          <div class="tag">Tìm &amp; Thay</div>
+          <h3>Đủ chế độ tìm kiếm như Notepad++</h3>
+          <p>Bảng tìm kiếm tự mờ đi khi bạn bấm lại vào văn bản.</p>
+          <ul>
+            <li>Thường, Mở rộng, Regex (có <em>. khớp xuống dòng</em>, <code>$1</code> khi thay)</li>
+            <li>Quay vòng, tìm ngược, chỉ trong vùng chọn</li>
+            <li>Đánh dấu mọi chỗ khớp, bookmark dòng rồi copy, xoá hoặc chỉ giữ các dòng đó</li>
+          </ul>
+        </div>
+        <div class="shot">
+          <img src="/assets/replace-1280.webp" srcset="/assets/replace-1280.webp 1280w, /assets/replace-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="Bảng Thay thế của Oxpad, giao diện tối">
+        </div>
+      </div>
+
+      <div class="feature">
+        <div>
+          <div class="tag">CSV / TSV</div>
+          <h3>Tô màu từng cột, xem dạng bảng</h3>
+          <p>Mỗi cột một màu. Mở chế độ bảng để có tiêu đề dính, bấm để sắp xếp, bấm hàng để nhảy tới dòng. Căn thẳng cột, chuyển sang JSON hoặc bảng Markdown.</p>
+        </div>
+        <div class="shot">
+          <img src="/assets/csv-table-1280.webp" srcset="/assets/csv-table-1280.webp 1280w, /assets/csv-table-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="File CSV trong Oxpad với cột tô màu và chế độ xem bảng">
+        </div>
+      </div>
+
+      <div class="feature flip">
+        <div>
+          <div class="tag">Xem trước</div>
+          <h3>Markdown và HTML, chia đôi màn hình</h3>
+          <p><kbd>⌘⇧V</kbd> mở bản xem trước cập nhật ngay khi gõ. Markdown cuộn theo editor, HTML chạy trong khung cách ly, JavaScript tắt mặc định.</p>
+        </div>
+        <div class="shot">
+          <img src="/assets/markdown-preview-1280.webp" srcset="/assets/markdown-preview-1280.webp 1280w, /assets/markdown-preview-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="File Markdown với bản xem trước bên cạnh trong Oxpad">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="section-head"><h2>Và nhiều tiện ích nhỏ khác</h2></div>
+      <div class="grid">
+        <div><h3>Bảng mã chuẩn</h3><p>Tự nhận khi mở, giữ nguyên bảng mã, BOM và kiểu xuống dòng khi lưu.</p></div>
+        <div><h3>Khôi phục phiên</h3><p>Tắt app lúc nào cũng được, mở lại vẫn còn tab và nội dung chưa lưu.</p></div>
+        <div><h3>Nhiều con trỏ, chọn theo cột</h3><p><kbd>⌘D</kbd>, chọn mọi chỗ trùng, hoặc giữ Option rồi kéo chuột.</p></div>
+        <div><h3>Thao tác dòng</h3><p>Nhân đôi, chuyển, nối, sắp xếp, xoá trùng, lọc theo chữ hoặc regex.</p></div>
+        <div><h3>So sánh file</h3><p>Hai bên cạnh nhau, tô chữ thay đổi trong dòng.</p></div>
+        <div><h3>Công cụ cho dev</h3><p>Kiểm tra và format JSON, XML/YAML, giải mã JWT, escape, Hex, SHA-512.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="so-sanh">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Oxpad và Notepad++</h2>
+        <p>Cùng thói quen, giờ có trên mọi máy.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tính năng</th><th>Notepad++</th><th class="us">Oxpad</th></tr></thead>
+          <tbody>
+            <tr><td>Chạy thẳng trên macOS</td><td class="no">Không</td><td class="us yes">Có</td></tr>
+            <tr><td>Windows</td><td class="yes">Có</td><td class="us yes">Có</td></tr>
+            <tr><td>Linux</td><td class="no">Chỉ qua Wine</td><td class="us yes">Có</td></tr>
+            <tr><td>Tìm / Thay / Trong thư mục / Đánh dấu</td><td class="yes">Có</td><td class="us yes">Có</td></tr>
+            <tr><td>Chế độ Thường, Mở rộng, Regex</td><td class="yes">Có</td><td class="us yes">Có</td></tr>
+            <tr><td>Nhận diện và đổi bảng mã</td><td class="yes">Có</td><td class="us yes">Có</td></tr>
+            <tr><td>Chuyển TCVN3 / VNI sang Unicode</td><td class="no">Không</td><td class="us yes">Có sẵn</td></tr>
+            <tr><td>Giao diện tiếng Việt</td><td class="yes">Có</td><td class="us yes">Có</td></tr>
+            <tr><td>Bảng lệnh</td><td class="no">Không</td><td class="us yes">Có</td></tr>
+            <tr><td>Xem CSV dạng bảng, xem trước Markdown</td><td class="no">Plugin</td><td class="us yes">Có sẵn</td></tr>
+            <tr><td>Kho plugin</td><td class="yes">Rất lớn</td><td class="us no">Chưa có</td></tr>
+            <tr><td>Giá</td><td>Miễn phí</td><td class="us">Miễn phí</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="hoi-dap" class="alt">
+    <div class="wrap faq">
+      <h2 class="center" style="text-align:center">Hỏi đáp</h2>
+      <details open>
+        <summary>Có Notepad++ cho Mac không?</summary>
+        <p>Không. Notepad++ viết trên nền Windows API nên chỉ chạy trên Windows, không có bản chính thức cho macOS. Trên Mac bạn có thể chạy qua Wine, hoặc dùng một trình soạn thảo chạy thẳng trên Mac có cách làm việc tương tự như Oxpad.</p>
+      </details>
+      <details>
+        <summary>Có Notepad++ cho Linux không?</summary>
+        <p>Không có bản chạy thẳng trên Linux. Các gói Linux bạn tìm thấy (ví dụ bản Snap) thực chất chạy bản Windows qua Wine. Oxpad có bản Linux thật, với tìm kiếm, bookmark và công cụ bảng mã kiểu Notepad++.</p>
+      </details>
+      <details>
+        <summary>Oxpad có miễn phí không?</summary>
+        <p>Có. Oxpad miễn phí, không cần tài khoản, không quảng cáo, không theo dõi.</p>
+      </details>
+      <details>
+        <summary>Làm sao chuyển văn bản TCVN3 hoặc VNI sang Unicode?</summary>
+        <p>Mở file trong Oxpad, chọn đoạn văn bản (hoặc cả file) rồi chọn Tiếng Việt › TCVN3 / VNI → Unicode (tự nhận). Oxpad tự nhận loại mã TCVN3 (ABC) hay VNI-Windows, và có thể đọc lại byte gốc của file cũ để chuyển chính xác.</p>
+      </details>
+      <details>
+        <summary>Oxpad có phải do đội Notepad++ làm không?</summary>
+        <p>Không. Oxpad là dự án độc lập, viết từ đầu bằng Rust (Tauri) và CodeMirror. Oxpad học theo cách làm việc của Notepad++ nhưng không dùng mã nguồn của Notepad++ và không liên kết với Notepad++.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="tai-ve" class="download">
+    <div class="wrap">
+      <img src="/assets/icon-128.png" alt="" width="96" height="96" style="margin:0 auto 20px">
+      <h2>Tải Oxpad</h2>
+      <p class="lead" style="margin-bottom:0">Miễn phí cho macOS, Windows và Linux.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/BoxiBoxi/RustNotepad/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.528V3a1 1 0 0 1 1-1h0"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/></svg>Tải cho Mac</a>
+        <a class="btn btn-ghost" href="https://github.com/BoxiBoxi/RustNotepad/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>Windows</a>
+        <a class="btn btn-ghost" href="https://github.com/BoxiBoxi/RustNotepad/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>Linux</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Oxpad. Oxpad là dự án độc lập, không liên kết và không được Notepad++ bảo trợ. Notepad++ là nhãn hiệu của chủ sở hữu tương ứng.</p>
+    <p><a href="/" hreflang="en" lang="en">English</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

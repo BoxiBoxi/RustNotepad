@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notepad++ for Linux: Native Alternative, No Wine | Oxpad</title>
+  <meta name="description" content="Notepad++ has no native Linux version; the Snap runs it through Wine. Oxpad is a free native Linux editor with Notepad++-style search. .deb and AppImage.">
+  <link rel="canonical" href="https://oxpad.app/notepad-plus-plus-for-linux/">
+  <meta name="theme-color" content="#ea580c">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Oxpad">
+  <meta property="og:url" content="https://oxpad.app/notepad-plus-plus-for-linux/">
+  <meta property="og:title" content="Notepad++ for Linux, without Wine">
+  <meta property="og:description" content="A free, native Linux editor that keeps the Notepad++ workflow: Find in Files, Extended mode, Mark, bookmarks and encoding tools.">
+  <meta property="og:image" content="https://oxpad.app/assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="/styles.css">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Oxpad", "item": "https://oxpad.app/" },
+          { "@type": "ListItem", "position": 2, "name": "Notepad++ for Linux", "item": "https://oxpad.app/notepad-plus-plus-for-linux/" }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "name": "How to install a Notepad++-style editor on Linux",
+        "step": [
+          { "@type": "HowToStep", "name": "Download", "text": "Download the Oxpad .deb package (Debian, Ubuntu, Mint) or the AppImage (any distribution)." },
+          { "@type": "HowToStep", "name": "Install the .deb", "text": "Run: sudo apt install ./oxpad_*_amd64.deb" },
+          { "@type": "HowToStep", "name": "Or run the AppImage", "text": "Run: chmod +x Oxpad_*.AppImage, then ./Oxpad_*.AppImage" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is there a Notepad++ for Linux?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Not natively. Notepad++ is a Windows application. The Linux packages you can find, such as the Snap, wrap the Windows build in Wine." }
+          },
+          {
+            "@type": "Question",
+            "name": "Is the Notepad++ Snap official?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The Snap is packaged by the community, not released by the Notepad++ project as a Linux version. It runs the Windows program through Wine." }
+          },
+          {
+            "@type": "Question",
+            "name": "What is a good Notepad++ alternative for Linux?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Oxpad, Notepad Next, Kate and Geany are all native and free. Oxpad and Notepad Next stay closest to the Notepad++ way of working; Oxpad adds a CSV table view, Markdown preview, file compare and a command palette out of the box." }
+          },
+          {
+            "@type": "Question",
+            "name": "Which Linux distributions does Oxpad support?",
+            "acceptedAnswer": { "@type": "Answer", "text": "There is a .deb package for Debian, Ubuntu, Linux Mint and other Debian-based distributions, and an AppImage that runs on most other distributions." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/assets/icon-128.png" alt="" width="30" height="30">Oxpad</a>
+    <nav aria-label="Main">
+      <a href="/notepad-plus-plus-for-mac/">Mac</a>
+      <a href="/notepad-plus-plus-for-linux/" aria-current="page">Linux</a>
+      <a href="/#features">Features</a>
+      <a href="/#faq">FAQ</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="lang" href="/vi/" hreflang="vi" lang="vi"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#DA251D"/><polygon fill="#FFDD00" points="15,4.4 16.35,8.55 20.71,8.55 17.18,11.11 18.53,15.25 15,12.69 11.47,15.25 12.82,11.11 9.29,8.55 13.65,8.55"/></svg><span class="lang-name">Tiếng Việt</span></a>
+      <a class="nav-dl" href="/#download"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Oxpad</a> <span aria-hidden="true">›</span> Notepad++ for Linux</nav>
+      <h1>Notepad++ for Linux, <em>without Wine</em></h1>
+      <p class="lead">Notepad++ has never had a native Linux version. Oxpad is a free, native Linux editor that keeps the workflow you know: the four-tab search panel, Extended mode, Mark, bookmarks and encoding tools, plus the toolbar and menus you expect.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>Install on Linux, free</a>
+        <a class="btn btn-ghost" href="#options">Compare the options</a>
+      </div>
+      <p class="platforms">.deb for Debian, Ubuntu and Mint · AppImage for other distributions</p>
+      <div class="shot">
+        <img src="/assets/linux-light-1280.webp" srcset="/assets/linux-light-1280.webp 1280w, /assets/linux-light-2560.webp 2560w" sizes="(min-width: 1200px) 1160px, 94vw" width="1280" height="800" alt="Oxpad, a Notepad++ alternative, on Linux with menu bar and toolbar" fetchpriority="high">
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap answer">
+      <h2>Is there a Notepad++ for Linux?</h2>
+      <p><strong>Not natively.</strong> Notepad++ is a Windows application. The "Notepad++ for Linux" packages you'll find, such as the Snap, are community packages that run the Windows build inside Wine.</p>
+      <p>That works for occasional use, but it shows: Windows-style file dialogs, font rendering that doesn't match your desktop, HiDPI scaling quirks and a slower start. If you edit text every day, a native editor with the same habits is more comfortable.</p>
+    </div>
+  </section>
+
+  <section id="options">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Notepad++ on Linux: your options compared</h2>
+        <p>All of these are free. They differ in how close they stay to Notepad++.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Option</th><th>Native Linux app</th><th>Notepad++-style search panel</th><th>Also on macOS &amp; Windows</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Notepad++ via Wine / Snap</td><td class="no">No (Wine)</td><td class="yes">Yes</td><td class="no">Windows only</td></tr>
+            <tr><td>Notepad Next</td><td class="yes">Yes</td><td class="yes">Similar</td><td class="yes">Yes</td></tr>
+            <tr><td>Kate</td><td class="yes">Yes</td><td class="no">Different UI</td><td class="yes">Yes</td></tr>
+            <tr><td>Geany</td><td class="yes">Yes</td><td class="no">Different UI</td><td class="yes">Yes</td></tr>
+            <tr><td class="us"><strong>Oxpad</strong></td><td class="us yes">Yes</td><td class="us yes">Yes</td><td class="us yes">Yes</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Besides the search panel, Oxpad has a CSV table view, Markdown / HTML preview, file compare, a command palette and session restore built in, with no plugins to install.</p>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="feature">
+        <div>
+          <div class="tag">Find in Files</div>
+          <h3>Search the whole project, fast</h3>
+          <p><kbd>Ctrl+Shift+F</kbd> opens In folder. A Rust search engine skips binary files and respects <code>.gitignore</code>. Results group by file, and <kbd>F4</kbd> steps through them, just like Notepad++.</p>
+          <ul>
+            <li>Normal, Extended (<code>\n \t \xHH</code>) and Regex modes</li>
+            <li>Include and exclude filters such as <code>*.rs, src/**</code></li>
+            <li>Replace in files keeps each file's encoding</li>
+          </ul>
+        </div>
+        <div class="shot">
+          <img src="/assets/linux-find-1280.webp" srcset="/assets/linux-find-1280.webp 1280w, /assets/linux-find-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="Find in Files in Oxpad on Linux, dark theme">
+        </div>
+      </div>
+      <div class="feature flip">
+        <div>
+          <div class="tag">Familiar on day one</div>
+          <h3>Menus, toolbar and shortcuts you already know</h3>
+          <p>A full menu bar (<kbd>Alt</kbd> or <kbd>F10</kbd> opens it from the keyboard) and a one-click toolbar for case, line operations, whitespace, encoding and JSON tools. Most Notepad++ shortcuts work unchanged.</p>
+          <ul>
+            <li>Session restore: tabs and unsaved text survive a restart</li>
+            <li>Encoding detection with Windows-1252, Windows-1258, UTF-16 and BOM kept on save</li>
+            <li>Auto-reload when a file changes on disk, <code>tail -f</code> style</li>
+          </ul>
+        </div>
+        <div class="shot">
+          <img src="/assets/csv-table-1280.webp" srcset="/assets/csv-table-1280.webp 1280w, /assets/csv-table-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="CSV table view in Oxpad">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install">
+    <div class="wrap answer">
+      <h2>Install Oxpad on Linux</h2>
+      <h3>Debian, Ubuntu, Linux Mint (.deb)</h3>
+      <pre><code>sudo apt install ./oxpad_*_amd64.deb</code></pre>
+      <h3>Any distribution (AppImage)</h3>
+      <pre><code>chmod +x Oxpad_*.AppImage
+./Oxpad_*.AppImage</code></pre>
+      <h3>Open files from the terminal</h3>
+      <pre><code>oxpad notes.txt</code></pre>
+      <p><a class="btn btn-primary" href="https://github.com/BoxiBoxi/RustNotepad/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>Download for Linux</a></p>
+    </div>
+  </section>
+
+  <section class="alt" id="shortcuts">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Notepad++ shortcuts in Oxpad on Linux</h2>
+        <p>Most keys are identical. Only a couple follow modern editor conventions.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="keys">
+          <thead><tr><th>Action</th><th>Notepad++</th><th class="us">Oxpad (Linux)</th></tr></thead>
+          <tbody>
+            <tr><td>Find / Replace</td><td><kbd>Ctrl+F</kbd> / <kbd>Ctrl+H</kbd></td><td class="us"><kbd>Ctrl+F</kbd> / <kbd>Ctrl+H</kbd></td></tr>
+            <tr><td>Find in Files</td><td><kbd>Ctrl+Shift+F</kbd></td><td class="us"><kbd>Ctrl+Shift+F</kbd></td></tr>
+            <tr><td>Mark</td><td><kbd>Ctrl+M</kbd></td><td class="us"><kbd>Ctrl+M</kbd></td></tr>
+            <tr><td>Find next / previous</td><td><kbd>F3</kbd> / <kbd>Shift+F3</kbd></td><td class="us"><kbd>F3</kbd> / <kbd>Shift+F3</kbd></td></tr>
+            <tr><td>Find selected word</td><td><kbd>Ctrl+F3</kbd></td><td class="us"><kbd>Ctrl+F3</kbd></td></tr>
+            <tr><td>Go to line</td><td><kbd>Ctrl+G</kbd></td><td class="us"><kbd>Ctrl+G</kbd></td></tr>
+            <tr><td>Duplicate line</td><td><kbd>Ctrl+D</kbd></td><td class="us"><kbd>Ctrl+D</kbd></td></tr>
+            <tr><td>Move line up / down</td><td><kbd>Ctrl+Shift+↑</kbd> / <kbd>↓</kbd></td><td class="us"><kbd>Ctrl+Shift+↑</kbd> / <kbd>↓</kbd></td></tr>
+            <tr><td>Toggle bookmark / next bookmark</td><td><kbd>Ctrl+F2</kbd> / <kbd>F2</kbd></td><td class="us"><kbd>Ctrl+F2</kbd> / <kbd>F2</kbd></td></tr>
+            <tr><td>UPPERCASE / lowercase</td><td><kbd>Ctrl+Shift+U</kbd> / <kbd>Ctrl+U</kbd></td><td class="us"><kbd>Ctrl+Shift+U</kbd> / <kbd>Ctrl+U</kbd></td></tr>
+            <tr><td>Column selection</td><td><kbd>Alt</kbd> + drag</td><td class="us"><kbd>Alt</kbd> + drag</td></tr>
+            <tr><td>Delete line</td><td><kbd>Ctrl+Shift+L</kbd></td><td class="us"><kbd>Ctrl+Shift+K</kbd></td></tr>
+            <tr><td>Toggle comment</td><td><kbd>Ctrl+Q</kbd></td><td class="us"><kbd>Ctrl+/</kbd></td></tr>
+            <tr><td>Command palette</td><td>–</td><td class="us"><kbd>Ctrl+Shift+P</kbd></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap faq">
+      <h2 class="center" style="text-align:center">Notepad++ for Linux: FAQ</h2>
+      <details open>
+        <summary>Is there a Notepad++ for Linux?</summary>
+        <p>Not natively. Notepad++ is a Windows application. The Linux packages you can find, such as the Snap, wrap the Windows build in Wine.</p>
+      </details>
+      <details>
+        <summary>Is the Notepad++ Snap official?</summary>
+        <p>The Snap is packaged by the community, not released by the Notepad++ project as a Linux version. It runs the Windows program through Wine.</p>
+      </details>
+      <details>
+        <summary>What is a good Notepad++ alternative for Linux?</summary>
+        <p>Oxpad, Notepad Next, Kate and Geany are all native and free. Oxpad and Notepad Next stay closest to the Notepad++ way of working; Oxpad adds a CSV table view, Markdown preview, file compare and a command palette out of the box.</p>
+      </details>
+      <details>
+        <summary>Which Linux distributions does Oxpad support?</summary>
+        <p>There is a .deb package for Debian, Ubuntu, Linux Mint and other Debian-based distributions, and an AppImage that runs on most other distributions.</p>
+      </details>
+      <details>
+        <summary>Is Oxpad also on Mac and Windows?</summary>
+        <p>Yes. The same editor runs on <a href="/notepad-plus-plus-for-mac/">macOS</a> and Windows, so your workflow is identical on every machine.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="download" class="download alt">
+    <div class="wrap">
+      <img src="/assets/icon-128.png" alt="" width="96" height="96" style="margin:0 auto 20px">
+      <h2>Get Oxpad for Linux</h2>
+      <p class="lead" style="margin-bottom:0">Free. No account, no ads, no tracking.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/BoxiBoxi/RustNotepad/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>Download .deb / AppImage</a>
+        <a class="btn btn-ghost" href="/">See all features</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Oxpad. Oxpad is an independent project and is not affiliated with or endorsed by Notepad++. Notepad++ is a trademark of its respective owner. Other product names are trademarks of their owners.</p>
+    <p><a href="/notepad-plus-plus-for-mac/">Notepad++ for Mac</a> · <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
