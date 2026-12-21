@@ -1,6 +1,6 @@
 [package]
 name = "rustnotepad"
-version = "0.1.0"
+version = "0.1.1"
 description = "RustNotepad — text editor nhẹ, đa nền tảng, ưu tiên macOS"
 edition = "2021"
 license = "MIT"
