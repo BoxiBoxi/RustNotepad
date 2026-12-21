@@ -137,7 +137,9 @@ design/              logo và mockup
 
 ## Giấy phép
 
-Chưa chọn giấy phép. Oxpad không dùng mã nguồn của Notepad++.
+Mã nguồn mở theo giấy phép [MIT](LICENSE). Oxpad không dùng mã nguồn của Notepad++.
+
+Nếu Oxpad giúp ích cho bạn, hãy tặng repo một ⭐ để nhiều người tìm thấy hơn.
 
 ## Phát hành
 

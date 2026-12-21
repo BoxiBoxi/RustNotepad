@@ -3,6 +3,7 @@ name = "rustnotepad"
 version = "0.1.0"
 description = "RustNotepad — text editor nhẹ, đa nền tảng, ưu tiên macOS"
 edition = "2021"
+license = "MIT"
 rust-version = "1.80"
 
 [lib]

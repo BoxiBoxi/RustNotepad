@@ -175,3 +175,18 @@ pre { background: var(--bg-2); border: 1px solid var(--line); border-radius: 10p
 section.alt pre { background: var(--bg); }
 pre code { font-size: 15px; }
 table.keys td:not(:first-child) { white-space: nowrap; }
+
+/* nút GitHub trên menu, mục mã nguồn mở */
+.nav nav a.nav-gh { display: inline-flex; align-items: center; gap: 6px; }
+.nav-gh svg { width: 15px; height: 15px; color: #e3b341; }
+.oss { text-align: center; }
+.oss .oss-ask { color: var(--muted); margin: 12px auto 0; max-width: 560px; }
+.oss .cta { margin-top: 24px; }
+.oss .btn-primary svg { fill: currentColor; }
+
+/* trang văn bản (chính sách quyền riêng tư) */
+.prose { max-width: 720px; }
+.prose h2 { font-size: 22px; margin: 32px 0 10px; }
+.prose p, .prose li { color: var(--text); line-height: 1.7; }
+.prose ul { padding-left: 22px; }
+.prose li { margin: 6px 0; }
