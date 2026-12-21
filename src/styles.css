@@ -175,7 +175,8 @@ body.no-sidebar #sidebar { visibility: hidden; }
 #palette-list .item .label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #palette-list .item kbd {
   margin-left: auto; font: 11px var(--mono); color: var(--faint); max-width: 45%;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; direction: rtl; text-align: left;
+  /* không dùng direction: rtl để cắt chữ bên trái: nó đảo thứ tự ký hiệu (⌘N hiện thành N⌘) */
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: none;
 }
 #palette-list .item.on { background: var(--accent); color: #fff; }
 #palette-list .item.on .cat, #palette-list .item.on kbd { color: rgba(255, 255, 255, 0.8); }
@@ -356,7 +357,6 @@ body.no-toolbar #toolbar { display: none; }
 .pf-tbitem input { accent-color: var(--accent); margin: 0; }
 .pf-ic { display: inline-flex; color: var(--p); }
 body.mac #titlebar { flex: none; }
-
 /* macOS: thanh công cụ gọn nằm trên hàng tiêu đề (app.ts chuyển #toolbar vào #titlebar) */
 /* tiêu đề luôn ở giữa cửa sổ như app Mac; chừa chỗ hai bên cho thanh công cụ và nút bên phải */
 body.mac #titlebar { position: relative; }
@@ -368,6 +368,7 @@ body.mac #titlebar .tb-btn { height: 26px; min-width: 30px; color: var(--muted);
 body.mac #titlebar .tb-btn:hover { color: var(--text); }
 body.mac #titlebar .tb-btn.active, body.mac #titlebar .tb-btn.on { color: var(--accent); }
 body.mac #titlebar .tb-sep { height: 16px; margin: 0 4px; background: transparent; }
+
 /* ===== Kiểu riêng theo hệ điều hành ===== */
 
 /* Windows (Fluent): mỗi dòng cài đặt là một thẻ, tiêu đề trang to */
