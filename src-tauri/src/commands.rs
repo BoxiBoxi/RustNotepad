@@ -147,3 +147,58 @@ pub async fn read_data_url(path: String) -> Result<String, String> {
     .await
     .map_err(|e| e.to_string())?
 }
+
+/// Đổi tên file trong cùng thư mục (menu chuột phải của tab). Trả về đường dẫn mới.
+/// Không ghi đè: báo lỗi nếu đã có file trùng tên.
+#[tauri::command]
+pub async fn rename_file(path: String, new_name: String) -> Result<String, String> {
+    let name = new_name.trim();
+    if name.is_empty() || name.contains(['/', '\\']) || name == "." || name == ".." {
+        return Err(format!("Tên không hợp lệ: {new_name}"));
+    }
+    let from = std::path::PathBuf::from(&path);
+    let to = from.with_file_name(name);
+    if to == from {
+        return Ok(path);
+    }
+    // Windows / macOS không phân biệt hoa thường: "a.txt" → "A.txt" là cùng file, vẫn cho đổi
+    let same_file = to.to_string_lossy().to_lowercase() == from.to_string_lossy().to_lowercase();
+    if to.exists() && !same_file {
+        return Err(format!("Đã có file tên \"{name}\" trong thư mục này"));
+    }
+    std::fs::rename(&from, &to).map_err(|e| format!("Không đổi tên được {path}: {e}"))?;
+    Ok(to.to_string_lossy().into_owned())
+}
+
+/// Mở cửa sổ terminal tại thư mục cho trước.
+#[tauri::command]
+pub fn open_terminal(dir: String) -> Result<(), String> {
+    use std::process::Command;
+    if !std::path::Path::new(&dir).is_dir() {
+        return Err(format!("Không tìm thấy thư mục {dir}"));
+    }
+    #[cfg(target_os = "windows")]
+    let result = {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NEW_CONSOLE: u32 = 0x0000_0010;
+        // Windows Terminal nếu có, không thì PowerShell trong cửa sổ console mới
+        Command::new("wt.exe")
+            .args(["-d", &dir])
+            .spawn()
+            .or_else(|_| {
+                Command::new("powershell.exe")
+                    .args(["-NoExit"])
+                    .current_dir(&dir)
+                    .creation_flags(CREATE_NEW_CONSOLE)
+                    .spawn()
+            })
+    };
+    #[cfg(target_os = "macos")]
+    let result = Command::new("open").args(["-a", "Terminal", &dir]).spawn();
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let result = ["x-terminal-emulator", "gnome-terminal", "konsole", "xfce4-terminal", "xterm"]
+        .iter()
+        .find_map(|t| Command::new(t).current_dir(&dir).spawn().ok())
+        .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "không tìm thấy terminal"));
+    result.map(|_| ()).map_err(|e| format!("Không mở được terminal: {e}"))
+}

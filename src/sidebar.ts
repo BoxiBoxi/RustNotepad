@@ -54,6 +54,25 @@ export class FileTree {
     this.render();
   }
 
+  /** Đọc lại cây (vd sau khi đổi tên file), giữ nguyên các thư mục đang mở. */
+  async refresh() {
+    const root = this.root;
+    if (!root) return;
+    const token = this.token;
+    const reload = async (node: Node) => {
+      const open = new Set((node.children ?? []).filter((c) => c.isDir && c.open).map((c) => c.path));
+      await this.load(node);
+      for (const c of node.children ?? []) {
+        if (c.isDir && open.has(c.path)) {
+          c.open = true;
+          await reload(c);
+        }
+      }
+    };
+    await reload(root);
+    if (token === this.token) this.render();
+  }
+
   setActive(path: string | null) {
     this.active = path;
     this.el.querySelectorAll<HTMLElement>(".row").forEach((r) => r.classList.toggle("on", r.dataset.path === path));

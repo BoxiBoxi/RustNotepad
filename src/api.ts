@@ -40,6 +40,8 @@ const tauriApi = {
     invoke<ReplaceResult>("replace_in_files", { dir, options, replacement }),
   readDataUrl: (path: string) => invoke<string>("read_data_url", { path }),
   fileStamps: (paths: string[]) => invoke<(string | null)[]>("file_stamps", { paths }),
+  renameFile: (path: string, newName: string) => invoke<string>("rename_file", { path, newName }),
+  openTerminal: (dir: string) => invoke<void>("open_terminal", { dir }),
 };
 
 export const api: typeof tauriApi = isTauri ? tauriApi : (mockApi as unknown as typeof tauriApi);

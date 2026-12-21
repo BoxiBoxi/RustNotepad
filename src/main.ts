@@ -30,6 +30,30 @@ if (!isMac) {
   );
 }
 translateDom();
+
+// App desktop: không để lộ menu chuột phải và phím tắt của trình duyệt (Tải lại, Quay lại, In, Chia sẻ…).
+// Ô nhập liệu vẫn giữ menu Cắt / Copy / Dán của hệ thống; editor và tab có menu riêng.
+// Bản dev giữ nguyên để còn dùng được "Inspect".
+if (!import.meta.env.DEV) {
+  document.addEventListener("contextmenu", (e) => {
+    const el = e.target instanceof Element ? e.target : null;
+    if (el?.closest("input, textarea") && !el.closest(".cm-editor")) return;
+    e.preventDefault();
+  });
+  window.addEventListener("keydown", (e) => {
+    const k = e.key;
+    const mod = e.ctrlKey || e.metaKey;
+    const browserKey =
+      k === "F5" || k === "BrowserBack" || k === "BrowserForward" || k === "BrowserRefresh" ||
+      (mod && !e.altKey && ["r", "R", "j", "J", "u", "U"].includes(k)) ||
+      (e.altKey && !mod && (k === "ArrowLeft" || k === "ArrowRight") && !(e.target instanceof Element && e.target.closest(".cm-editor")));
+    if (browserKey) e.preventDefault();
+  });
+  // nút Back / Forward trên chuột
+  window.addEventListener("mouseup", (e) => {
+    if (e.button === 3 || e.button === 4) e.preventDefault();
+  });
+}
 if (isMac && lang !== "vi") void invokeMenuLanguage(lang);
 
 // ---- phím tắt
@@ -54,6 +78,7 @@ window.addEventListener(
     } else if (mod && e.altKey && !e.shiftKey && e.code === "KeyF") id = "replace";
     else if (mod && !e.altKey) {
       if (key === "n") id = "new";
+      else if (key === "t" && e.shiftKey) id = "reopen-closed";
       else if (key === "o") id = e.shiftKey ? "open-folder" : "open";
       else if (key === "s") id = e.shiftKey ? "save-as" : "save";
       else if (key === "w") id = "close-tab";

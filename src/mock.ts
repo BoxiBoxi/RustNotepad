@@ -66,6 +66,16 @@ export const mockApi = {
     return [...names].map(([p, isDir]) => ({ path: p, name: p.split("/").pop()!, isDir }))
       .sort((a, b) => Number(b.isDir) - Number(a.isDir) || a.name.localeCompare(b.name));
   },
+  async renameFile(path: string, newName: string) {
+    const to = path.replace(/[^/]+$/, newName);
+    if (to !== path && files.has(to)) throw `Đã có file tên "${newName}" trong thư mục này`;
+    const text = files.get(path);
+    if (text === undefined) throw `Không đổi tên được ${path}`;
+    files.delete(path);
+    files.set(to, text);
+    return to;
+  },
+  async openTerminal(_dir: string) {},
   async pathKind(path: string) {
     return dirs.has(path) ? "dir" : files.has(path) ? "file" : "missing";
   },

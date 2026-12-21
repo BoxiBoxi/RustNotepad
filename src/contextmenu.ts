@@ -1,9 +1,13 @@
 // Menu nổi có menu con: dùng cho menu chuột phải và thanh menu (Windows/Linux).
 // Điều khiển được bằng chuột lẫn bàn phím (↑ ↓ ← → Enter Esc).
 
+import { iconSvg, type IconName } from "./icons";
+
 export interface MenuItem {
   label?: string;
   hint?: string;
+  /** Icon bên trái nhãn (cột dấu ✓ dùng chung chỗ) */
+  icon?: IconName;
   run?: () => unknown;
   submenu?: MenuItem[];
   checked?: boolean;
@@ -104,7 +108,8 @@ function build(items: MenuItem[], level: number): Level {
     row.className = "item" + (it.disabled ? " disabled" : "") + (it.submenu ? " has-sub" : "");
     const check = document.createElement("span");
     check.className = "check";
-    check.textContent = it.checked ? "✓" : "";
+    if (it.checked) check.textContent = "✓";
+    else if (it.icon) check.innerHTML = iconSvg(it.icon, 15, 1.8);
     const label = document.createElement("span");
     label.className = "label";
     label.textContent = it.label ?? "";

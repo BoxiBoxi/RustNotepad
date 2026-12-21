@@ -287,17 +287,104 @@ function removeTab(tab: Tab) {
   scheduleSession();
 }
 
-async function closeTab(tab: Tab | null = active) {
-  if (!tab) return;
+/** Tab vừa đóng, để "Mở lại tab vừa đóng" (Ctrl+Shift+T). File đã lưu nhớ đường dẫn, tab chưa lưu nhớ nội dung. */
+const closedTabs: { path: string | null; name: string; doc: string }[] = [];
+
+async function closeTab(tab: Tab | null = active): Promise<boolean> {
+  if (!tab) return false;
   if (isDirty(tab) && (tab.path || tab.state.doc.length > 0)) {
     const ok = await confirmDialog(t("\"{0}\" có thay đổi chưa lưu. Đóng và bỏ các thay đổi này?", tab.name), t("Đóng, bỏ thay đổi"));
-    if (!ok) return;
+    if (!ok) return false;
+  }
+  // tab trống chưa lưu thì không cần nhớ
+  if (tab.path || tab.state.doc.length > 0) {
+    closedTabs.push({ path: tab.path, name: tab.name, doc: tab.path ? "" : tab.state.doc.toString() });
+    if (closedTabs.length > 30) closedTabs.shift();
   }
   removeTab(tab);
+  return true;
 }
 
-async function closeOthers() {
-  for (const t of tabs.filter((t) => t !== active)) await closeTab(t);
+/** Đóng lần lượt; dừng nếu người dùng bấm Huỷ ở hộp hỏi lưu. */
+async function closeMany(list: Tab[]) {
+  for (const tb of list) if (tabs.includes(tb) && !(await closeTab(tb))) return;
+}
+
+const closeOthers = (keep: Tab | null = active) => closeMany(tabs.filter((x) => x !== keep));
+const closeLeft = (of: Tab | null = active) => (of ? closeMany(tabs.slice(0, tabs.indexOf(of))) : undefined);
+const closeRight = (of: Tab | null = active) => (of ? closeMany(tabs.slice(tabs.indexOf(of) + 1)) : undefined);
+const closeSaved = () => closeMany(tabs.filter((x) => !isDirty(x)));
+const closeAll = () => closeMany([...tabs]);
+
+async function reopenClosed() {
+  const last = closedTabs.pop();
+  if (!last) return toast(t("Không còn tab nào vừa đóng"), "warn");
+  if (last.path) {
+    const tab = await openPath(last.path);
+    if (!tab) closedTabs.length = 0; // file đã mất: thông báo lỗi đã hiện
+    return;
+  }
+  addTab({ doc: last.doc, name: last.name, saved: Text.empty });
+}
+
+/** Mở bản sao nội dung tab thành một tab mới chưa lưu. */
+function duplicateTab(tab: Tab | null = active) {
+  if (!tab) return;
+  const dot = tab.name.lastIndexOf(".");
+  const name = dot > 0 ? `${tab.name.slice(0, dot)} (${t("bản sao")})${tab.name.slice(dot)}` : `${tab.name} (${t("bản sao")})`;
+  const copy = addTab({ doc: tab.state.doc.toString(), name, saved: Text.empty, encoding: tab.encoding, bom: tab.bom, lineEnding: tab.lineEnding });
+  void applyLanguage(copy, tab.language ? languageByName(tab.language) : languageForFile(name));
+}
+
+/** Đổi tên tab; file đã lưu thì đổi tên luôn trên đĩa. */
+async function renameTab(tab: Tab | null = active) {
+  if (!tab) return;
+  const name = (await askText(t("Đổi tên"), { initial: tab.name }))?.trim();
+  if (!name || name === tab.name || !tabs.includes(tab)) return;
+  if (tab.path) {
+    try {
+      const path = await api.renameFile(tab.path, name);
+      tab.path = path;
+      await rememberStamps([path]);
+    } catch (e) {
+      return toast(translateError(String(e)), "error");
+    }
+  }
+  tab.name = name;
+  void applyLanguage(tab, languageForFile(name) ?? languageByName(tab.language ?? ""));
+  if (tab === active) tree.setActive(tab.path);
+  void tree.refresh();
+  renderAll();
+  scheduleSession();
+}
+
+/** Menu chuột phải trên một tab (mẫu theo menu tab của File Explorer trên Windows 11). */
+function tabMenu(tab: Tab): MenuItem[] {
+  const i = tabs.indexOf(tab);
+  const noPath = !tab.path;
+  return [
+    { label: t("Tab mới"), icon: "plus", hint: `${MOD}N`, run: () => addTab({ doc: "" }) },
+    { label: t("Nhân bản tab"), icon: "copy", run: () => duplicateTab(tab) },
+    { label: t("Đổi tên…"), icon: "pencil", run: () => renameTab(tab) },
+    { label: t("Mở trong terminal"), icon: "terminal", disabled: noPath, run: () => api.openTerminal(dirname(tab.path!)).catch((e) => toast(translateError(String(e)), "error")) },
+    { label: isMac ? t("Hiện file trong Finder") : t("Hiện file trong thư mục"), icon: "folderOpen", disabled: noPath, run: () => revealInFolder(tab.path!) },
+    {
+      label: t("Copy đường dẫn đầy đủ"), icon: "clipboardCopy", disabled: noPath,
+      run: async () => {
+        await clipboardWrite(tab.path!);
+        toast(t("Đã copy: {0}", tab.path!));
+      },
+    },
+    { sep: true },
+    { label: t("Đóng các tab khác"), disabled: tabs.length < 2, run: () => closeOthers(tab) },
+    { label: t("Đóng các tab bên trái"), disabled: i <= 0, run: () => closeLeft(tab) },
+    { label: t("Đóng các tab bên phải"), disabled: i >= tabs.length - 1, run: () => closeRight(tab) },
+    { label: t("Đóng các tab đã lưu"), disabled: !tabs.some((x) => !isDirty(x)), run: closeSaved },
+    { label: t("Đóng tất cả"), run: closeAll },
+    { label: t("Đóng tab"), icon: "x", hint: `${MOD}W`, run: () => closeTab(tab) },
+    { sep: true },
+    { label: t("Mở lại tab vừa đóng"), icon: "reopen", hint: `${MOD}${SHIFT}T`, disabled: !closedTabs.length, run: reopenClosed },
+  ];
 }
 
 function cycleTab(step: number) {
@@ -863,7 +950,14 @@ const commands: Command[] = [
   { id: "save-as", title: t("Lưu thành…"), category: t("Tệp"), hint: `${MOD}${SHIFT}S`, run: () => saveAs() },
   { id: "save-all", title: t("Lưu tất cả"), category: t("Tệp"), run: saveAll },
   { id: "close-tab", title: t("Đóng tab"), category: t("Tệp"), hint: `${MOD}W`, run: () => closeTab() },
-  { id: "close-others", title: t("Đóng các tab khác"), category: t("Tệp"), run: closeOthers },
+  { id: "close-others", title: t("Đóng các tab khác"), category: t("Tệp"), run: () => closeOthers() },
+  { id: "close-left", title: t("Đóng các tab bên trái"), category: t("Tệp"), run: () => closeLeft() },
+  { id: "close-right", title: t("Đóng các tab bên phải"), category: t("Tệp"), run: () => closeRight() },
+  { id: "close-saved", title: t("Đóng các tab đã lưu"), category: t("Tệp"), run: closeSaved },
+  { id: "close-all", title: t("Đóng tất cả"), category: t("Tệp"), run: closeAll },
+  { id: "reopen-closed", title: t("Mở lại tab vừa đóng"), category: t("Tệp"), hint: `${MOD}${SHIFT}T`, run: reopenClosed },
+  { id: "duplicate-tab", title: t("Nhân bản tab"), category: t("Tệp"), run: () => duplicateTab() },
+  { id: "rename-tab", title: t("Đổi tên…"), category: t("Tệp"), run: () => renameTab() },
   { id: "next-tab", title: t("Tab sau"), category: "Tab", hint: "Ctrl+Tab", run: () => cycleTab(1) },
   { id: "prev-tab", title: t("Tab trước"), category: "Tab", hint: `Ctrl+${SHIFT}Tab`, run: () => cycleTab(-1) },
   { id: "find", title: t("Tìm…"), category: t("Tìm"), hint: `${MOD}F`, run: () => openFind("find") },
@@ -1770,6 +1864,11 @@ function renderTabs() {
       }
     };
     node.onclick = () => activateTab(tb);
+    node.oncontextmenu = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      showContextMenu(e.clientX, e.clientY, tabMenu(tb));
+    };
     return node;
   };
   const plus = document.createElement("button");

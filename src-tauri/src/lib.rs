@@ -71,6 +71,8 @@ pub fn run() {
             commands::replace_in_files,
             commands::set_menu_language,
             commands::read_data_url,
+            commands::rename_file,
+            commands::open_terminal,
         ])
         .build(tauri::generate_context!())
         .expect("không khởi động được RustNotepad");

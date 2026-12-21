@@ -274,7 +274,9 @@ body.no-sidebar #sidebar { visibility: hidden; }
   font-size: 13px;
 }
 .ctxmenu .item { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 4px; border-radius: 5px; white-space: nowrap; }
-.ctxmenu .item .check { width: 16px; text-align: center; color: var(--accent); flex: none; }
+.ctxmenu .item .check { width: 16px; display: inline-flex; align-items: center; justify-content: center; color: var(--accent); flex: none; }
+.ctxmenu .item .check .ic { color: var(--muted); }
+.ctxmenu .item:hover:not(.disabled) .check .ic, .ctxmenu .item.on:not(.disabled) .check .ic, .ctxmenu .item.open .check .ic { color: inherit; }
 .ctxmenu .item .label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
 .ctxmenu .item .hint { color: var(--muted); font-size: 12px; padding-left: 18px; }
 .ctxmenu .item:hover:not(.disabled), .ctxmenu .item.open { background: var(--accent); color: #fff; }
