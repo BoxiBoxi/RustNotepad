@@ -24,8 +24,12 @@ if ($null -eq $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD) { $env:TAURI_SIGNING_PRIV
 
 # tauri.updater.conf.json bật createUpdaterArtifacts (tạo file .sig): chỉ dùng khi phát hành,
 # để build thường không bị đòi khoá
+# Tauri ghi log ra stderr: PowerShell 5.1 coi đó là lỗi khi ErrorActionPreference = Stop
+$ErrorActionPreference = "Continue"
 npx tauri build --config src-tauri/tauri.updater.conf.json
-if ($LASTEXITCODE -ne 0) { throw "tauri build lỗi" }
+$code = $LASTEXITCODE
+$ErrorActionPreference = "Stop"
+if ($code -ne 0) { throw "tauri build lỗi ($code)" }
 
 $b = "src-tauri\target\release\bundle"
 $files = @(
@@ -36,6 +40,9 @@ foreach ($f in $files) { if (-not (Test-Path $f)) { throw "Thiếu $f" } }
 $files | ForEach-Object { "{0,10:N0}  {1}" -f (Get-Item $_).Length, $_ }
 
 if ($NoUpload) { return }
+$ErrorActionPreference = "Continue"
 gh release upload $tag @files --clobber --repo BoxiBoxi/RustNotepad
-if ($LASTEXITCODE -ne 0) { throw "Tải lên release $tag lỗi" }
+$code = $LASTEXITCODE
+$ErrorActionPreference = "Stop"
+if ($code -ne 0) { throw "Tải lên release $tag lỗi" }
 Write-Host "Đã tải lên $tag. Khi đủ bản cài mọi nền tảng: node scripts/publish-release.mjs $tag"
