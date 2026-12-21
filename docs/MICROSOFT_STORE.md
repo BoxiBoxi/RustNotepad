@@ -1,4 +1,4 @@
-# Đưa RustNotepad lên Microsoft Store
+# Đưa Oxpad lên Microsoft Store
 
 Store nhận gói **MSIX** upload thẳng trong Partner Center. Store tự ký số gói khi phát hành,
 nên **không cần mua chứng chỉ ký mã**.
@@ -6,9 +6,9 @@ nên **không cần mua chứng chỉ ký mã**.
 ## 1. Đặt tên trong Partner Center
 
 1. Vào <https://partner.microsoft.com/dashboard> › Apps and games › **New product** › MSIX or PWA app.
-2. Giữ tên **RustNotepad** (tên này phải trùng `DisplayName` trong gói).
+2. Giữ tên **Oxpad** (tên này phải trùng `DisplayName` trong gói).
 3. Mở app vừa tạo › Product management › **Product identity**. Chép ba dòng:
-   - `Package/Identity/Name` (vd `12345TenBan.RustNotepad`)
+   - `Package/Identity/Name` (vd `12345TenBan.Oxpad`)
    - `Package/Identity/Publisher` (vd `CN=1A2B3C4D-…`)
    - `Package/Properties/PublisherDisplayName`
 
@@ -19,7 +19,7 @@ npm run tauri build
 .\scripts\build-msix.ps1 -IdentityName "<Name>" -Publisher "<Publisher>" -PublisherDisplayName "<PublisherDisplayName>"
 ```
 
-Gói nằm ở `src-tauri\target\msix\RustNotepad_<phiên bản>.0_x64.msix`.
+Gói nằm ở `src-tauri\target\msix\Oxpad_<phiên bản>.0_x64.msix`.
 Mỗi lần nộp bản mới phải tăng `version` trong `src-tauri/tauri.conf.json` (vd 0.1.0 → 0.1.1).
 
 **Cài thử trên máy trước khi nộp** (gói ký bằng chứng chỉ tự tạo):
@@ -28,7 +28,7 @@ Mỗi lần nộp bản mới phải tăng `version` trong `src-tauri/tauri.conf
 .\scripts\build-msix.ps1 -Sign
 ```
 
-Sau đó mở `RustNotepad-test.cer` › Install Certificate › Local Machine › đặt vào **Trusted People**,
+Sau đó mở `Oxpad-test.cer` › Install Certificate › Local Machine › đặt vào **Trusted People**,
 rồi mở file `.msix` để cài.
 
 ## 3. Nộp bài (Submission)
@@ -44,13 +44,13 @@ rồi mở file `.msix` để cài.
 
 Lời giải thích cho `runFullTrust` (dán vào ô restricted capabilities):
 
-> RustNotepad is a desktop text and code editor (Win32 app packaged as MSIX). It needs runFullTrust to
+> Oxpad is a desktop text and code editor (Win32 app packaged as MSIX). It needs runFullTrust to
 > open, edit and save files and folders that the user picks anywhere on disk, to search inside folders,
 > and to be launched from file associations and the "rnp" command-line alias.
 
 Mô tả ngắn gợi ý cho trang Store:
 
-> RustNotepad is a lightweight, fast text and code editor built with Rust. Tabs, syntax highlighting for
+> Oxpad is a lightweight, fast text and code editor built with Rust. Tabs, syntax highlighting for
 > 100+ languages, multi-cursor editing, find and replace across folders with regex, Markdown / HTML /
 > CSV preview, file compare, JSON / XML / YAML tools, encoders, Vietnamese tools (TCVN3 / VNI to Unicode),
 > and English / Vietnamese interface.

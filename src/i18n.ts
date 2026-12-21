@@ -443,7 +443,7 @@ const EN: Record<string, string> = {
   "Trợ giúp": "Help",
   "Tất cả lệnh và phím tắt": "All commands and shortcuts",
   "Mã nguồn trên GitHub": "Source code on GitHub",
-  "Giới thiệu RustNotepad": "About RustNotepad",
+  "Giới thiệu Oxpad": "About Oxpad",
   "Ẩn thanh công cụ": "Hide toolbar",
   "Tuỳ chỉnh thanh công cụ…": "Customize toolbar…",
   "Đã ẩn thanh công cụ. Bật lại: chuột phải vào hàng tab, menu Xem, hoặc Cài đặt.": "Toolbar hidden. To bring it back: right-click the tab bar, use the View menu, or Settings.",

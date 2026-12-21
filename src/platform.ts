@@ -37,7 +37,7 @@ export async function pickSavePath(defaultPath: string): Promise<string | null> 
 export async function confirmDialog(message: string, okLabel: string): Promise<boolean> {
   if (!isTauri) return confirm(message);
   const { ask } = await import("@tauri-apps/plugin-dialog");
-  return ask(message, { title: "RustNotepad", kind: "warning", okLabel, cancelLabel: t("Huỷ") });
+  return ask(message, { title: "Oxpad", kind: "warning", okLabel, cancelLabel: t("Huỷ") });
 }
 
 export async function setWindowTitle(title: string) {

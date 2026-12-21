@@ -1286,7 +1286,7 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
         { label: t("Tất cả lệnh và phím tắt"), hint: `${MOD}${SHIFT}P`, run: showPalette },
         { label: t("Mã nguồn trên GitHub"), run: () => openUrl("https://github.com/BoxiBoxi/RustNotepad") },
         SEP,
-        { label: t("Giới thiệu RustNotepad"), run: () => toast("RustNotepad 0.1 · Tauri 2 + CodeMirror 6 · icon Lucide (ISC)") },
+        { label: t("Giới thiệu Oxpad"), run: () => toast("Oxpad 0.1 · Tauri 2 + CodeMirror 6 · icon Phosphor (MIT)") },
       ],
     },
   ];
@@ -1682,7 +1682,7 @@ function renderAll() {
   const t = active;
   if (!t) return;
   const title = `${isDirty(t) ? "● " : ""}${t.name}`;
-  void setWindowTitle(`${title} — RustNotepad`);
+  void setWindowTitle(`${title} — Oxpad`);
   el.title.replaceChildren();
   const b = document.createElement("b");
   b.textContent = title;

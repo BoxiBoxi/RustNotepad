@@ -1,6 +1,6 @@
-<p align="center"><img src="design/logo/icon-macos.svg" width="112" alt="RustNotepad"></p>
+<p align="center"><img src="design/logo/v2/mac/RustNotepad.svg" width="112" alt="Oxpad"></p>
 
-<h1 align="center">RustNotepad</h1>
+<h1 align="center">Oxpad</h1>
 
 <p align="center">Text editor nhẹ, miễn phí, đa nền tảng (ưu tiên macOS). Có sẵn bộ công cụ xử lý text và tiện ích tiếng Việt.</p>
 
@@ -110,7 +110,7 @@ cd src-tauri && cargo test
 macOS, sau khi đã cài app vào Applications:
 
 ```sh
-echo "alias rnp='open -a RustNotepad'" >> ~/.zshrc
+echo "alias rnp='open -a Oxpad'" >> ~/.zshrc
 rnp ghi-chu.txt
 ```
 
@@ -137,7 +137,7 @@ design/              logo và mockup
 
 ## Giấy phép
 
-Chưa chọn giấy phép. RustNotepad không dùng mã nguồn của Notepad++.
+Chưa chọn giấy phép. Oxpad không dùng mã nguồn của Notepad++.
 
 ## Phát hành
 

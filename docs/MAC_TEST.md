@@ -1,4 +1,4 @@
-# Kiểm tra RustNotepad trên macOS
+# Kiểm tra Oxpad trên macOS
 
 Tài liệu cho người / agent test trên máy Mac. App mới được build và chạy thử trên Windows;
 phần dành riêng cho Mac đã viết nhưng **chưa từng chạy trên Mac**.
@@ -26,7 +26,7 @@ Ghi lại lỗi kèm ảnh chụp. Sửa được thì sửa, commit từng lỗ
 - [ ] Thanh cuộn hệ thống (không dùng thanh cuộn tự vẽ của Windows)
 
 **Menu hệ thống (src-tauri/src/menu.rs)**
-- [ ] Menu RustNotepad / Tệp / Sửa / Tìm / Xem đủ mục, phím tắt ⌘ đúng
+- [ ] Menu Oxpad / Tệp / Sửa / Tìm / Xem đủ mục, phím tắt ⌘ đúng
 - [ ] Đổi ngôn ngữ trong Cài đặt › Chung sang English: menu hệ thống đổi theo sang tiếng Anh
 - [ ] ⌘Q thoát, ⌘W đóng tab, ⌘, mở Cài đặt, ⌘⇧P bảng lệnh, ⌘⇧V xem trước
 
@@ -38,7 +38,7 @@ Ghi lại lỗi kèm ảnh chụp. Sửa được thì sửa, commit từng lỗ
 
 **File**
 - [ ] Mở file bằng kéo thả vào cửa sổ và vào icon trên Dock
-- [ ] "Open With › RustNotepad" trong Finder (sau khi build bản .app)
+- [ ] "Open With › Oxpad" trong Finder (sau khi build bản .app)
 - [ ] Lưu file có dấu tiếng Việt trong tên, đường dẫn có dấu cách
 - [ ] Sửa file từ ngoài (vd `echo dòng >> a.log`): tab tự tải lại, con trỏ ở cuối thì bám theo cuối
 - [ ] Xem trước Markdown có ảnh `![](img/a.png)` đường dẫn tương đối

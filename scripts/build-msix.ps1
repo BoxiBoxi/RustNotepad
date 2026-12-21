@@ -1,15 +1,15 @@
-﻿# Đóng gói RustNotepad thành MSIX để upload lên Microsoft Store (Partner Center).
+﻿# Đóng gói Oxpad thành MSIX để upload lên Microsoft Store (Partner Center).
 #
 # Chạy sau "npm run tauri build". Ví dụ:
-#   .\scripts\build-msix.ps1 -IdentityName "12345Ten.RustNotepad" -Publisher "CN=XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" -PublisherDisplayName "Ten Nha Phat Hanh"
+#   .\scripts\build-msix.ps1 -IdentityName "12345Ten.Oxpad" -Publisher "CN=XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" -PublisherDisplayName "Ten Nha Phat Hanh"
 # Ba giá trị trên lấy ở Partner Center › app của bạn › Product management › Product identity.
 # Không truyền thì dùng giá trị thử (chỉ để kiểm tra, Store sẽ từ chối).
 #
 # Thêm -Sign để tự tạo chứng chỉ thử và ký gói, cài thử trên máy này (cần quyền admin để tin chứng chỉ).
 param(
-  [string]$IdentityName = "RustNotepad.Test",
-  [string]$Publisher = "CN=RustNotepad Test",
-  [string]$PublisherDisplayName = "RustNotepad",
+  [string]$IdentityName = "Oxpad.Test",
+  [string]$Publisher = "CN=Oxpad Test",
+  [string]$PublisherDisplayName = "Oxpad",
   [switch]$Sign
 )
 $ErrorActionPreference = "Stop"
@@ -48,17 +48,17 @@ $cfg = Get-Content priconfig.xml -Raw
 Remove-Item priconfig.xml
 Pop-Location
 
-$msix = "$outDir\RustNotepad_${version}_x64.msix"
+$msix = "$outDir\Oxpad_${version}_x64.msix"
 & "$bin\makeappx.exe" pack /d $stage /p $msix /o | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "makeappx lỗi ($LASTEXITCODE)" }
 
 if ($Sign) {
   $cert = New-SelfSignedCertificate -Type Custom -Subject $Publisher -KeyUsage DigitalSignature `
-    -FriendlyName "RustNotepad test" -CertStoreLocation "Cert:\CurrentUser\My" `
+    -FriendlyName "Oxpad test" -CertStoreLocation "Cert:\CurrentUser\My" `
     -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}")
   & "$bin\signtool.exe" sign /fd SHA256 /sha1 $cert.Thumbprint $msix | Out-Null
-  Export-Certificate -Cert $cert -FilePath "$outDir\RustNotepad-test.cer" | Out-Null
-  Write-Host "Đã ký thử. Tin chứng chỉ $outDir\RustNotepad-test.cer (Local Machine › Trusted People) rồi mở file .msix để cài."
+  Export-Certificate -Cert $cert -FilePath "$outDir\Oxpad-test.cer" | Out-Null
+  Write-Host "Đã ký thử. Tin chứng chỉ $outDir\Oxpad-test.cer (Local Machine › Trusted People) rồi mở file .msix để cài."
 }
 
 Write-Host "Xong: $msix"

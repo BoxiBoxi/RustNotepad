@@ -49,7 +49,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: &str) -> tauri::Result<Menu<R
         }
     };
 
-    let app_menu = SubmenuBuilder::new(app, "RustNotepad")
+    let app_menu = SubmenuBuilder::new(app, "Oxpad")
         .about(None)
         .separator()
         .item(&item("settings", "Cài đặt…", Some("CmdOrCtrl+,"))?)

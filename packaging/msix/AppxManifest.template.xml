@@ -17,7 +17,7 @@
     ProcessorArchitecture="x64" />
 
   <Properties>
-    <DisplayName>RustNotepad</DisplayName>
+    <DisplayName>Oxpad</DisplayName>
     <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
     <Description>Lightweight, fast text and code editor built with Rust.</Description>
@@ -36,12 +36,12 @@
   <Applications>
     <Application Id="RustNotepad" Executable="rustnotepad.exe" EntryPoint="Windows.FullTrustApplication">
       <uap:VisualElements
-        DisplayName="RustNotepad"
+        DisplayName="Oxpad"
         Description="Lightweight, fast text and code editor"
         BackgroundColor="transparent"
         Square150x150Logo="Assets\Square150x150Logo.png"
         Square44x44Logo="Assets\Square44x44Logo.png">
-        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square71x71Logo="Assets\Square71x71Logo.png" Square310x310Logo="Assets\Square310x310Logo.png" ShortName="RustNotepad" />
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" Square71x71Logo="Assets\Square71x71Logo.png" Square310x310Logo="Assets\Square310x310Logo.png" ShortName="Oxpad" />
       </uap:VisualElements>
       <Extensions>
         <!-- gõ "rnp file.txt" trong terminal -->
