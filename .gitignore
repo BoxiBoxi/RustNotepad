@@ -7,3 +7,8 @@ src-tauri/gen/schemas/
 .claude/settings.local.json
 .icons-mac/
 /release/
+
+# khoá ký cập nhật và cấu hình deploy: không bao giờ commit
+/data/
+*.key
+.env
