@@ -29,6 +29,7 @@ fn en(label: &str) -> &str {
         "Xem" => "View",
         "Bảng lệnh…" => "Command Palette…",
         "Ẩn/hiện thanh bên" => "Toggle Sidebar",
+        "Ẩn/hiện thanh công cụ" => "Toggle Toolbar",
         "Tự xuống dòng" => "Word Wrap",
         "Hiện ký tự ẩn" => "Show Invisibles",
         "Tab sau" => "Next Tab",
@@ -101,6 +102,8 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: &str) -> tauri::Result<Menu<R
     let view = SubmenuBuilder::new(app, tr("Xem"))
         .item(&item("palette", "Bảng lệnh…", Some("CmdOrCtrl+Shift+P"))?)
         .item(&item("toggle-sidebar", "Ẩn/hiện thanh bên", Some("CmdOrCtrl+B"))?)
+        // Trên Mac thanh công cụ mặc định ẩn: để mục này ở menu Xem cho người dùng tìm thấy
+        .item(&item("toggle-toolbar", "Ẩn/hiện thanh công cụ", None)?)
         .item(&item("toggle-wrap", "Tự xuống dòng", Some("Alt+Z"))?)
         .item(&item("toggle-whitespace", "Hiện ký tự ẩn", None)?)
         .item(&item("preview", "Xem trước Markdown / HTML", Some("CmdOrCtrl+Shift+V"))?)
