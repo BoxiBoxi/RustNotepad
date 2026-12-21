@@ -8,6 +8,7 @@ use tauri::{AppHandle, Runtime};
 fn en(label: &str) -> &str {
     match label {
         "Cài đặt…" => "Settings…",
+        "Kiểm tra cập nhật…" => "Check for Updates…",
         "Tệp" => "File",
         "Tab mới" => "New Tab",
         "Mở file…" => "Open File…",
@@ -52,6 +53,7 @@ pub fn build<R: Runtime>(app: &AppHandle<R>, lang: &str) -> tauri::Result<Menu<R
 
     let app_menu = SubmenuBuilder::new(app, "Oxpad")
         .about(None)
+        .item(&item("check-updates", "Kiểm tra cập nhật…", None)?)
         .separator()
         .item(&item("settings", "Cài đặt…", Some("CmdOrCtrl+,"))?)
         .separator()
