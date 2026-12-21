@@ -202,3 +202,28 @@ pub fn open_terminal(dir: String) -> Result<(), String> {
         .ok_or_else(|| std::io::Error::new(std::io::ErrorKind::NotFound, "không tìm thấy terminal"));
     result.map(|_| ()).map_err(|e| format!("Không mở được terminal: {e}"))
 }
+
+/// Kênh cập nhật của bản đang chạy:
+/// - "store": cài từ Microsoft Store (MSIX) hay Mac App Store, Store tự cập nhật
+/// - "package": Linux cài bằng .deb / .rpm, cập nhật qua trình quản lý gói
+/// - "github": bản tải từ GitHub (setup.exe / .msi, .dmg, AppImage), app tự cập nhật
+#[tauri::command]
+pub fn update_channel() -> &'static str {
+    let exe = std::env::current_exe().unwrap_or_default();
+    let path = exe.to_string_lossy().to_string();
+    if cfg!(target_os = "windows") && path.to_ascii_lowercase().contains("\\windowsapps\\") {
+        return "store";
+    }
+    if cfg!(target_os = "macos") {
+        // app tải từ Mac App Store có file biên nhận trong Contents/_MASReceipt
+        if let Some(contents) = exe.parent().and_then(|p| p.parent()) {
+            if contents.join("_MASReceipt").exists() {
+                return "store";
+            }
+        }
+    }
+    if cfg!(target_os = "linux") && std::env::var_os("APPIMAGE").is_none() {
+        return "package";
+    }
+    "github"
+}

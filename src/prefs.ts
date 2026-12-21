@@ -25,6 +25,7 @@ export interface PrefsValues {
   toolbar: boolean;
   menubar: boolean;
   toolbarHidden: string[];
+  autoUpdate: boolean;
 }
 
 export interface PrefsContext {
@@ -96,7 +97,7 @@ function row(label: string, control: Node, note?: string) {
   return h("div", { class: "pf-row" }, h("div", { class: "pf-label" }, label, ...(note ? [h("small", {}, note)] : [])), control);
 }
 
-function toggle(ctx: PrefsContext, key: "wrap" | "whitespace" | "autocomplete" | "closeBrackets" | "autoReload" | "vim" | "minimap" | "sidebar" | "toolbar" | "menubar") {
+function toggle(ctx: PrefsContext, key: "wrap" | "whitespace" | "autocomplete" | "closeBrackets" | "autoReload" | "vim" | "minimap" | "sidebar" | "toolbar" | "menubar" | "autoUpdate") {
   const input = h("input", { type: "checkbox", checked: ctx.values[key] }) as HTMLInputElement;
   input.addEventListener("change", () => {
     ctx.values[key] = input.checked;
@@ -221,7 +222,10 @@ function generalPage(ctx: PrefsContext) {
   const sel = h("select") as HTMLSelectElement;
   for (const [code, name] of ctx.languages) sel.append(h("option", { value: code, selected: code === ctx.lang }, name));
   sel.addEventListener("change", () => ctx.setLang(sel.value));
-  return [row(t("Ngôn ngữ giao diện"), sel, t("Áp dụng sau khi tải lại giao diện"))];
+  return [
+    row(t("Ngôn ngữ giao diện"), sel, t("Áp dụng sau khi tải lại giao diện")),
+    row(t("Tự kiểm tra bản mới"), toggle(ctx, "autoUpdate"), t("Lúc mở app, hỏi trước khi cài. Bản Store do Store tự cập nhật")),
+  ];
 }
 
 const PAGES: [string, string, (ctx: PrefsContext) => Node[]][] = [

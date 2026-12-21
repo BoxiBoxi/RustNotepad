@@ -2,8 +2,9 @@ import "./styles.css";
 import { api } from "./api";
 import {
   applySettings, closeFind, ensureTab, initChrome, isFindOpen, isMac, menubarMenus, MENU_COMMANDS, openDropped, openPath,
-  restoreSession, runCommand, saveSessionNow, showPalette, toggleSidebar, view,
+  restoreSession, runCommand, saveSessionNow, settings, showPalette, toggleSidebar, updaterHost, view,
 } from "./app";
+import { checkForUpdates } from "./updater";
 import { initMenubar } from "./menubar";
 import { lang, translateDom } from "./i18n";
 import { invokeMenuLanguage } from "./platform";
@@ -145,6 +146,9 @@ async function boot() {
   await onDropPaths((paths) => void openDropped(paths));
   await onCloseRequested(saveSessionNow);
   view.focus();
+
+  // kiểm tra bản mới sau khi app đã mở xong, không làm chậm lúc khởi động
+  if (settings.autoUpdate) setTimeout(() => void checkForUpdates(updaterHost, false), 5000);
 }
 
 void boot();

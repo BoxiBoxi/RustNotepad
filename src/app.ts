@@ -1,5 +1,6 @@
 // Lõi giao diện RustNotepad: tab, lệnh, thanh trạng thái, phiên làm việc.
 import { EditorSelection, EditorState, Text, TransactionSpec } from "@codemirror/state";
+import { appVersion, checkForUpdates, type UpdaterHost } from "./updater";
 import { EditorView, ViewUpdate } from "@codemirror/view";
 import { gotoLine, selectNextOccurrence, selectSelectionMatches } from "@codemirror/search";
 import {
@@ -87,6 +88,8 @@ export const settings = {
   accent: null as string | null,
   editorFont: null as string | null,
   uiFontSize: 13,
+  /** Tự kiểm tra bản mới lúc mở app (chỉ bản tải từ GitHub) */
+  autoUpdate: true,
 };
 
 const DEFAULTS = JSON.parse(JSON.stringify({ ...settings, find: undefined, recent: undefined, folder: undefined }));
@@ -132,6 +135,8 @@ const browseRoot = () => settings.folder ?? tree.rootPath;
 
 const textOf = (s: string) => Text.of(s.split("\n"));
 const isDirty = (t: Tab) => t.metaDirty || !t.state.doc.eq(t.saved);
+/** Số tab đã có file trên đĩa mà đang có thay đổi chưa lưu */
+export const unsavedCount = () => tabs.filter((x) => x.path && isDirty(x)).length;
 
 let toastTimer = 0;
 export function toast(message: string, kind: "info" | "warn" | "error" = "info") {
@@ -141,6 +146,12 @@ export function toast(message: string, kind: "info" | "warn" | "error" = "info")
   clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => (el.toast.hidden = true), kind === "error" ? 6000 : 3200);
 }
+
+export const updaterHost: UpdaterHost = {
+  toast,
+  unsavedCount: () => unsavedCount(),
+  saveSession: () => saveSessionNow(),
+};
 
 function untitledName() {
   for (let n = 1; ; n++) {
@@ -1029,6 +1040,7 @@ const commands: Command[] = [
   { id: "toggle-toolbar", title: t("Ẩn/hiện thanh công cụ"), category: t("Xem"), run: toggleToolbar },
   ...(isMac ? [] : [{ id: "toggle-menubar", title: t("Ẩn/hiện thanh menu"), category: t("Xem"), run: toggleMenubar }]),
   { id: "settings", title: t("Cài đặt…"), category: t("Tệp"), hint: `${MOD},`, run: () => showPrefs() },
+  { id: "check-updates", title: t("Kiểm tra cập nhật…"), category: t("Trợ giúp"), run: () => void checkForUpdates(updaterHost, true) },
   { id: "compare", title: t("So sánh với…"), category: t("Công cụ"), run: compareWith },
   { id: "json-validate", title: t("Kiểm tra JSON (nhảy tới chỗ lỗi)"), category: "JSON", run: validateJson },
   { id: "jwt-decode", title: t("Giải mã JWT (tab mới)"), category: t("Mã hoá"), run: () => toolToTab("jwt_decode", "jwt.json") },
@@ -1394,8 +1406,9 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
       label: t("Trợ giúp"), items: () => [
         { label: t("Tất cả lệnh và phím tắt"), hint: `${MOD}${SHIFT}P`, run: showPalette },
         { label: t("Mã nguồn trên GitHub"), run: () => openUrl("https://github.com/BoxiBoxi/RustNotepad") },
+        cmd("check-updates"),
         SEP,
-        { label: t("Giới thiệu Oxpad"), run: () => toast("Oxpad 0.1 · Tauri 2 + CodeMirror 6 · icon Lucide (ISC)") },
+        { label: t("Giới thiệu Oxpad"), run: () => void appVersion().then((v) => toast(`Oxpad ${v} · Tauri 2 + CodeMirror 6 · icon Lucide (ISC)`)) },
       ],
     },
   ];

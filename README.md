@@ -143,5 +143,6 @@ Nếu Oxpad giúp ích cho bạn, hãy tặng repo một ⭐ để nhiều ngư�
 
 ## Phát hành
 
+- Bản mới trên GitHub, tự cập nhật, link tải cố định: [docs/RELEASE.md](docs/RELEASE.md)
 - Windows / Microsoft Store: [docs/MICROSOFT_STORE.md](docs/MICROSOFT_STORE.md) (gói MSIX: `scripts/build-msix.ps1`)
 - Kiểm tra trên macOS: [docs/MAC_TEST.md](docs/MAC_TEST.md)

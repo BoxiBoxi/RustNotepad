@@ -31,6 +31,8 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .manage(PendingFiles(Mutex::new(files_from_args())))
         .setup(|app| {
             // Cửa sổ khởi tạo ẩn ("visible": false) để không lộ khung trống trong lúc WebView2 nạp;
@@ -58,6 +60,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::open_file,
+            commands::update_channel,
             commands::reopen_with_encoding,
             commands::save_file,
             commands::read_dir,

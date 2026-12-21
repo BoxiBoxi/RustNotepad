@@ -11,6 +11,8 @@
 # Biến môi trường (tuỳ chọn):
 #   APPLE_SIGNING_IDENTITY  mặc định: chứng chỉ "Developer ID Application" đầu tiên trong keychain
 #   NOTARY_PROFILE          tên hồ sơ notarytool, mặc định oxpad-notary
+#   TAURI_SIGNING_PRIVATE_KEY  khoá ký tự cập nhật; mặc định đọc ~/.tauri/oxpad-updater.key nếu có.
+#                              Có khoá thì tạo thêm Oxpad_<ver>_universal.app.tar.gz(.sig) cho tự cập nhật.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -20,9 +22,20 @@ PROFILE="${NOTARY_PROFILE:-oxpad-notary}"
 NAME=$(node -p "require('./src-tauri/tauri.conf.json').productName")
 VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
 
+UPDATER_ARGS=()
+if [ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ] && [ -f "$HOME/.tauri/oxpad-updater.key" ]; then
+  export TAURI_SIGNING_PRIVATE_KEY="$(cat "$HOME/.tauri/oxpad-updater.key")"
+fi
+if [ -n "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+  export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="${TAURI_SIGNING_PRIVATE_KEY_PASSWORD:-}"
+  UPDATER_ARGS=(--config src-tauri/tauri.updater.conf.json)
+else
+  echo "==> Không có khoá ký cập nhật (~/.tauri/oxpad-updater.key): bản này sẽ không tự cập nhật được"
+fi
+
 echo "==> Build universal, ký bằng: $IDENTITY"
 rustup target add aarch64-apple-darwin x86_64-apple-darwin >/dev/null
-APPLE_SIGNING_IDENTITY="$IDENTITY" npx tauri build --target universal-apple-darwin --bundles app
+APPLE_SIGNING_IDENTITY="$IDENTITY" npx tauri build --target universal-apple-darwin --bundles app ${UPDATER_ARGS[@]+"${UPDATER_ARGS[@]}"}
 
 APP="src-tauri/target/universal-apple-darwin/release/bundle/macos/$NAME.app"
 OUT="src-tauri/target/release-mac"
@@ -56,4 +69,12 @@ else
   echo "    xcrun notarytool store-credentials $PROFILE --apple-id <email Apple ID> --team-id <TEAM ID>"
   echo "    rồi chạy lại script này."
 fi
+TARBALL="src-tauri/target/universal-apple-darwin/release/bundle/macos/$NAME.app.tar.gz"
+if [ -f "$TARBALL.sig" ]; then
+  cp "$TARBALL" "$OUT/${NAME}_${VERSION}_universal.app.tar.gz"
+  cp "$TARBALL.sig" "$OUT/${NAME}_${VERSION}_universal.app.tar.gz.sig"
+  echo "==> Gói tự cập nhật: $OUT/${NAME}_${VERSION}_universal.app.tar.gz (+ .sig)"
+fi
 echo "==> Xong: $DMG"
+echo "    Tải lên release: gh release upload v$VERSION \"$OUT\"/${NAME}_${VERSION}_universal.* --clobber"
+echo "    Khi đủ bản cài mọi nền tảng: node scripts/publish-release.mjs v$VERSION"

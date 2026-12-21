@@ -53,7 +53,17 @@ jobs:
       - run: npm ci
 
       - name: Build
-        run: npx tauri build --bundles deb,rpm,appimage
+        env:
+          # khoá ký tự cập nhật (Settings › Secrets › Actions). Không có thì AppImage không tự cập nhật được.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            npx tauri build --bundles deb,rpm,appimage --config src-tauri/tauri.updater.conf.json
+          else
+            echo "::warning::Chưa có secret TAURI_SIGNING_PRIVATE_KEY: AppImage sẽ không tự cập nhật được"
+            npx tauri build --bundles deb,rpm,appimage
+          fi
 
       - name: Tải lên release ${{ env.TAG }}
         env:
@@ -61,4 +71,4 @@ jobs:
         run: |
           cd src-tauri/target/release/bundle
           ls -la deb rpm appimage
-          gh release upload "$TAG" deb/*.deb rpm/*.rpm appimage/*.AppImage --clobber --repo "$GITHUB_REPOSITORY"
+          gh release upload "$TAG" deb/*.deb rpm/*.rpm appimage/*.AppImage $(ls appimage/*.AppImage.sig 2>/dev/null) --clobber --repo "$GITHUB_REPOSITORY"
