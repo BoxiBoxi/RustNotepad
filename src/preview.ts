@@ -1,8 +1,6 @@
 // Xem trước Markdown / HTML ở nửa phải vùng soạn thảo.
 // - Markdown: dựng bằng marked, lọc qua DOMPurify (file lạ không chạy được script trong app), cuộn theo editor.
 // - HTML: hiện trong iframe sandbox; mặc định không chạy JavaScript, bật tay bằng nút trên đầu khung.
-import { marked } from "marked";
-import DOMPurify from "dompurify";
 import { EditorView } from "@codemirror/view";
 import { t } from "./i18n";
 import { icon } from "./icons";
@@ -48,16 +46,25 @@ function loadData(path: string) {
   return pr;
 }
 
-// Ảnh cục bộ trong Markdown: bỏ src tạm (tránh WebView gọi đường dẫn sai), nạp sau bằng data URL
-DOMPurify.addHook("afterSanitizeAttributes", (node) => {
-  if (node.tagName === "IMG") {
-    const src = node.getAttribute("src") ?? "";
-    if (src && !isRemote(src)) {
-      node.setAttribute("data-local", src);
-      node.removeAttribute("src");
-    }
-  }
-});
+// marked + DOMPurify chỉ nạp khi xem trước Markdown lần đầu (không làm chậm lúc mở app)
+let md: { marked: typeof import("marked").marked; purify: typeof import("dompurify").default } | null = null;
+let mdLoading: Promise<void> | null = null;
+function loadMarkdown() {
+  return (mdLoading ??= Promise.all([import("marked"), import("dompurify")]).then(([m, d]) => {
+    const purify = d.default;
+    // Ảnh cục bộ trong Markdown: bỏ src tạm (tránh WebView gọi đường dẫn sai), nạp sau bằng data URL
+    purify.addHook("afterSanitizeAttributes", (node) => {
+      if (node.tagName === "IMG") {
+        const src = node.getAttribute("src") ?? "";
+        if (src && !isRemote(src)) {
+          node.setAttribute("data-local", src);
+          node.removeAttribute("src");
+        }
+      }
+    });
+    md = { marked: m.marked, purify };
+  }));
+}
 
 export type PreviewKind = "markdown" | "html" | "csv";
 
@@ -227,7 +234,14 @@ function render() {
     scriptsBtn.hidden = true;
     frame.hidden = true;
     mdBox.hidden = false;
-    const html = DOMPurify.sanitize(marked.parse(text, { gfm: true, breaks: false, async: false }) as string);
+    if (!md) {
+      void loadMarkdown().then(() => {
+        lastHtml = "";
+        render();
+      });
+      return;
+    }
+    const html = md.purify.sanitize(md.marked.parse(text, { gfm: true, breaks: false, async: false }) as string);
     if (html === lastHtml) return;
     lastHtml = html;
     const top = mdBox.scrollTop;

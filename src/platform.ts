@@ -40,6 +40,13 @@ export async function confirmDialog(message: string, okLabel: string): Promise<b
   return ask(message, { title: "Oxpad", kind: "warning", okLabel, cancelLabel: t("Huỷ") });
 }
 
+/** Hiện cửa sổ chính (khởi tạo ẩn để không lộ khung trống lúc mở app). */
+export async function showWindow() {
+  if (!isTauri) return;
+  const { getCurrentWindow } = await import("@tauri-apps/api/window");
+  await getCurrentWindow().show().catch(() => {});
+}
+
 export async function setWindowTitle(title: string) {
   document.title = title;
   if (!isTauri) return;

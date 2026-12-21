@@ -4,7 +4,7 @@ use crate::{document, search, session, text_tools, PendingFiles};
 use tauri::{AppHandle, State};
 
 #[tauri::command]
-pub fn open_file(path: String) -> Result<document::OpenedDoc, String> {
+pub async fn open_file(path: String) -> Result<document::OpenedDoc, String> {
     document::open(&path, None)
 }
 
@@ -27,7 +27,7 @@ pub fn save_file(
 /// Dấu thời gian + kích thước của từng file ("mtime_ms:size"), None nếu không còn.
 /// Giao diện so sánh để biết file bị sửa bên ngoài.
 #[tauri::command]
-pub fn file_stamps(paths: Vec<String>) -> Vec<Option<String>> {
+pub async fn file_stamps(paths: Vec<String>) -> Vec<Option<String>> {
     paths
         .iter()
         .map(|p| {
@@ -42,12 +42,12 @@ pub fn file_stamps(paths: Vec<String>) -> Vec<Option<String>> {
 }
 
 #[tauri::command]
-pub fn read_dir(path: String) -> Result<Vec<document::DirEntry>, String> {
+pub async fn read_dir(path: String) -> Result<Vec<document::DirEntry>, String> {
     document::list_dir(&path)
 }
 
 #[tauri::command]
-pub fn path_kind(path: String) -> &'static str {
+pub async fn path_kind(path: String) -> &'static str {
     let p = std::path::Path::new(&path);
     if p.is_dir() {
         "dir"
@@ -59,7 +59,7 @@ pub fn path_kind(path: String) -> &'static str {
 }
 
 #[tauri::command]
-pub fn load_session(app: AppHandle) -> Result<Option<String>, String> {
+pub async fn load_session(app: AppHandle) -> Result<Option<String>, String> {
     session::load(&app)
 }
 

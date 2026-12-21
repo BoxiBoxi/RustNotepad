@@ -9,7 +9,7 @@ import { lang, translateDom } from "./i18n";
 import { invokeMenuLanguage } from "./platform";
 import { isOpen as paletteOpen } from "./palette";
 import { iconSvg } from "./icons";
-import { isWindows, listenEvent, onCloseRequested, onDropPaths } from "./platform";
+import { isWindows, listenEvent, onCloseRequested, onDropPaths, showWindow } from "./platform";
 
 document.body.classList.add(isMac ? "mac" : isWindows ? "win" : "linux");
 document.documentElement.lang = lang;
@@ -87,7 +87,7 @@ for (const id of ["btn-open-folder", "btn-open-file"]) document.getElementById(i
 for (const id of ["results-close"]) document.getElementById(id)!.innerHTML = iconSvg("x", 14, 2);
 document.querySelector("#find .x")!.innerHTML = iconSvg("x", 14, 2);
 if (!isMac) initMenubar(document.getElementById("menubar")!, menubarMenus);
-// icon hàng tiêu đề (macOS) lấy cùng bộ Phosphor với phần còn lại
+// icon hàng tiêu đề (macOS) lấy cùng bộ Lucide với phần còn lại
 document.getElementById("btn-sidebar")!.innerHTML = iconSvg("sidebar", 16);
 document.getElementById("btn-palette")!.innerHTML = iconSvg("command", 16);
 document.getElementById("btn-palette")!.onclick = showPalette;
@@ -101,6 +101,16 @@ async function boot() {
   const restored = await restoreSession();
   initChrome(); // dựng lại theo cài đặt đã khôi phục
   if (!restored) ensureTab();
+  // hiện cửa sổ sau khi trình duyệt vẽ xong khung hình đầu (hai lần rAF = đã qua một lần vẽ);
+  // WebView trong cửa sổ ẩn có thể hoãn rAF, nên có hẹn giờ dự phòng
+  let shown = false;
+  const show = () => {
+    if (shown) return;
+    shown = true;
+    void showWindow();
+  };
+  requestAnimationFrame(() => requestAnimationFrame(show));
+  setTimeout(show, 150);
 
   // file truyền vào từ dòng lệnh (`rnp file.txt`) hoặc Finder "Mở bằng"
   for (const p of await api.takePendingFiles().catch(() => [])) await openPath(p);

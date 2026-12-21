@@ -11,7 +11,7 @@ import { foldAll, LanguageDescription, unfoldAll } from "@codemirror/language";
 import { api, ENCODINGS, isTauri, LineEnding, OpenedDoc } from "./api";
 import {
   autocompleteConf, autocompleteExtension, bracketsConf, bracketsExtension, createState, languageByName,
-  minimapConf, minimapExtension, vimConf, vimExtension,
+  loadOptional, minimapConf, minimapExtension, vimConf, vimExtension,
   languageConf, languageForFile, languageList, loadLanguage, onEditorUpdate, whitespaceConf, whitespaceExtension,
   wrapConf, wrapExtension,
 } from "./editor";
@@ -22,7 +22,10 @@ import {
 import { bookmarkLines, clearBookmarks, countSelectionMatches } from "./decorations";
 import { addCursorVertical, cursorsAtLineEnds, duplicate, gotoBookmark, insertLineAbove, joinLines, toggleBookmark } from "./editing";
 import { MenuItem, showContextMenu } from "./contextmenu";
-import { closeCompare, openCompare, type CompareSide } from "./compare";
+import type { CompareSide } from "./compare";
+
+// khung So sánh (kèm @codemirror/merge) chỉ nạp khi dùng lần đầu
+let compareMod: typeof import("./compare") | null = null;
 import { alignColumns, compactColumns, csvToJson, csvToMarkdown, delimiterFor } from "./csv";
 import { askText } from "./ask";
 import { evaluate, formatNumber, numbersIn } from "./calc";
@@ -185,6 +188,16 @@ function addTab(init: NewTab, activate = true): Tab {
   return tab;
 }
 
+/** Vim / minimap đang bật mà chưa nạp: nạp xong thì cấu hình lại editor đang hiển thị. */
+function ensureOptional() {
+  void loadOptional(settings).then((loaded) => {
+    if (!loaded) return;
+    view.dispatch({
+      effects: [vimConf.reconfigure(vimExtension(settings.vim)), minimapConf.reconfigure(minimapExtension(settings.minimap))],
+    });
+  });
+}
+
 function activateTab(tab: Tab) {
   const switching = active !== tab;
   if (active && active !== tab) active.scrollTop = view.scrollDOM.scrollTop;
@@ -200,9 +213,10 @@ function activateTab(tab: Tab) {
       minimapConf.reconfigure(minimapExtension(settings.minimap)),
     ],
   });
+  ensureOptional();
   onTabSwitched();
   refreshPreview();
-  if (switching) closeCompare(); // so sánh gắn với tab cũ
+  if (switching) compareMod?.closeCompare(); // so sánh gắn với tab cũ
   const top = tab.scrollTop;
   requestAnimationFrame(() => (view.scrollDOM.scrollTop = top));
   tree.setActive(tab.path);
@@ -1016,6 +1030,7 @@ function toggleSetting(key: Toggle) {
     minimap: () => minimapConf.reconfigure(minimapExtension(settings.minimap)),
   }[key]();
   view.dispatch({ effects: effect });
+  ensureOptional();
   if (key === "autocomplete" || key === "closeBrackets" || key === "vim") toast(`${TOGGLE_LABEL[key]}: ${settings[key] ? t("bật") : t("tắt")}`);
   renderStatus();
   scheduleSession();
@@ -1286,7 +1301,7 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
         { label: t("Tất cả lệnh và phím tắt"), hint: `${MOD}${SHIFT}P`, run: showPalette },
         { label: t("Mã nguồn trên GitHub"), run: () => openUrl("https://github.com/BoxiBoxi/RustNotepad") },
         SEP,
-        { label: t("Giới thiệu Oxpad"), run: () => toast("Oxpad 0.1 · Tauri 2 + CodeMirror 6 · icon Phosphor (MIT)") },
+        { label: t("Giới thiệu Oxpad"), run: () => toast("Oxpad 0.1 · Tauri 2 + CodeMirror 6 · icon Lucide (ISC)") },
       ],
     },
   ];
@@ -1477,6 +1492,7 @@ function showPrefs(page?: string) {
             minimapConf.reconfigure(minimapExtension(settings.minimap)),
           ],
         });
+        ensureOptional();
         view.requestMeasure();
         renderStatus();
         scheduleSession();
@@ -1498,7 +1514,9 @@ async function startCompare(other: Promise<CompareSide | null>) {
   const a = await other;
   if (!a || cur !== active) return;
   const b = await sideOf(cur.name, cur.state.doc.toString(), cur.language);
-  openCompare(document.getElementById("editor-wrap")!, a, b, () => view.focus());
+  compareMod ??= await import("./compare");
+  if (cur !== active) return;
+  compareMod.openCompare(document.getElementById("editor-wrap")!, a, b, () => view.focus());
 }
 
 /** Chọn văn bản để so với file đang mở: bản đã lưu, một tab khác, hoặc một file trên đĩa. */
@@ -1920,8 +1938,15 @@ export async function restoreSession(): Promise<boolean> {
   Object.assign(settings, s.settings ?? {});
   settings.find = { ...defaultFindSettings(), ...(s.settings?.find ?? {}) };
   applySettings();
-  for (const st of s.tabs ?? []) {
-    const disk = st.path ? await api.openFile(st.path).catch(() => null) : null;
+  // đọc mọi file và thư mục cùng lúc (không chờ từng cái), rồi mới dựng tab theo đúng thứ tự
+  const folder = settings.folder;
+  const folderReady = folder
+    ? api.pathKind(folder).then((k) => (k === "dir" ? tree.setRoot(folder).then(() => true) : false)).catch(() => false)
+    : Promise.resolve(false);
+  const sessionTabs = s.tabs ?? [];
+  const disks = await Promise.all(sessionTabs.map((st) => (st.path ? api.openFile(st.path).catch(() => null) : null)));
+  for (const [i, st] of sessionTabs.entries()) {
+    const disk = disks[i];
     if (st.content === undefined && !disk) continue; // file đã bị xoá và không có bản chưa lưu
     const doc = st.content ?? disk!.text;
     const tab = addTab(
@@ -1937,8 +1962,7 @@ export async function restoreSession(): Promise<boolean> {
     tab.state = tab.state.update({ selection: EditorSelection.single(Math.min(st.anchor, len), Math.min(st.head, len)), scrollIntoView: true }).state;
     void applyLanguage(tab, st.language ? languageByName(st.language) : languageForFile(tab.name));
   }
-  if (settings.folder && (await api.pathKind(settings.folder)) === "dir") await tree.setRoot(settings.folder);
-  else settings.folder = null;
+  if (!(await folderReady)) settings.folder = null;
   folderFilesCache = null;
   if (!tabs.length) return false;
   activateTab(tabs[Math.min(Math.max(0, s.active), tabs.length - 1)]);

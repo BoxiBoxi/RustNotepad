@@ -19,8 +19,6 @@ import {
 import { languages as builtinLanguages } from "@codemirror/language-data";
 import { csvLanguages } from "./csv";
 import { indentationMarkers } from "@replit/codemirror-indentation-markers";
-import { vim } from "@replit/codemirror-vim";
-import { showMinimap } from "@replit/codemirror-minimap";
 
 const languages = [...builtinLanguages, ...csvLanguages];
 import { tags as t } from "@lezer/highlight";
@@ -52,10 +50,25 @@ function wordCompletion(ctx: CompletionContext) {
 export const autocompleteExtension = (on: boolean): Extension =>
   autocompletion({ activateOnTyping: on, icons: false, maxRenderedOptions: 50 });
 export const bracketsExtension = (on: boolean): Extension => (on ? closeBrackets() : []);
-export const vimExtension = (on: boolean): Extension => (on ? vim({ status: true }) : []);
+// Vim và minimap ít người bật nhưng nặng (Vim chiếm khoảng 1/3 gói JS), nên chỉ nạp khi cần:
+// lúc chưa nạp xong, phần mở rộng tương ứng tạm là rỗng; app gọi loadOptional rồi cấu hình lại.
+let vimMod: typeof import("@replit/codemirror-vim") | null = null;
+let minimapMod: typeof import("@replit/codemirror-minimap") | null = null;
+
+/** Nạp Vim / minimap nếu đang bật mà chưa có; trả về true khi vừa nạp thêm (cần cấu hình lại editor). */
+export async function loadOptional(opts: { vim: boolean; minimap: boolean }): Promise<boolean> {
+  const jobs: Promise<unknown>[] = [];
+  if (opts.vim && !vimMod) jobs.push(import("@replit/codemirror-vim").then((m) => (vimMod = m)));
+  if (opts.minimap && !minimapMod) jobs.push(import("@replit/codemirror-minimap").then((m) => (minimapMod = m)));
+  if (!jobs.length) return false;
+  await Promise.all(jobs);
+  return true;
+}
+
+export const vimExtension = (on: boolean): Extension => (on && vimMod ? vimMod.vim({ status: true }) : []);
 export const minimapExtension = (on: boolean): Extension =>
-  on
-    ? showMinimap.compute([], () => ({
+  on && minimapMod
+    ? minimapMod.showMinimap.compute([], () => ({
         create: () => ({ dom: Object.assign(document.createElement("div"), { className: "rnp-minimap" }) }),
         displayText: "blocks",
         showOverlay: "mouse-over",

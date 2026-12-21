@@ -10,7 +10,7 @@ mod session;
 mod text_tools;
 
 use std::sync::Mutex;
-use tauri::Emitter;
+use tauri::{Emitter, Manager};
 
 /// File được yêu cầu mở trước khi giao diện sẵn sàng (tham số dòng lệnh, Finder "Open With").
 pub struct PendingFiles(pub Mutex<Vec<String>>);
@@ -33,6 +33,17 @@ pub fn run() {
         .plugin(tauri_plugin_clipboard_manager::init())
         .manage(PendingFiles(Mutex::new(files_from_args())))
         .setup(|app| {
+            // Cửa sổ khởi tạo ẩn ("visible": false) để không lộ khung trống trong lúc WebView2 nạp;
+            // giao diện tự hiện cửa sổ sau khi vẽ xong (main.ts). Lưới an toàn: nếu giao diện lỗi
+            // và chưa hiện sau 3 giây thì Rust hiện giùm, app không bao giờ chạy mà vô hình.
+            if let Some(win) = app.get_webview_window("main") {
+                std::thread::spawn(move || {
+                    std::thread::sleep(std::time::Duration::from_secs(3));
+                    if !win.is_visible().unwrap_or(true) {
+                        let _ = win.show();
+                    }
+                });
+            }
             let menu = menu::build(app.handle(), "vi")?;
             // macOS luôn có thanh menu hệ thống: cần menu riêng để ⌘W đóng tab
             // (thay vì đóng cửa sổ) và để Edit > Copy/Paste hoạt động trong WebView.
