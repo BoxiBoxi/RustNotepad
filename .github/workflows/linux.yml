@@ -1,0 +1,64 @@
+# Build bản cài Linux (.deb, .rpm, AppImage) trên máy GitHub và tải lên release.
+# Chạy tự động khi đăng một release, hoặc bằng tay: Actions › Linux › Run workflow (nhập tag),
+# hay: gh workflow run linux.yml -f tag=v0.1.0
+name: Linux
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag của release cần thêm bản Linux (vd v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        # Ubuntu 22.04 (glibc 2.35) để bản cài chạy được trên nhiều bản phân phối hơn
+        include:
+          - runner: ubuntu-22.04
+            arch: x64
+          - runner: ubuntu-22.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Thư viện hệ thống cho Tauri
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf rpm
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - run: npm ci
+
+      - name: Build
+        run: npx tauri build --bundles deb,rpm,appimage
+
+      - name: Tải lên release ${{ env.TAG }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd src-tauri/target/release/bundle
+          ls -la deb rpm appimage
+          gh release upload "$TAG" deb/*.deb rpm/*.rpm appimage/*.AppImage --clobber --repo "$GITHUB_REPOSITORY"
