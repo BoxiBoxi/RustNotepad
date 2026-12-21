@@ -105,9 +105,11 @@ h3 { font-size: 22px; letter-spacing: -.01em; margin: 0 0 10px; }
 .center { text-align: center; margin-inline: auto; }
 
 .why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.why div { padding: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.why > div { padding: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
 .why p { margin: 0; color: var(--muted); }
-.why .ico { font-size: 26px; margin-bottom: 10px; }
+.why .ico { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border-radius: 12px; background: var(--accent-soft); color: var(--accent); }
+.why .ico svg { width: 22px; height: 22px; }
+.why .ico-text { font-size: 22px; font-weight: 700; line-height: 1; }
 @media (max-width: 860px) { .why { grid-template-columns: 1fr; } }
 
 /* hàng tính năng: chữ một bên, ảnh một bên */

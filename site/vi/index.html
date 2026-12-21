@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Oxpad – Notepad++ cho Mac và Linux, miễn phí</title>
-  <meta name="description" content="Notepad++ cho Mac và Linux: Oxpad miễn phí, nhẹ, tìm trong thư mục, regex, bookmark như Notepad++, gõ tiếng Việt chuẩn, chuyển mã TCVN3/VNI.">
+  <title>Oxpad – Phần mềm thay thế Notepad++ miễn phí, gõ tiếng Việt chuẩn</title>
+  <meta name="description" content="Oxpad: trình soạn thảo văn bản miễn phí, mã nguồn mở, thay thế Notepad++ trên Mac, Windows, Linux. Gõ tiếng Việt chuẩn, chuyển mã TCVN3/VNI sang Unicode, tìm trong thư mục, regex.">
   <link rel="canonical" href="https://oxpad.app/vi/">
   <link rel="alternate" hreflang="en" href="https://oxpad.app/">
   <link rel="alternate" hreflang="vi" href="https://oxpad.app/vi/">
@@ -16,7 +16,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Oxpad">
   <meta property="og:url" content="https://oxpad.app/vi/">
-  <meta property="og:title" content="Oxpad – trình soạn thảo kiểu Notepad++ cho Mac">
+  <meta property="og:title" content="Oxpad – phần mềm thay thế Notepad++ miễn phí, gõ tiếng Việt chuẩn">
   <meta property="og:description" content="Miễn phí, nhẹ, gõ tiếng Việt chuẩn. Tìm trong thư mục, thay bằng regex, chuyển mã TCVN3/VNI sang Unicode.">
   <meta property="og:image" content="https://oxpad.app/assets/og-image.jpg">
   <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
   <meta property="og:locale:alternate" content="en_US">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=20261221">
 
   <script type="application/ld+json">
   {
@@ -51,13 +51,8 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Có Notepad++ cho Mac không?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Không. Notepad++ viết trên nền Windows API nên chỉ chạy trên Windows, không có bản chính thức cho macOS. Trên Mac bạn có thể chạy qua Wine, hoặc dùng một trình soạn thảo chạy thẳng trên Mac có cách làm việc tương tự như Oxpad." }
-          },
-          {
-            "@type": "Question",
-            "name": "Có Notepad++ cho Linux không?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Không có bản chạy thẳng trên Linux. Các gói Linux bạn tìm thấy (ví dụ bản Snap) thực chất chạy bản Windows qua Wine. Oxpad có bản Linux thật, với tìm kiếm, bookmark và công cụ bảng mã kiểu Notepad++." }
+            "name": "Oxpad chạy trên những hệ điều hành nào?",
+            "acceptedAnswer": { "@type": "Answer", "text": "macOS, Windows và Linux (.deb và AppImage). Cùng một trình soạn thảo, cùng bảng tìm kiếm và phiên làm việc trên mọi máy, nên dùng được thay Notepad++ cả trên Mac và Linux, nơi Notepad++ không có bản chạy thẳng." }
           },
           {
             "@type": "Question",
@@ -86,6 +81,8 @@
   <div class="wrap">
     <a class="brand" href="/vi/"><img src="/assets/icon-128.png" alt="" width="30" height="30">Oxpad</a>
     <nav aria-label="Menu chính">
+      <a href="/vi/notepad-plus-plus-cho-mac/">Mac</a>
+      <a href="/vi/notepad-plus-plus-cho-linux/">Linux</a>
       <a href="#tinh-nang">Tính năng</a>
       <a href="#so-sanh">So sánh</a>
       <a href="#hoi-dap">Hỏi đáp</a>
@@ -101,8 +98,8 @@
   <section class="hero">
     <div class="wrap">
       <span class="eyebrow">Miễn phí · macOS, Windows, Linux</span>
-      <h1>Trình soạn thảo kiểu <em>Notepad++</em> cho Mac</h1>
-      <p class="lead">Notepad++ chưa bao giờ có bản cho Mac hay Linux. Oxpad mang đúng cách làm việc bạn đã quen: tìm trong thư mục, thay bằng regex, đánh dấu, bookmark, đổi bảng mã. Thêm vào đó là gõ tiếng Việt chuẩn và bộ công cụ chuyển mã.</p>
+      <h1>Trình soạn thảo kiểu <em>Notepad++</em> cho mọi máy</h1>
+      <p class="lead">Phần mềm thay thế Notepad++ miễn phí cho Mac, Windows và Linux. Oxpad giữ đúng cách làm việc bạn đã quen: tìm trong thư mục, thay bằng regex, đánh dấu, bookmark, đổi bảng mã. Thêm vào đó là gõ tiếng Việt chuẩn và bộ công cụ chuyển mã TCVN3/VNI.</p>
       <div class="cta">
         <a class="btn btn-primary" href="#tai-ve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.528V3a1 1 0 0 1 1-1h0"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/></svg>Tải cho Mac</a>
         <a class="btn btn-ghost" href="#tai-ve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>Windows &amp; Linux</a>
@@ -118,22 +115,23 @@
   <section class="alt">
     <div class="wrap">
       <div class="section-head center" style="text-align:center">
-        <h2>Tìm Notepad++ cho Mac hoặc Linux?</h2>
-        <p>Notepad++ chỉ chạy trên Windows. Chạy qua Wine thì chậm và lạ tay, còn các app khác thì hoặc nặng như IDE, hoặc quá sơ sài. Oxpad là một trình soạn thảo dùng chung trên mọi máy, cùng phím tắt và cùng cách làm việc.</p>
+        <h2>Một trình soạn thảo, cùng thói quen, trên mọi máy</h2>
+        <p>Các app thay thế Notepad++ thường hoặc nặng như IDE, hoặc quá sơ sài. Oxpad là một trình soạn thảo nhẹ dùng chung trên mọi máy, cùng bảng tìm kiếm, cùng phím tắt và cùng cách làm việc.</p>
+        <p>Chuyển từ Windows sang? Xem <a href="/vi/notepad-plus-plus-cho-mac/">Notepad++ cho Mac</a> hoặc <a href="/vi/notepad-plus-plus-cho-linux/">Notepad++ cho Linux</a>: so sánh các lựa chọn và bảng phím tắt.</p>
       </div>
       <div class="why">
         <div>
-          <div class="ico" aria-hidden="true">Ắ</div>
+          <div class="ico ico-text" aria-hidden="true">Ắ</div>
           <h3>Gõ tiếng Việt chuẩn trên Mac</h3>
           <p>Telex, VNI chạy đúng vì editor dùng WebKit của hệ điều hành, không bị mất dấu hay nhảy chữ như nhiều app khác.</p>
         </div>
         <div>
-          <div class="ico" aria-hidden="true">⌕</div>
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
           <h3>Bảng tìm kiếm quen thuộc</h3>
           <p>Các tab Tìm, Thay, Trong thư mục, Đánh dấu. Chế độ Thường, Mở rộng (<code>\n \t \xHH</code>), Regex. Đếm, tìm hết, thay trong mọi tab.</p>
         </div>
         <div>
-          <div class="ico" aria-hidden="true">⚡</div>
+          <div class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg></div>
           <h3>Nhẹ và nhanh</h3>
           <p>Lõi Rust, dùng WebView có sẵn của hệ điều hành thay vì kèm cả trình duyệt. Mở nhanh, tắt app vẫn giữ tab và nội dung chưa lưu.</p>
         </div>
@@ -152,7 +150,7 @@
         <div>
           <div class="tag">Tiếng Việt</div>
           <h3>Chuyển mã TCVN3, VNI sang Unicode</h3>
-          <p>Mở file văn bản cũ bị lỗi font, Oxpad tự nhận loại mã TCVN3 (ABC) hay VNI-Windows rồi chuyển sang Unicode, trên vùng chọn hoặc cả file. Có thể đọc lại byte gốc để chuyển chính xác.</p>
+          <p>Mở file văn bản cũ bị lỗi font, Oxpad tự nhận loại mã TCVN3 (ABC) hay VNI-Windows rồi chuyển sang Unicode, trên vùng chọn hoặc cả file. Có thể đọc lại byte gốc để chuyển chính xác. <a href="/vi/chuyen-tcvn3-vni-sang-unicode/">Xem hướng dẫn chuyển TCVN3, VNI sang Unicode →</a></p>
           <ul>
             <li>Bỏ dấu tiếng Việt, tạo slug cho URL</li>
             <li>Chuẩn hoá Unicode NFC / NFD</li>
@@ -250,12 +248,8 @@
     <div class="wrap faq">
       <h2 class="center" style="text-align:center">Hỏi đáp</h2>
       <details open>
-        <summary>Có Notepad++ cho Mac không?</summary>
-        <p>Không. Notepad++ viết trên nền Windows API nên chỉ chạy trên Windows, không có bản chính thức cho macOS. Trên Mac bạn có thể chạy qua Wine, hoặc dùng một trình soạn thảo chạy thẳng trên Mac có cách làm việc tương tự như Oxpad.</p>
-      </details>
-      <details>
-        <summary>Có Notepad++ cho Linux không?</summary>
-        <p>Không có bản chạy thẳng trên Linux. Các gói Linux bạn tìm thấy (ví dụ bản Snap) thực chất chạy bản Windows qua Wine. Oxpad có bản Linux thật, với tìm kiếm, bookmark và công cụ bảng mã kiểu Notepad++.</p>
+        <summary>Oxpad chạy trên những hệ điều hành nào?</summary>
+        <p>macOS, Windows và Linux (.deb và AppImage). Cùng một trình soạn thảo, cùng bảng tìm kiếm và phiên làm việc trên mọi máy, nên dùng được thay Notepad++ cả trên <a href="/vi/notepad-plus-plus-cho-mac/">Mac</a> và <a href="/vi/notepad-plus-plus-cho-linux/">Linux</a>, nơi Notepad++ không có bản chạy thẳng.</p>
       </details>
       <details>
         <summary>Oxpad có miễn phí không?</summary>
@@ -263,7 +257,7 @@
       </details>
       <details>
         <summary>Làm sao chuyển văn bản TCVN3 hoặc VNI sang Unicode?</summary>
-        <p>Mở file trong Oxpad, chọn đoạn văn bản (hoặc cả file) rồi chọn Tiếng Việt › TCVN3 / VNI → Unicode (tự nhận). Oxpad tự nhận loại mã TCVN3 (ABC) hay VNI-Windows, và có thể đọc lại byte gốc của file cũ để chuyển chính xác.</p>
+        <p>Mở file trong Oxpad, chọn đoạn văn bản (hoặc cả file) rồi chọn Tiếng Việt › TCVN3 / VNI → Unicode (tự nhận). Oxpad tự nhận loại mã TCVN3 (ABC) hay VNI-Windows, và có thể đọc lại byte gốc của file cũ để chuyển chính xác. Xem <a href="/vi/chuyen-tcvn3-vni-sang-unicode/">hướng dẫn chi tiết</a>.</p>
       </details>
       <details>
         <summary>Oxpad có phải do đội Notepad++ làm không?</summary>
@@ -305,7 +299,7 @@
 <footer>
   <div class="wrap">
     <p>© 2026 Oxpad. Oxpad là dự án độc lập, không liên kết và không được Notepad++ bảo trợ. Notepad++ là nhãn hiệu của chủ sở hữu tương ứng.</p>
-    <p><a href="https://github.com/BoxiBoxi/RustNotepad">Mã nguồn mở (MIT) trên GitHub</a> · <a href="/" hreflang="en" lang="en">English</a> · <a href="/privacy/">Quyền riêng tư</a></p>
+    <p><a href="https://github.com/BoxiBoxi/RustNotepad">Mã nguồn mở (MIT) trên GitHub</a> · <a href="/vi/notepad-plus-plus-cho-mac/">Notepad++ cho Mac</a> · <a href="/vi/notepad-plus-plus-cho-linux/">Notepad++ cho Linux</a> · <a href="/vi/chuyen-tcvn3-vni-sang-unicode/">Chuyển TCVN3, VNI sang Unicode</a> · <a href="/" hreflang="en" lang="en">English</a> · <a href="/privacy/">Quyền riêng tư</a></p>
   </div>
 </footer>
 

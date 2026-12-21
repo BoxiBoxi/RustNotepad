@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notepad++ cho Mac: phần mềm thay thế miễn phí (2026) | Oxpad</title>
+  <meta name="description" content="Không có Notepad++ chính thức cho Mac. So sánh các cách (Wine, máy ảo, app chạy thẳng trên Mac) và dùng thử Oxpad: miễn phí, gõ tiếng Việt chuẩn, tìm kiếm kiểu Notepad++.">
+  <link rel="canonical" href="https://oxpad.app/vi/notepad-plus-plus-cho-mac/">
+  <link rel="alternate" hreflang="en" href="https://oxpad.app/notepad-plus-plus-for-mac/">
+  <link rel="alternate" hreflang="vi" href="https://oxpad.app/vi/notepad-plus-plus-cho-mac/">
+  <link rel="alternate" hreflang="x-default" href="https://oxpad.app/notepad-plus-plus-for-mac/">
+  <meta name="theme-color" content="#ea580c">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Oxpad">
+  <meta property="og:url" content="https://oxpad.app/vi/notepad-plus-plus-cho-mac/">
+  <meta property="og:title" content="Notepad++ cho Mac: phần mềm thay thế miễn phí">
+  <meta property="og:description" content="Notepad++ không có bản cho macOS. Đây là các lựa chọn của bạn, và một trình soạn thảo giữ nguyên cách làm việc của Notepad++.">
+  <meta property="og:image" content="https://oxpad.app/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="750">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="/styles.css?v=20261221">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Oxpad", "item": "https://oxpad.app/vi/" },
+          { "@type": "ListItem", "position": 2, "name": "Notepad++ cho Mac", "item": "https://oxpad.app/vi/notepad-plus-plus-cho-mac/" }
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Oxpad",
+        "url": "https://oxpad.app/vi/notepad-plus-plus-cho-mac/",
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "Trình soạn thảo văn bản",
+        "operatingSystem": "macOS",
+        "description": "Trình soạn thảo kiểu Notepad++ miễn phí, chạy thẳng trên Mac, gõ tiếng Việt chuẩn.",
+        "image": "https://oxpad.app/assets/og-image.jpg",
+        "screenshot": "https://oxpad.app/assets/find-in-files-vi-1280.webp",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "VND" },
+        "license": "https://opensource.org/licenses/MIT",
+        "inLanguage": "vi"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Có Notepad++ chính thức cho Mac không?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Không. Notepad++ viết trên nền Windows API và tác giả chưa từng phát hành bản cho macOS. Trang nào quảng cáo tải \"Notepad++ cho Mac\" bản chính thức đều không phải của dự án Notepad++." }
+          },
+          {
+            "@type": "Question",
+            "name": "Có chạy Notepad++ trên Mac bằng Wine được không?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Được, qua Wine hoặc CrossOver (bản trả phí dựa trên Wine). Nhưng đó vẫn là app Windows: font chữ, hộp thoại mở file, phím tắt và màn hình Retina đều không giống app Mac, và gõ tiếng Việt hay bị lỗi." }
+          },
+          {
+            "@type": "Question",
+            "name": "Phần mềm thay thế Notepad++ miễn phí nào tốt nhất cho Mac?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Nếu bạn muốn giữ đúng cách làm việc của Notepad++ (bảng Tìm / Thay / Trong thư mục / Đánh dấu, chế độ Mở rộng, bookmark và công cụ bảng mã), Oxpad được làm quanh chính cách làm việc đó và miễn phí. Nếu bạn chủ yếu viết code, VS Code là lựa chọn miễn phí phổ biến." }
+          },
+          {
+            "@type": "Question",
+            "name": "Phím tắt Notepad++ có dùng được trong Oxpad trên Mac không?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Phím tắt theo quy ước của macOS: Ctrl thành ⌘, F3 thành ⌘G, Ctrl+H thành ⌘⌥F và Ctrl+G thành ⌘L. Bookmark vẫn là ⌘F2 và F2." }
+          },
+          {
+            "@type": "Question",
+            "name": "Gõ tiếng Việt trong Oxpad trên Mac có bị lỗi không?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Không. Oxpad dùng WebKit của macOS nên bộ gõ Telex, VNI đều gõ đúng, không mất dấu hay nhảy chữ." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/vi/"><img src="/assets/icon-128.png" alt="" width="30" height="30">Oxpad</a>
+    <nav aria-label="Menu chính">
+      <a href="/vi/notepad-plus-plus-cho-mac/" aria-current="page">Mac</a>
+      <a href="/vi/notepad-plus-plus-cho-linux/">Linux</a>
+      <a href="/vi/#tinh-nang">Tính năng</a>
+      <a href="/vi/#hoi-dap">Hỏi đáp</a>
+      <a class="nav-gh" href="https://github.com/BoxiBoxi/RustNotepad" title="Oxpad trên GitHub (mã nguồn mở)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg>GitHub</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="lang" href="/notepad-plus-plus-for-mac/" hreflang="en" lang="en"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.00" width="30" height="1.54" fill="#B22234"/><rect y="3.08" width="30" height="1.54" fill="#B22234"/><rect y="6.15" width="30" height="1.54" fill="#B22234"/><rect y="9.23" width="30" height="1.54" fill="#B22234"/><rect y="12.31" width="30" height="1.54" fill="#B22234"/><rect y="15.38" width="30" height="1.54" fill="#B22234"/><rect y="18.46" width="30" height="1.54" fill="#B22234"/><rect width="13" height="10.77" fill="#3C3B6E"/></svg><span class="lang-name">English</span></a>
+      <a class="nav-dl" href="#tai-ve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Tải về</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/vi/">Oxpad</a> <span aria-hidden="true">›</span> Notepad++ cho Mac</nav>
+      <h1>Notepad++ cho Mac? <em>Dùng Oxpad.</em></h1>
+      <p class="lead">Notepad++ không có bản chính thức cho macOS. Oxpad là trình soạn thảo miễn phí, chạy thẳng trên Mac, giữ đúng cách làm việc đó: bảng tìm kiếm bốn tab, chế độ Mở rộng, Đánh dấu, bookmark và công cụ bảng mã. Gõ tiếng Việt chuẩn, có sẵn chuyển mã TCVN3/VNI.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#tai-ve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.528V3a1 1 0 0 1 1-1h0"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/></svg>Tải miễn phí cho Mac</a>
+        <a class="btn btn-ghost" href="#lua-chon">So sánh các cách</a>
+      </div>
+      <div class="shot">
+        <img src="/assets/find-in-files-vi-1280.webp" srcset="/assets/find-in-files-vi-1280.webp 1280w, /assets/find-in-files-vi-2560.webp 2560w" sizes="(min-width: 1200px) 1160px, 94vw" width="1280" height="800" alt="Oxpad, phần mềm thay thế Notepad++ trên macOS, với bảng Tìm trong thư mục tiếng Việt" fetchpriority="high">
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap answer">
+      <h2>Có cài Notepad++ trên Mac được không?</h2>
+      <p><strong>Không cài trực tiếp được.</strong> Notepad++ viết trên nền Windows API, và tác giả chưa từng phát hành bản cho macOS. Trang nào cho tải "Notepad++ cho Mac" như bản chính thức đều không phải của dự án Notepad++, nên hãy cẩn thận với thứ bạn cài.</p>
+      <p>Vậy còn ba cách để tiếp tục làm việc kiểu Notepad++ trên Mac:</p>
+      <ol>
+        <li><strong>Chạy bản Windows qua Wine hoặc CrossOver.</strong> Chạy được, nhưng font chữ, hộp thoại mở file, phím tắt và màn hình Retina vẫn mang cảm giác Windows. Gõ tiếng Việt qua Wine cũng hay bị mất dấu.</li>
+        <li><strong>Chạy Windows trong máy ảo</strong> (ví dụ Parallels). Bạn có đúng Notepad++ thật, nhưng phải trả tiền bản quyền Windows và máy ảo, lại tốn nhiều RAM và pin chỉ để mở một trình soạn thảo.</li>
+        <li><strong>Dùng một app chạy thẳng trên Mac có cùng cách làm việc.</strong> Oxpad được làm ra cho việc này.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="lua-chon">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Notepad++ trên Mac: so sánh các lựa chọn</h2>
+        <p>Công cụ nào dưới đây cũng tốt. Câu hỏi là nó gần với cách làm việc của Notepad++ đến đâu.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Lựa chọn</th><th>App Mac thật</th><th>Chi phí</th><th>Bảng tìm kiếm kiểu Notepad++</th><th>Nhẹ máy</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Notepad++ qua Wine / CrossOver</td><td class="no">Không</td><td>Miễn phí / trả phí</td><td class="yes">Có</td><td class="yes">Có</td></tr>
+            <tr><td>Notepad++ trong máy ảo Windows</td><td class="no">Không</td><td>Trả phí</td><td class="yes">Có</td><td class="no">Không</td></tr>
+            <tr><td>VS Code</td><td class="yes">Có</td><td>Miễn phí</td><td class="no">Giao diện khác</td><td class="no">Nặng hơn</td></tr>
+            <tr><td>Sublime Text</td><td class="yes">Có</td><td>Mua bản quyền</td><td class="no">Giao diện khác</td><td class="yes">Có</td></tr>
+            <tr><td>BBEdit</td><td class="yes">Có</td><td>Miễn phí, tính năng nâng cao trả phí</td><td class="no">Giao diện khác</td><td class="yes">Có</td></tr>
+            <tr><td>CotEditor</td><td class="yes">Có</td><td>Miễn phí</td><td class="no">Giao diện khác</td><td class="yes">Có</td></tr>
+            <tr><td class="us"><strong>Oxpad</strong></td><td class="us yes">Có</td><td class="us">Miễn phí, mã nguồn mở</td><td class="us yes">Có</td><td class="us yes">Có</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">"Bảng tìm kiếm kiểu Notepad++" nghĩa là các tab Tìm / Thay / Trong thư mục / Đánh dấu với chế độ Thường, Mở rộng và Regex. Các trình soạn thảo khác cũng tìm kiếm mạnh, chỉ là sắp xếp theo cách khác.</p>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="feature">
+        <div>
+          <div class="tag">Tìm trong thư mục</div>
+          <h3>Bảng tìm kiếm bạn đã quen, giờ trên Mac</h3>
+          <p>Bấm <kbd>⌘⇧F</kbd> để tìm trong thư mục, <kbd>⌘F</kbd> để tìm, <kbd>⌘⌥F</kbd> để thay. Kết quả nhóm theo từng file, <kbd>F4</kbd> để đi qua từng kết quả. Chế độ Thường, Mở rộng (<code>\n \t \xHH</code>) và Regex chạy đúng như bạn mong đợi.</p>
+          <ul>
+            <li>Tìm cả thư mục bằng lõi Rust, bỏ qua các file trong <code>.gitignore</code></li>
+            <li>Thay trong nhiều file mà vẫn giữ bảng mã của từng file</li>
+            <li>Đánh dấu mọi chỗ khớp, rồi copy hoặc xoá các dòng đã bookmark</li>
+          </ul>
+        </div>
+        <div class="shot">
+          <img src="/assets/replace-1280.webp" srcset="/assets/replace-1280.webp 1280w, /assets/replace-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="Bảng Thay thế của Oxpad trên macOS, giao diện tối">
+        </div>
+      </div>
+      <div class="feature flip">
+        <div>
+          <div class="tag">Tiếng Việt</div>
+          <h3>Gõ tiếng Việt chuẩn, chuyển mã TCVN3/VNI</h3>
+          <p>Oxpad dùng WebKit của macOS nên bộ gõ Telex, VNI đều gõ đúng, không mất dấu hay nhảy chữ như khi chạy Notepad++ qua Wine.</p>
+          <ul>
+            <li><a href="/vi/chuyen-tcvn3-vni-sang-unicode/">Chuyển văn bản TCVN3 (ABC), VNI-Windows sang Unicode</a>, tự nhận loại mã</li>
+            <li>Bỏ dấu tiếng Việt, tạo slug cho URL, chuẩn hoá NFC / NFD</li>
+            <li>Mở và lưu đúng bảng mã Windows-1258</li>
+          </ul>
+        </div>
+        <div class="shot">
+          <img src="/assets/palette-1280.webp" srcset="/assets/palette-1280.webp 1280w, /assets/palette-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="Bảng lệnh của Oxpad trên Mac">
+        </div>
+      </div>
+      <div class="feature">
+        <div>
+          <div class="tag">Làm cho macOS</div>
+          <h3>App Mac thật, không phải bản Windows chuyển sang</h3>
+          <p>Thanh menu của macOS, phím tắt <kbd>⌘</kbd>, giao diện sáng tối theo hệ thống, Hiện trong Finder và chữ nét trên màn hình Retina.</p>
+          <ul>
+            <li>Tắt app lúc nào cũng được, mở lại vẫn còn tab và nội dung chưa lưu</li>
+            <li>Chuột phải vào tab: đóng tab khác, đóng hết bên trái hoặc bên phải, mở lại tab vừa đóng</li>
+            <li>Tự nhận và giữ nguyên bảng mã, BOM, kiểu xuống dòng</li>
+            <li>Có sẵn xem CSV dạng bảng, xem trước Markdown và so sánh file</li>
+          </ul>
+        </div>
+        <div class="shot">
+          <img src="/assets/csv-table-1280.webp" srcset="/assets/csv-table-1280.webp 1280w, /assets/csv-table-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="File CSV với cột tô màu trong Oxpad trên Mac">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="phim-tat">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Chuyển từ Notepad++ sang: bảng phím tắt</h2>
+        <p>Thói quen của bạn gần như giữ nguyên. <kbd>Ctrl</kbd> thành <kbd>⌘</kbd>, vài phím theo quy ước của Mac.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="keys">
+          <thead><tr><th>Thao tác</th><th>Notepad++ (Windows)</th><th class="us">Oxpad (Mac)</th></tr></thead>
+          <tbody>
+            <tr><td>Tìm</td><td><kbd>Ctrl+F</kbd></td><td class="us"><kbd>⌘F</kbd></td></tr>
+            <tr><td>Thay</td><td><kbd>Ctrl+H</kbd></td><td class="us"><kbd>⌘⌥F</kbd></td></tr>
+            <tr><td>Tìm trong thư mục</td><td><kbd>Ctrl+Shift+F</kbd></td><td class="us"><kbd>⌘⇧F</kbd></td></tr>
+            <tr><td>Tìm tiếp / tìm ngược</td><td><kbd>F3</kbd> / <kbd>Shift+F3</kbd></td><td class="us"><kbd>⌘G</kbd> / <kbd>⌘⇧G</kbd></td></tr>
+            <tr><td>Tìm từ đang chọn</td><td><kbd>Ctrl+F3</kbd></td><td class="us"><kbd>⌘E</kbd></td></tr>
+            <tr><td>Đến dòng</td><td><kbd>Ctrl+G</kbd></td><td class="us"><kbd>⌘L</kbd></td></tr>
+            <tr><td>Nhân đôi dòng</td><td><kbd>Ctrl+D</kbd></td><td class="us"><kbd>⌘D</kbd></td></tr>
+            <tr><td>Xoá dòng</td><td><kbd>Ctrl+Shift+L</kbd></td><td class="us"><kbd>⌘⇧K</kbd></td></tr>
+            <tr><td>Chuyển dòng lên / xuống</td><td><kbd>Ctrl+Shift+↑</kbd> / <kbd>↓</kbd></td><td class="us"><kbd>⌥↑</kbd> / <kbd>⌥↓</kbd></td></tr>
+            <tr><td>Bật/tắt comment</td><td><kbd>Ctrl+Q</kbd></td><td class="us"><kbd>⌘/</kbd></td></tr>
+            <tr><td>Đặt bookmark / bookmark kế</td><td><kbd>Ctrl+F2</kbd> / <kbd>F2</kbd></td><td class="us"><kbd>⌘F2</kbd> / <kbd>F2</kbd></td></tr>
+            <tr><td>CHỮ HOA / chữ thường</td><td><kbd>Ctrl+Shift+U</kbd> / <kbd>Ctrl+U</kbd></td><td class="us"><kbd>⌘⇧U</kbd> / <kbd>⌘U</kbd></td></tr>
+            <tr><td>Chọn theo cột</td><td><kbd>Alt</kbd> + kéo chuột</td><td class="us"><kbd>⌥</kbd> + kéo chuột</td></tr>
+            <tr><td>Mở lại tab vừa đóng</td><td><kbd>Ctrl+Shift+T</kbd></td><td class="us"><kbd>⌘⇧T</kbd></td></tr>
+            <tr><td>Đóng hết tab bên trái / phải</td><td>Chuột phải vào tab</td><td class="us">Chuột phải vào tab</td></tr>
+            <tr><td>Bảng lệnh</td><td>–</td><td class="us"><kbd>⌘⇧P</kbd></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="cai-dat">
+    <div class="wrap answer">
+      <h2>Cài Oxpad trên Mac</h2>
+      <ol>
+        <li><a href="#tai-ve">Tải</a> bản cho macOS.</li>
+        <li>Mở file ảnh đĩa (.dmg) rồi kéo <strong>Oxpad</strong> vào thư mục <strong>Applications</strong>.</li>
+        <li>Mở app, mở một file hoặc cả thư mục, rồi bấm <kbd>⌘⇧F</kbd> để tìm trong đó.</li>
+      </ol>
+      <p>Muốn mở file từ Terminal? Thêm alias vào <code>~/.zshrc</code>:</p>
+      <pre><code>alias ox='open -a Oxpad'
+ox ghi-chu.txt</code></pre>
+    </div>
+  </section>
+
+  <section id="hoi-dap">
+    <div class="wrap faq">
+      <h2 class="center" style="text-align:center">Notepad++ cho Mac: hỏi đáp</h2>
+      <details open>
+        <summary>Có Notepad++ chính thức cho Mac không?</summary>
+        <p>Không. Notepad++ viết trên nền Windows API và tác giả chưa từng phát hành bản cho macOS. Trang nào quảng cáo tải "Notepad++ cho Mac" bản chính thức đều không phải của dự án Notepad++.</p>
+      </details>
+      <details>
+        <summary>Có chạy Notepad++ trên Mac bằng Wine được không?</summary>
+        <p>Được, qua Wine hoặc CrossOver (bản trả phí dựa trên Wine). Nhưng đó vẫn là app Windows: font chữ, hộp thoại mở file, phím tắt và màn hình Retina đều không giống app Mac, và gõ tiếng Việt hay bị lỗi.</p>
+      </details>
+      <details>
+        <summary>Phần mềm thay thế Notepad++ miễn phí nào tốt nhất cho Mac?</summary>
+        <p>Nếu bạn muốn giữ đúng cách làm việc của Notepad++ (bảng Tìm / Thay / Trong thư mục / Đánh dấu, chế độ Mở rộng, bookmark và công cụ bảng mã), Oxpad được làm quanh chính cách làm việc đó và miễn phí. Nếu bạn chủ yếu viết code, VS Code là lựa chọn miễn phí phổ biến.</p>
+      </details>
+      <details>
+        <summary>Phím tắt Notepad++ có dùng được trong Oxpad trên Mac không?</summary>
+        <p>Phím tắt theo quy ước của macOS: Ctrl thành ⌘, F3 thành ⌘G, Ctrl+H thành ⌘⌥F và Ctrl+G thành ⌘L. Bookmark vẫn là ⌘F2 và F2. Xem <a href="#phim-tat">bảng phím tắt</a> ở trên.</p>
+      </details>
+      <details>
+        <summary>Gõ tiếng Việt trong Oxpad trên Mac có bị lỗi không?</summary>
+        <p>Không. Oxpad dùng WebKit của macOS nên bộ gõ Telex, VNI đều gõ đúng, không mất dấu hay nhảy chữ.</p>
+      </details>
+      <details>
+        <summary>Oxpad có bản cho Linux và Windows không?</summary>
+        <p>Có. Cùng một trình soạn thảo chạy trên <a href="/vi/notepad-plus-plus-cho-linux/">Linux</a> và Windows, nên bạn dùng một công cụ trên mọi máy.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="tai-ve" class="download alt">
+    <div class="wrap">
+      <img src="/assets/icon-128.png" alt="" width="96" height="96" style="margin:0 auto 20px">
+      <h2>Tải Oxpad cho Mac</h2>
+      <p class="lead" style="margin-bottom:0">Miễn phí và <a href="https://github.com/BoxiBoxi/RustNotepad">mã nguồn mở</a>. Không cần tài khoản, không quảng cáo, không theo dõi.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/BoxiBoxi/RustNotepad/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.528V3a1 1 0 0 1 1-1h0"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/></svg>Tải cho Mac</a>
+        <a class="btn btn-ghost" href="/vi/">Xem mọi tính năng</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Oxpad. Oxpad là dự án độc lập, không liên kết và không được Notepad++ bảo trợ. Notepad++ là nhãn hiệu của chủ sở hữu tương ứng. Tên sản phẩm khác là nhãn hiệu của chủ sở hữu tương ứng.</p>
+    <p><a href="https://github.com/BoxiBoxi/RustNotepad">Mã nguồn mở (MIT) trên GitHub</a> · <a href="/vi/notepad-plus-plus-cho-linux/">Notepad++ cho Linux</a> · <a href="/vi/chuyen-tcvn3-vni-sang-unicode/">Chuyển TCVN3, VNI sang Unicode</a> · <a href="/notepad-plus-plus-for-mac/" hreflang="en" lang="en">English</a> · <a href="/privacy/">Quyền riêng tư</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

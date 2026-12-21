@@ -5,22 +5,49 @@
     <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://oxpad.app/"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://oxpad.app/vi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oxpad.app/"/>
   </url>
   <url>
     <loc>https://oxpad.app/vi/</loc>
     <lastmod>2026-12-21</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://oxpad.app/"/>
     <xhtml:link rel="alternate" hreflang="vi" href="https://oxpad.app/vi/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oxpad.app/"/>
   </url>
   <url>
     <loc>https://oxpad.app/notepad-plus-plus-for-mac/</loc>
     <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oxpad.app/notepad-plus-plus-for-mac/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://oxpad.app/vi/notepad-plus-plus-cho-mac/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oxpad.app/notepad-plus-plus-for-mac/"/>
+  </url>
+  <url>
+    <loc>https://oxpad.app/vi/notepad-plus-plus-cho-mac/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oxpad.app/notepad-plus-plus-for-mac/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://oxpad.app/vi/notepad-plus-plus-cho-mac/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oxpad.app/notepad-plus-plus-for-mac/"/>
   </url>
   <url>
     <loc>https://oxpad.app/notepad-plus-plus-for-linux/</loc>
     <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oxpad.app/notepad-plus-plus-for-linux/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://oxpad.app/vi/notepad-plus-plus-cho-linux/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oxpad.app/notepad-plus-plus-for-linux/"/>
+  </url>
+  <url>
+    <loc>https://oxpad.app/vi/notepad-plus-plus-cho-linux/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://oxpad.app/notepad-plus-plus-for-linux/"/>
+    <xhtml:link rel="alternate" hreflang="vi" href="https://oxpad.app/vi/notepad-plus-plus-cho-linux/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://oxpad.app/notepad-plus-plus-for-linux/"/>
+  </url>
+  <url>
+    <loc>https://oxpad.app/vi/chuyen-tcvn3-vni-sang-unicode/</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
   <url>
     <loc>https://oxpad.app/privacy/</loc>
+    <lastmod>2026-12-21</lastmod>
   </url>
 </urlset>

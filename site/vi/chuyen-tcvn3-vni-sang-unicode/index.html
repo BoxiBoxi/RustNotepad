@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chuyển TCVN3, VNI sang Unicode: sửa lỗi font tiếng Việt | Oxpad</title>
+  <meta name="description" content="Văn bản hiện chữ kiểu &quot;Céng hoµ x· héi&quot; hay &quot;Coäng hoøa&quot;? Đó là mã TCVN3 (ABC) hoặc VNI. Cách chuyển sang Unicode miễn phí trên Mac, Windows, Linux bằng Oxpad, tự nhận loại mã.">
+  <link rel="canonical" href="https://oxpad.app/vi/chuyen-tcvn3-vni-sang-unicode/">
+  <meta name="theme-color" content="#ea580c">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Oxpad">
+  <meta property="og:url" content="https://oxpad.app/vi/chuyen-tcvn3-vni-sang-unicode/">
+  <meta property="og:title" content="Chuyển TCVN3, VNI sang Unicode: sửa lỗi font tiếng Việt">
+  <meta property="og:description" content="Nhận biết văn bản TCVN3 (ABC) và VNI-Windows, rồi chuyển sang Unicode miễn phí bằng Oxpad trên Mac, Windows, Linux.">
+  <meta property="og:image" content="https://oxpad.app/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="750">
+  <meta property="og:locale" content="vi_VN">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="/styles.css?v=20261221">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Oxpad", "item": "https://oxpad.app/vi/" },
+          { "@type": "ListItem", "position": 2, "name": "Chuyển TCVN3, VNI sang Unicode", "item": "https://oxpad.app/vi/chuyen-tcvn3-vni-sang-unicode/" }
+        ]
+      },
+      {
+        "@type": "HowTo",
+        "name": "Cách chuyển văn bản TCVN3 hoặc VNI sang Unicode",
+        "step": [
+          { "@type": "HowToStep", "name": "Mở hoặc dán văn bản", "text": "Mở file văn bản cũ trong Oxpad, hoặc copy đoạn chữ bị lỗi font rồi dán vào một tab mới." },
+          { "@type": "HowToStep", "name": "Chọn vùng cần chuyển", "text": "Chọn đoạn văn bản cần chuyển. Không chọn gì thì Oxpad chuyển cả file." },
+          { "@type": "HowToStep", "name": "Chuyển sang Unicode", "text": "Vào menu Tiếng Việt › TCVN3 / VNI → Unicode (tự nhận). Oxpad tự nhận loại mã và chuyển sang Unicode." },
+          { "@type": "HowToStep", "name": "Lưu file", "text": "Lưu lại. File được ghi dạng UTF-8, mở đúng trên mọi máy." }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Làm sao biết văn bản đang ở mã TCVN3 hay VNI?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Văn bản TCVN3 (ABC) khi không có font .Vn thường hiện như \"Céng hoµ x· héi chñ nghÜa ViÖt Nam\". Văn bản VNI-Windows hiện như \"Coäng hoøa xaõ hoäi chuû nghóa Vieät Nam\". Nếu không chắc, dùng lệnh tự nhận của Oxpad." }
+          },
+          {
+            "@type": "Question",
+            "name": "Chuyển TCVN3 sang Unicode trên Mac được không?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Được. Oxpad chạy trên macOS, Windows và Linux, và có sẵn lệnh chuyển TCVN3 / VNI sang Unicode, không cần cài thêm công cụ nào." }
+          },
+          {
+            "@type": "Question",
+            "name": "Sao chữ hoa có dấu trong văn bản TCVN3 lại thành chữ thường?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Trong TCVN3, chữ hoa có dấu thanh nằm ở font riêng (ví dụ .VnTimeH) và dùng chung mã với chữ thường, nên khi chỉ có văn bản thì không phân biệt được. Sau khi chuyển, chọn đoạn đó và đổi sang chữ hoa." }
+          },
+          {
+            "@type": "Question",
+            "name": "Oxpad có miễn phí không?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Có. Oxpad miễn phí, mã nguồn mở theo giấy phép MIT, không cần tài khoản, không quảng cáo." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/vi/"><img src="/assets/icon-128.png" alt="" width="30" height="30">Oxpad</a>
+    <nav aria-label="Menu chính">
+      <a href="/vi/notepad-plus-plus-cho-mac/">Mac</a>
+      <a href="/vi/notepad-plus-plus-cho-linux/">Linux</a>
+      <a href="/vi/#tinh-nang">Tính năng</a>
+      <a href="/vi/#hoi-dap">Hỏi đáp</a>
+      <a class="nav-gh" href="https://github.com/BoxiBoxi/RustNotepad" title="Oxpad trên GitHub (mã nguồn mở)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg>GitHub</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="lang" href="/" hreflang="en" lang="en"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.00" width="30" height="1.54" fill="#B22234"/><rect y="3.08" width="30" height="1.54" fill="#B22234"/><rect y="6.15" width="30" height="1.54" fill="#B22234"/><rect y="9.23" width="30" height="1.54" fill="#B22234"/><rect y="12.31" width="30" height="1.54" fill="#B22234"/><rect y="15.38" width="30" height="1.54" fill="#B22234"/><rect y="18.46" width="30" height="1.54" fill="#B22234"/><rect width="13" height="10.77" fill="#3C3B6E"/></svg><span class="lang-name">English</span></a>
+      <a class="nav-dl" href="#tai-ve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Tải về</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/vi/">Oxpad</a> <span aria-hidden="true">›</span> Chuyển TCVN3, VNI sang Unicode</nav>
+      <h1>Chuyển <em>TCVN3, VNI</em> sang Unicode</h1>
+      <p class="lead">Mở file cũ thấy chữ thành "Céng hoµ x· héi" hay "Coäng hoøa xaõ hoäi"? Văn bản đó đang ở mã TCVN3 (ABC) hoặc VNI-Windows. Oxpad tự nhận loại mã và chuyển sang Unicode chỉ bằng một lệnh, miễn phí trên Mac, Windows và Linux.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#tai-ve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Tải Oxpad miễn phí</a>
+        <a class="btn btn-ghost" href="#cach-chuyen">Xem cách chuyển</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="nhan-biet">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Nhận biết văn bản TCVN3 và VNI</h2>
+        <p>Trước khi có Unicode, chữ Việt được lưu bằng các bảng mã một byte đi kèm font riêng. Mở trên máy không có font đó, chữ sẽ hiện như sau:</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Bảng mã</th><th>Font thường gặp</th><th>Chữ hiện ra khi lỗi font</th><th class="us">Sau khi chuyển sang Unicode</th></tr></thead>
+          <tbody>
+            <tr><td>TCVN3 (ABC)</td><td>.VnTime, .VnArial, .VnTimeH</td><td><code>Céng hoµ x· héi chñ nghÜa ViÖt Nam</code></td><td class="us">Cộng hoà xã hội chủ nghĩa Việt Nam</td></tr>
+            <tr><td>VNI-Windows</td><td>VNI-Times, VNI-Helve</td><td><code>Coäng hoøa xaõ hoäi chuû nghóa Vieät Nam</code></td><td class="us">Cộng hòa xã hội chủ nghĩa Việt Nam</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Mẹo: TCVN3 hay có các ký tự <code>µ · Ö Ü ñ é</code> chen giữa chữ; VNI hay có <code>ä ø õ û ù ï</code> đứng ngay sau nguyên âm.</p>
+    </div>
+  </section>
+
+  <section id="cach-chuyen">
+    <div class="wrap answer">
+      <h2>Cách chuyển sang Unicode bằng Oxpad</h2>
+      <ol>
+        <li><strong>Mở hoặc dán văn bản.</strong> Mở file văn bản cũ (.txt, .csv, .html, .sql…) bằng Oxpad, hoặc copy đoạn chữ bị lỗi font rồi dán vào một tab mới.</li>
+        <li><strong>Chọn vùng cần chuyển.</strong> Chọn đoạn văn bản bị lỗi. Không chọn gì thì Oxpad chuyển cả file.</li>
+        <li><strong>Chạy lệnh chuyển mã.</strong> Vào menu <strong>Tiếng Việt › TCVN3 / VNI → Unicode (tự nhận)</strong>, hoặc bấm <kbd>⌘⇧P</kbd> (<kbd>Ctrl+Shift+P</kbd> trên Windows, Linux) rồi gõ "TCVN3". Biết chắc loại mã thì chọn thẳng lệnh TCVN3 hoặc VNI.</li>
+        <li><strong>Lưu lại.</strong> File được ghi dạng UTF-8, mở đúng trên mọi máy, mọi trình duyệt.</li>
+      </ol>
+      <p>Khi chuyển cả một file vừa mở (chưa sửa gì, không chọn vùng nào), Oxpad đọc lại byte gốc của file trên đĩa thay vì chuyển chữ đang hiện. Cách này chính xác hơn chuyển trên chữ đã hiện ra, vì bảng mã tự đoán lúc mở file (thường là Windows-1258) có thể đã làm sai một vài ký tự.</p>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="section-head"><h2>Các trường hợp hay gặp</h2></div>
+      <div class="grid">
+        <div><h3>Văn bản Word cũ</h3><p>Copy đoạn chữ từ file .doc dùng font .VnTime hay VNI-Times, dán vào Oxpad, chuyển sang Unicode rồi dán ngược lại và đổi font sang Times New Roman hoặc Arial.</p></div>
+        <div><h3>Dữ liệu CSV, Excel xuất ra</h3><p>Danh sách tên, địa chỉ xuất từ phần mềm kế toán, nhân sự đời cũ. Mở file .csv trong Oxpad, chuyển cả file, có thể xem lại dạng bảng ngay trong app.</p></div>
+        <div><h3>Website, cơ sở dữ liệu cũ</h3><p>File .html, .sql còn dùng mã VNI hay TCVN3. Chuyển sang Unicode rồi lưu UTF-8 trước khi đưa lên hệ thống mới.</p></div>
+        <div><h3>Chữ hoa có dấu</h3><p>Trong TCVN3, chữ hoa có dấu thanh nằm ở font riêng (.VnTimeH) dùng chung mã với chữ thường, nên sau khi chuyển sẽ thành chữ thường. Chọn đoạn đó và bấm <kbd>⌘⇧U</kbd> (<kbd>Ctrl+Shift+U</kbd>) để đổi sang chữ hoa.</p></div>
+        <div><h3>Bỏ dấu, tạo slug</h3><p>Cùng menu Tiếng Việt có lệnh bỏ dấu tiếng Việt và tạo slug cho URL, ví dụ "Cộng hoà xã hội" thành <code>cong-hoa-xa-hoi</code>.</p></div>
+        <div><h3>Unicode dựng sẵn và tổ hợp</h3><p>Chữ trông giống nhau nhưng tìm kiếm không ra? Có thể một bên là Unicode tổ hợp (NFD). Chuẩn hoá về dựng sẵn (NFC) bằng một lệnh.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="hoi-dap">
+    <div class="wrap faq">
+      <h2 class="center" style="text-align:center">Hỏi đáp</h2>
+      <details open>
+        <summary>Làm sao biết văn bản đang ở mã TCVN3 hay VNI?</summary>
+        <p>Văn bản TCVN3 (ABC) khi không có font .Vn thường hiện như "Céng hoµ x· héi chñ nghÜa ViÖt Nam". Văn bản VNI-Windows hiện như "Coäng hoøa xaõ hoäi chuû nghóa Vieät Nam". Nếu không chắc, dùng lệnh tự nhận của Oxpad.</p>
+      </details>
+      <details>
+        <summary>Chuyển TCVN3 sang Unicode trên Mac được không?</summary>
+        <p>Được. Oxpad chạy trên macOS, Windows và Linux, và có sẵn lệnh chuyển TCVN3 / VNI sang Unicode, không cần cài thêm công cụ nào. Xem thêm <a href="/vi/notepad-plus-plus-cho-mac/">Oxpad trên Mac</a>.</p>
+      </details>
+      <details>
+        <summary>Sao chữ hoa có dấu trong văn bản TCVN3 lại thành chữ thường?</summary>
+        <p>Trong TCVN3, chữ hoa có dấu thanh nằm ở font riêng (ví dụ .VnTimeH) và dùng chung mã với chữ thường, nên khi chỉ có văn bản thì không phân biệt được. Sau khi chuyển, chọn đoạn đó và đổi sang chữ hoa.</p>
+      </details>
+      <details>
+        <summary>Oxpad có miễn phí không?</summary>
+        <p>Có. Oxpad miễn phí, mã nguồn mở theo giấy phép MIT, không cần tài khoản, không quảng cáo.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="tai-ve" class="download alt">
+    <div class="wrap">
+      <img src="/assets/icon-128.png" alt="" width="96" height="96" style="margin:0 auto 20px">
+      <h2>Tải Oxpad</h2>
+      <p class="lead" style="margin-bottom:0">Miễn phí cho macOS, Windows và Linux.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/BoxiBoxi/RustNotepad/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Tải về</a>
+        <a class="btn btn-ghost" href="/vi/">Xem mọi tính năng</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Oxpad. Oxpad là dự án độc lập, không liên kết và không được Notepad++ bảo trợ. Notepad++ là nhãn hiệu của chủ sở hữu tương ứng.</p>
+    <p><a href="https://github.com/BoxiBoxi/RustNotepad">Mã nguồn mở (MIT) trên GitHub</a> · <a href="/vi/notepad-plus-plus-cho-mac/">Notepad++ cho Mac</a> · <a href="/vi/notepad-plus-plus-cho-linux/">Notepad++ cho Linux</a> · <a href="/" hreflang="en" lang="en">English</a> · <a href="/privacy/">Quyền riêng tư</a></p>
+  </div>
+</footer>
+
+</body>
+</html>

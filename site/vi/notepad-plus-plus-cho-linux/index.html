@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notepad++ cho Linux: bản thay thế chạy thẳng, không cần Wine | Oxpad</title>
+  <meta name="description" content="Notepad++ không có bản Linux; gói Snap thực chất chạy qua Wine. Oxpad là trình soạn thảo miễn phí chạy thẳng trên Ubuntu, Debian, Mint với bảng tìm kiếm kiểu Notepad++. Có .deb và AppImage.">
+  <link rel="canonical" href="https://oxpad.app/vi/notepad-plus-plus-cho-linux/">
+  <link rel="alternate" hreflang="en" href="https://oxpad.app/notepad-plus-plus-for-linux/">
+  <link rel="alternate" hreflang="vi" href="https://oxpad.app/vi/notepad-plus-plus-cho-linux/">
+  <link rel="alternate" hreflang="x-default" href="https://oxpad.app/notepad-plus-plus-for-linux/">
+  <meta name="theme-color" content="#ea580c">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Oxpad">
+  <meta property="og:url" content="https://oxpad.app/vi/notepad-plus-plus-cho-linux/">
+  <meta property="og:title" content="Notepad++ cho Linux, không cần Wine">
+  <meta property="og:description" content="Trình soạn thảo miễn phí chạy thẳng trên Linux, giữ cách làm việc của Notepad++: tìm trong thư mục, chế độ Mở rộng, Đánh dấu, bookmark và công cụ bảng mã.">
+  <meta property="og:image" content="https://oxpad.app/assets/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="750">
+  <meta property="og:locale" content="vi_VN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="stylesheet" href="/styles.css?v=20261221">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Oxpad", "item": "https://oxpad.app/vi/" },
+          { "@type": "ListItem", "position": 2, "name": "Notepad++ cho Linux", "item": "https://oxpad.app/vi/notepad-plus-plus-cho-linux/" }
+        ]
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Oxpad",
+        "url": "https://oxpad.app/vi/notepad-plus-plus-cho-linux/",
+        "applicationCategory": "DeveloperApplication",
+        "applicationSubCategory": "Trình soạn thảo văn bản",
+        "operatingSystem": "Linux",
+        "description": "Trình soạn thảo kiểu Notepad++ miễn phí, chạy thẳng trên Linux (.deb và AppImage).",
+        "image": "https://oxpad.app/assets/og-image.jpg",
+        "screenshot": "https://oxpad.app/assets/linux-light-1280.webp",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "VND" },
+        "license": "https://opensource.org/licenses/MIT",
+        "inLanguage": "vi"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Có Notepad++ cho Linux không?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Không có bản chạy thẳng. Notepad++ là ứng dụng Windows. Các gói Linux bạn tìm thấy, như bản Snap, bọc bản Windows trong Wine." }
+          },
+          {
+            "@type": "Question",
+            "name": "Bản Snap của Notepad++ có phải chính thức không?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Bản Snap do cộng đồng đóng gói, không phải bản Linux do dự án Notepad++ phát hành. Nó chạy chương trình Windows qua Wine." }
+          },
+          {
+            "@type": "Question",
+            "name": "Phần mềm thay thế Notepad++ nào tốt cho Linux?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Oxpad, Notepad Next, Kate và Geany đều chạy thẳng trên Linux và miễn phí. Oxpad và Notepad Next gần với cách làm việc của Notepad++ nhất; Oxpad có sẵn xem CSV dạng bảng, xem trước Markdown, so sánh file và bảng lệnh." }
+          },
+          {
+            "@type": "Question",
+            "name": "Oxpad hỗ trợ bản Linux nào?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Có gói .deb cho Debian, Ubuntu, Linux Mint và các bản dựa trên Debian, cùng bản AppImage chạy trên hầu hết các bản Linux khác." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/vi/"><img src="/assets/icon-128.png" alt="" width="30" height="30">Oxpad</a>
+    <nav aria-label="Menu chính">
+      <a href="/vi/notepad-plus-plus-cho-mac/">Mac</a>
+      <a href="/vi/notepad-plus-plus-cho-linux/" aria-current="page">Linux</a>
+      <a href="/vi/#tinh-nang">Tính năng</a>
+      <a href="/vi/#hoi-dap">Hỏi đáp</a>
+      <a class="nav-gh" href="https://github.com/BoxiBoxi/RustNotepad" title="Oxpad trên GitHub (mã nguồn mở)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></svg>GitHub</a>
+      <span class="sep" aria-hidden="true"></span>
+      <a class="lang" href="/notepad-plus-plus-for-linux/" hreflang="en" lang="en"><svg class="flag" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#fff"/><rect y="0.00" width="30" height="1.54" fill="#B22234"/><rect y="3.08" width="30" height="1.54" fill="#B22234"/><rect y="6.15" width="30" height="1.54" fill="#B22234"/><rect y="9.23" width="30" height="1.54" fill="#B22234"/><rect y="12.31" width="30" height="1.54" fill="#B22234"/><rect y="15.38" width="30" height="1.54" fill="#B22234"/><rect y="18.46" width="30" height="1.54" fill="#B22234"/><rect width="13" height="10.77" fill="#3C3B6E"/></svg><span class="lang-name">English</span></a>
+      <a class="nav-dl" href="#tai-ve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Tải về</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/vi/">Oxpad</a> <span aria-hidden="true">›</span> Notepad++ cho Linux</nav>
+      <h1>Notepad++ cho Linux, <em>không cần Wine</em></h1>
+      <p class="lead">Notepad++ chưa bao giờ có bản chạy thẳng trên Linux. Oxpad là trình soạn thảo miễn phí chạy thẳng trên Linux, giữ đúng cách làm việc bạn đã quen: bảng tìm kiếm bốn tab, chế độ Mở rộng, Đánh dấu, bookmark và công cụ bảng mã, cùng thanh menu và thanh công cụ quen thuộc.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="#cai-dat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>Cài trên Linux, miễn phí</a>
+        <a class="btn btn-ghost" href="#lua-chon">So sánh các cách</a>
+      </div>
+      <p class="platforms">.deb cho Debian, Ubuntu, Mint · AppImage cho các bản Linux khác</p>
+      <div class="shot">
+        <img src="/assets/linux-light-1280.webp" srcset="/assets/linux-light-1280.webp 1280w, /assets/linux-light-2560.webp 2560w" sizes="(min-width: 1200px) 1160px, 94vw" width="1280" height="800" alt="Oxpad, phần mềm thay thế Notepad++, trên Linux với thanh menu và thanh công cụ" fetchpriority="high">
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap answer">
+      <h2>Có Notepad++ cho Linux không?</h2>
+      <p><strong>Không có bản chạy thẳng.</strong> Notepad++ là ứng dụng Windows. Các gói "Notepad++ cho Linux" bạn tìm thấy, như bản Snap, là gói do cộng đồng đóng gói, chạy bản Windows bên trong Wine.</p>
+      <p>Dùng thỉnh thoảng thì được, nhưng dễ thấy khác biệt: hộp thoại mở file kiểu Windows, font chữ không khớp với desktop, màn hình HiDPI bị lỗi tỉ lệ, mở chậm hơn. Gõ tiếng Việt qua Wine cũng hay trục trặc. Nếu ngày nào cũng soạn văn bản, một trình soạn thảo chạy thẳng trên Linux với cùng thói quen sẽ dễ chịu hơn.</p>
+    </div>
+  </section>
+
+  <section id="lua-chon">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Notepad++ trên Linux: so sánh các lựa chọn</h2>
+        <p>Tất cả đều miễn phí. Khác nhau ở chỗ gần với Notepad++ đến đâu.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Lựa chọn</th><th>Chạy thẳng trên Linux</th><th>Bảng tìm kiếm kiểu Notepad++</th><th>Có cả bản macOS và Windows</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Notepad++ qua Wine / Snap</td><td class="no">Không (Wine)</td><td class="yes">Có</td><td class="no">Chỉ Windows</td></tr>
+            <tr><td>Notepad Next</td><td class="yes">Có</td><td class="yes">Tương tự</td><td class="yes">Có</td></tr>
+            <tr><td>Kate</td><td class="yes">Có</td><td class="no">Giao diện khác</td><td class="yes">Có</td></tr>
+            <tr><td>Geany</td><td class="yes">Có</td><td class="no">Giao diện khác</td><td class="yes">Có</td></tr>
+            <tr><td class="us"><strong>Oxpad</strong></td><td class="us yes">Có</td><td class="us yes">Có</td><td class="us yes">Có</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Ngoài bảng tìm kiếm, Oxpad có sẵn xem CSV dạng bảng, xem trước Markdown / HTML, so sánh file, bảng lệnh, khôi phục phiên làm việc và chuyển mã TCVN3/VNI, không cần cài plugin.</p>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="feature">
+        <div>
+          <div class="tag">Tìm trong thư mục</div>
+          <h3>Tìm cả dự án, rất nhanh</h3>
+          <p><kbd>Ctrl+Shift+F</kbd> mở tab Trong thư mục. Lõi tìm kiếm Rust bỏ qua file nhị phân và các file trong <code>.gitignore</code>. Kết quả nhóm theo file, <kbd>F4</kbd> để đi qua từng kết quả, giống Notepad++.</p>
+          <ul>
+            <li>Chế độ Thường, Mở rộng (<code>\n \t \xHH</code>) và Regex</li>
+            <li>Lọc file cần tìm hoặc bỏ qua, ví dụ <code>*.rs, src/**</code></li>
+            <li>Thay trong nhiều file mà vẫn giữ bảng mã của từng file</li>
+          </ul>
+        </div>
+        <div class="shot">
+          <img src="/assets/linux-find-1280.webp" srcset="/assets/linux-find-1280.webp 1280w, /assets/linux-find-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="Tìm trong thư mục bằng Oxpad trên Linux, giao diện tối">
+        </div>
+      </div>
+      <div class="feature flip">
+        <div>
+          <div class="tag">Quen ngay từ ngày đầu</div>
+          <h3>Menu, thanh công cụ và phím tắt bạn đã biết</h3>
+          <p>Thanh menu đầy đủ (bấm <kbd>Alt</kbd> hoặc <kbd>F10</kbd> để mở bằng bàn phím) và thanh công cụ một chạm cho đổi kiểu chữ, thao tác dòng, khoảng trắng, bảng mã và JSON. Hầu hết phím tắt Notepad++ giữ nguyên.</p>
+          <ul>
+            <li>Khôi phục phiên: tab và nội dung chưa lưu còn nguyên sau khi khởi động lại</li>
+            <li>Chuột phải vào tab: đóng tab khác, đóng hết bên trái hoặc bên phải, mở lại tab vừa đóng</li>
+            <li>Tự nhận bảng mã, giữ Windows-1252, Windows-1258, UTF-16 và BOM khi lưu</li>
+            <li>Tự tải lại khi file thay đổi trên đĩa, kiểu <code>tail -f</code></li>
+          </ul>
+        </div>
+        <div class="shot">
+          <img src="/assets/csv-table-1280.webp" srcset="/assets/csv-table-1280.webp 1280w, /assets/csv-table-2560.webp 2560w" sizes="(min-width: 920px) 660px, 94vw" width="1280" height="800" loading="lazy" alt="Xem file CSV dạng bảng trong Oxpad">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="cai-dat">
+    <div class="wrap answer">
+      <h2>Cài Oxpad trên Linux</h2>
+      <h3>Debian, Ubuntu, Linux Mint (.deb)</h3>
+      <pre><code>sudo apt install ./Oxpad_*_amd64.deb</code></pre>
+      <h3>Các bản Linux khác (AppImage)</h3>
+      <pre><code>chmod +x Oxpad_*.AppImage
+./Oxpad_*.AppImage</code></pre>
+      <h3>Mở file từ terminal</h3>
+      <pre><code>oxpad ghi-chu.txt</code></pre>
+      <p><a class="btn btn-primary" href="https://github.com/BoxiBoxi/RustNotepad/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>Tải cho Linux</a></p>
+    </div>
+  </section>
+
+  <section class="alt" id="phim-tat">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Phím tắt Notepad++ trong Oxpad trên Linux</h2>
+        <p>Phần lớn phím giữ nguyên. Chỉ vài phím theo quy ước của các trình soạn thảo hiện nay.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="keys">
+          <thead><tr><th>Thao tác</th><th>Notepad++</th><th class="us">Oxpad (Linux)</th></tr></thead>
+          <tbody>
+            <tr><td>Tìm / Thay</td><td><kbd>Ctrl+F</kbd> / <kbd>Ctrl+H</kbd></td><td class="us"><kbd>Ctrl+F</kbd> / <kbd>Ctrl+H</kbd></td></tr>
+            <tr><td>Tìm trong thư mục</td><td><kbd>Ctrl+Shift+F</kbd></td><td class="us"><kbd>Ctrl+Shift+F</kbd></td></tr>
+            <tr><td>Đánh dấu</td><td><kbd>Ctrl+M</kbd></td><td class="us"><kbd>Ctrl+M</kbd></td></tr>
+            <tr><td>Tìm tiếp / tìm ngược</td><td><kbd>F3</kbd> / <kbd>Shift+F3</kbd></td><td class="us"><kbd>F3</kbd> / <kbd>Shift+F3</kbd></td></tr>
+            <tr><td>Tìm từ đang chọn</td><td><kbd>Ctrl+F3</kbd></td><td class="us"><kbd>Ctrl+F3</kbd></td></tr>
+            <tr><td>Đến dòng</td><td><kbd>Ctrl+G</kbd></td><td class="us"><kbd>Ctrl+G</kbd></td></tr>
+            <tr><td>Nhân đôi dòng</td><td><kbd>Ctrl+D</kbd></td><td class="us"><kbd>Ctrl+D</kbd></td></tr>
+            <tr><td>Chuyển dòng lên / xuống</td><td><kbd>Ctrl+Shift+↑</kbd> / <kbd>↓</kbd></td><td class="us"><kbd>Ctrl+Shift+↑</kbd> / <kbd>↓</kbd></td></tr>
+            <tr><td>Đặt bookmark / bookmark kế</td><td><kbd>Ctrl+F2</kbd> / <kbd>F2</kbd></td><td class="us"><kbd>Ctrl+F2</kbd> / <kbd>F2</kbd></td></tr>
+            <tr><td>CHỮ HOA / chữ thường</td><td><kbd>Ctrl+Shift+U</kbd> / <kbd>Ctrl+U</kbd></td><td class="us"><kbd>Ctrl+Shift+U</kbd> / <kbd>Ctrl+U</kbd></td></tr>
+            <tr><td>Chọn theo cột</td><td><kbd>Alt</kbd> + kéo chuột</td><td class="us"><kbd>Alt</kbd> + kéo chuột</td></tr>
+            <tr><td>Xoá dòng</td><td><kbd>Ctrl+Shift+L</kbd></td><td class="us"><kbd>Ctrl+Shift+K</kbd></td></tr>
+            <tr><td>Bật/tắt comment</td><td><kbd>Ctrl+Q</kbd></td><td class="us"><kbd>Ctrl+/</kbd></td></tr>
+            <tr><td>Bảng lệnh</td><td>–</td><td class="us"><kbd>Ctrl+Shift+P</kbd></td></tr>
+            <tr><td>Mở lại tab vừa đóng</td><td><kbd>Ctrl+Shift+T</kbd></td><td class="us"><kbd>Ctrl+Shift+T</kbd></td></tr>
+            <tr><td>Đóng hết tab bên trái / phải</td><td>Chuột phải vào tab</td><td class="us">Chuột phải vào tab</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="hoi-dap">
+    <div class="wrap faq">
+      <h2 class="center" style="text-align:center">Notepad++ cho Linux: hỏi đáp</h2>
+      <details open>
+        <summary>Có Notepad++ cho Linux không?</summary>
+        <p>Không có bản chạy thẳng. Notepad++ là ứng dụng Windows. Các gói Linux bạn tìm thấy, như bản Snap, bọc bản Windows trong Wine.</p>
+      </details>
+      <details>
+        <summary>Bản Snap của Notepad++ có phải chính thức không?</summary>
+        <p>Bản Snap do cộng đồng đóng gói, không phải bản Linux do dự án Notepad++ phát hành. Nó chạy chương trình Windows qua Wine.</p>
+      </details>
+      <details>
+        <summary>Phần mềm thay thế Notepad++ nào tốt cho Linux?</summary>
+        <p>Oxpad, Notepad Next, Kate và Geany đều chạy thẳng trên Linux và miễn phí. Oxpad và Notepad Next gần với cách làm việc của Notepad++ nhất; Oxpad có sẵn xem CSV dạng bảng, xem trước Markdown, so sánh file và bảng lệnh.</p>
+      </details>
+      <details>
+        <summary>Oxpad hỗ trợ bản Linux nào?</summary>
+        <p>Có gói .deb cho Debian, Ubuntu, Linux Mint và các bản dựa trên Debian, cùng bản AppImage chạy trên hầu hết các bản Linux khác.</p>
+      </details>
+      <details>
+        <summary>Oxpad có bản cho Mac và Windows không?</summary>
+        <p>Có. Cùng một trình soạn thảo chạy trên <a href="/vi/notepad-plus-plus-cho-mac/">macOS</a> và Windows, nên cách làm việc giống hệt nhau trên mọi máy.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="tai-ve" class="download alt">
+    <div class="wrap">
+      <img src="/assets/icon-128.png" alt="" width="96" height="96" style="margin:0 auto 20px">
+      <h2>Tải Oxpad cho Linux</h2>
+      <p class="lead" style="margin-bottom:0">Miễn phí và <a href="https://github.com/BoxiBoxi/RustNotepad">mã nguồn mở</a>. Không cần tài khoản, không quảng cáo, không theo dõi.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/BoxiBoxi/RustNotepad/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>Tải .deb / AppImage</a>
+        <a class="btn btn-ghost" href="/vi/">Xem mọi tính năng</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>© 2026 Oxpad. Oxpad là dự án độc lập, không liên kết và không được Notepad++ bảo trợ. Notepad++ là nhãn hiệu của chủ sở hữu tương ứng. Tên sản phẩm khác là nhãn hiệu của chủ sở hữu tương ứng.</p>
+    <p><a href="https://github.com/BoxiBoxi/RustNotepad">Mã nguồn mở (MIT) trên GitHub</a> · <a href="/vi/notepad-plus-plus-cho-mac/">Notepad++ cho Mac</a> · <a href="/vi/chuyen-tcvn3-vni-sang-unicode/">Chuyển TCVN3, VNI sang Unicode</a> · <a href="/notepad-plus-plus-for-linux/" hreflang="en" lang="en">English</a> · <a href="/privacy/">Quyền riêng tư</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
