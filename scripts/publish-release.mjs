@@ -16,7 +16,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const REPO = "BoxiBoxi/RustNotepad";
+const REPO = "BoxiBoxi/oxpad";
 const tag = process.argv[2];
 if (!/^v\d+\.\d+\.\d+/.test(tag ?? "")) {
   console.error("Dùng: node scripts/publish-release.mjs v0.1.1");

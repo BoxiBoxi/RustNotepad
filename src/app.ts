@@ -1405,7 +1405,7 @@ export function menubarMenus(): { label: string; items: () => MenuItem[] }[] {
     {
       label: t("Trợ giúp"), items: () => [
         { label: t("Tất cả lệnh và phím tắt"), hint: `${MOD}${SHIFT}P`, run: showPalette },
-        { label: t("Mã nguồn trên GitHub"), run: () => openUrl("https://github.com/BoxiBoxi/RustNotepad") },
+        { label: t("Mã nguồn trên GitHub"), run: () => openUrl("https://github.com/BoxiBoxi/oxpad") },
         cmd("check-updates"),
         SEP,
         { label: t("Giới thiệu Oxpad"), run: () => void appVersion().then((v) => toast(`Oxpad ${v} · Tauri 2 + CodeMirror 6 · icon Lucide (ISC)`)) },

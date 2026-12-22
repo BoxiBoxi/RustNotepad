@@ -8,7 +8,7 @@ phần dành riêng cho Mac đã viết nhưng **chưa từng chạy trên Mac**
 ```sh
 xcode-select --install            # nếu chưa có
 curl https://sh.rustup.rs -sSf | sh
-git clone https://github.com/BoxiBoxi/RustNotepad.git && cd RustNotepad
+git clone https://github.com/BoxiBoxi/oxpad.git && cd oxpad
 npm install
 npm run tauri dev                 # chạy thử
 cd src-tauri && cargo test        # 33 test Rust phải qua

@@ -1,7 +1,7 @@
 # Phát hành bản mới (GitHub Releases + tự cập nhật)
 
 Bản tải từ oxpad.app / GitHub tự kiểm tra bản mới lúc mở app (Trợ giúp › Kiểm tra cập nhật để kiểm tra tay).
-App đọc `https://github.com/BoxiBoxi/RustNotepad/releases/latest/download/latest.json`, hỏi người dùng,
+App đọc `https://github.com/BoxiBoxi/oxpad/releases/latest/download/latest.json`, hỏi người dùng,
 rồi tải bản cài, **kiểm chữ ký** bằng khoá công khai trong `src-tauri/tauri.conf.json` (`plugins.updater.pubkey`) và cài.
 
 | Bản | Cập nhật |
@@ -63,18 +63,18 @@ Thiếu `APPLE_CERTIFICATE` thì workflow bỏ qua bản macOS. Thiếu ba secre
 security export -k login.keychain-db -t identities -f pkcs12 -o ~/Desktop/oxpad-devid.p12
 
 # 2. Đặt secrets (gh đã đăng nhập tài khoản có quyền vào repo)
-base64 -i ~/Desktop/oxpad-devid.p12 | gh secret set APPLE_CERTIFICATE --repo BoxiBoxi/RustNotepad
-gh secret set APPLE_CERTIFICATE_PASSWORD --repo BoxiBoxi/RustNotepad   # dán mật khẩu .p12
-gh secret set APPLE_ID --repo BoxiBoxi/RustNotepad
-gh secret set APPLE_PASSWORD --repo BoxiBoxi/RustNotepad               # mật khẩu riêng cho app
-gh secret set APPLE_TEAM_ID --repo BoxiBoxi/RustNotepad
+base64 -i ~/Desktop/oxpad-devid.p12 | gh secret set APPLE_CERTIFICATE --repo BoxiBoxi/oxpad
+gh secret set APPLE_CERTIFICATE_PASSWORD --repo BoxiBoxi/oxpad   # dán mật khẩu .p12
+gh secret set APPLE_ID --repo BoxiBoxi/oxpad
+gh secret set APPLE_PASSWORD --repo BoxiBoxi/oxpad               # mật khẩu riêng cho app
+gh secret set APPLE_TEAM_ID --repo BoxiBoxi/oxpad
 
 # 3. Xoá file .p12 sau khi đặt xong
 rm ~/Desktop/oxpad-devid.p12
 ```
 
 Lưu ý: `security export -t identities` xuất **mọi** chứng chỉ có khoá trong keychain; nếu máy có nhiều chứng chỉ,
-xuất riêng "Developer ID Application" bằng Keychain Access. Kiểm tra: `gh secret list --repo BoxiBoxi/RustNotepad`.
+xuất riêng "Developer ID Application" bằng Keychain Access. Kiểm tra: `gh secret list --repo BoxiBoxi/oxpad`.
 
 ## Link tải luôn là bản mới nhất
 

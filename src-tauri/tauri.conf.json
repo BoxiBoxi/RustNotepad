@@ -60,7 +60,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDYzNjEzMEVCNkFGQUY1MzkKUldRNTlmcHE2ekJoWXdjV1VCK2Jtclp4VDE3RVBwVWVzS3NSY1A4RzlWNEk5MVJIYit6NkZ3VHcK",
-      "endpoints": ["https://github.com/BoxiBoxi/RustNotepad/releases/latest/download/latest.json"],
+      "endpoints": ["https://github.com/BoxiBoxi/oxpad/releases/latest/download/latest.json"],
       "windows": { "installMode": "passive" }
     }
   }

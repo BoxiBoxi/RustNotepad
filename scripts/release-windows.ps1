@@ -41,7 +41,7 @@ $files | ForEach-Object { "{0,10:N0}  {1}" -f (Get-Item $_).Length, $_ }
 
 if ($NoUpload) { return }
 $ErrorActionPreference = "Continue"
-gh release upload $tag @files --clobber --repo BoxiBoxi/RustNotepad
+gh release upload $tag @files --clobber --repo BoxiBoxi/oxpad
 $code = $LASTEXITCODE
 $ErrorActionPreference = "Stop"
 if ($code -ne 0) { throw "Tải lên release $tag lỗi" }
