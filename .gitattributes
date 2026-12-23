@@ -4,3 +4,6 @@
 *.ico binary
 samples/*.txt -text
 scripts/*.ps1 text eol=crlf
+# Trang web và mockup không tính vào thống kê ngôn ngữ của GitHub
+site/** linguist-documentation
+design/** linguist-documentation
