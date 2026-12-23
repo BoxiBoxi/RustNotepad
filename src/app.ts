@@ -29,6 +29,7 @@ import type { CompareSide } from "./compare";
 let compareMod: typeof import("./compare") | null = null;
 import { alignColumns, compactColumns, csvToJson, csvToMarkdown, delimiterFor } from "./csv";
 import { askText } from "./ask";
+import { DEFAULT_DATE_FORMAT, formatDate } from "./datefmt";
 import { evaluate, formatNumber, numbersIn } from "./calc";
 import { expandSelection, shrinkSelection } from "./editing";
 import { initPreview, isPreviewOn, previewKind, refreshPreview, schedulePreview, togglePreview } from "./preview";
@@ -90,6 +91,8 @@ export const settings = {
   uiFontSize: 13,
   /** Tự kiểm tra bản mới lúc mở app (chỉ bản tải từ GitHub) */
   autoUpdate: true,
+  /** Mẫu của lệnh "Chèn ngày giờ theo định dạng riêng" */
+  dateFormat: DEFAULT_DATE_FORMAT,
 };
 
 const DEFAULTS = JSON.parse(JSON.stringify({ ...settings, find: undefined, recent: undefined, folder: undefined }));
@@ -1099,6 +1102,19 @@ const commands: Command[] = [
     id: "insert-date-long", title: t("Chèn ngày giờ dạng dài"), category: t("Chèn"),
     run: () => insertText(new Date().toLocaleString(LOCALE, { dateStyle: "full", timeStyle: "medium" })),
   },
+  {
+    id: "insert-date-custom", title: t("Chèn ngày giờ theo định dạng riêng"), category: t("Chèn"),
+    run: () => insertText(formatDate(new Date(), settings.dateFormat, LOCALE)),
+  },
+  {
+    id: "date-format", title: t("Đổi định dạng ngày giờ…"), category: t("Chèn"),
+    run: () => {
+      showPrefs("editor");
+      const input = document.querySelector<HTMLInputElement>("#pf-date-format");
+      input?.scrollIntoView({ block: "center" });
+      input?.select();
+    },
+  },
   { id: "insert-iso-date", title: t("Chèn thời gian ISO 8601"), category: t("Chèn"), run: () => insertText(new Date().toISOString()) },
 ];
 for (let i = 1; i <= 9; i++) {
@@ -1158,7 +1174,9 @@ const SEP: MenuItem = { sep: true };
 // ---- các menu con dùng chung cho menu chuột phải và thanh menu
 
 const insertMenu = (): MenuItem[] => [
-  cmd("insert-date", t("Ngày giờ (ngắn)")), cmd("insert-date-long", t("Ngày giờ (dài)")), cmd("insert-iso-date", t("Thời gian ISO 8601")),
+  cmd("insert-date", t("Ngày giờ (ngắn)")), cmd("insert-date-long", t("Ngày giờ (dài)")),
+  cmd("insert-date-custom", t("Ngày giờ (định dạng riêng)"), formatDate(new Date(), settings.dateFormat, LOCALE)), cmd("date-format"),
+  cmd("insert-iso-date", t("Thời gian ISO 8601")),
   cmd("insert-timestamp", "Unix timestamp"), cmd("insert-uuid", "UUID"), SEP,
   cmd("insert-sequence", t("Dãy số 1, 2, 3… theo con trỏ")), cmd("timestamp-convert", t("Đổi timestamp ↔ ngày giờ")),
 ];
@@ -1577,6 +1595,7 @@ function showPrefs(page?: string) {
         scheduleSession();
       },
       lang,
+      locale: LOCALE,
       languages: LANGUAGES,
       setLang: (l) => {
         if (l === lang) return;

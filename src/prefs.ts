@@ -1,4 +1,5 @@
 // Hộp Cài đặt: Giao diện, Editor, Thanh công cụ.
+import { DEFAULT_DATE_FORMAT, formatDate } from "./datefmt";
 import { IconName, iconSvg } from "./icons";
 import { t } from "./i18n";
 
@@ -26,6 +27,7 @@ export interface PrefsValues {
   menubar: boolean;
   toolbarHidden: string[];
   autoUpdate: boolean;
+  dateFormat: string;
 }
 
 export interface PrefsContext {
@@ -35,6 +37,8 @@ export interface PrefsContext {
   changed(key: keyof PrefsValues): void;
   reset(): void;
   lang: string;
+  /** Dùng cho tên tháng, tên thứ */
+  locale?: string;
   languages: [string, string][];
   setLang(lang: string): void;
 }
@@ -186,6 +190,27 @@ function appearancePage(ctx: PrefsContext) {
   ];
 }
 
+function dateFormatRow(ctx: PrefsContext) {
+  const v = ctx.values;
+  const input = h("input", {
+    type: "text", id: "pf-date-format", class: "pf-text", value: v.dateFormat, placeholder: DEFAULT_DATE_FORMAT, spellcheck: false, autocomplete: "off",
+  }) as HTMLInputElement;
+  const sample = h("small", { class: "pf-sample" });
+  const show = () => (sample.textContent = formatDate(new Date(), v.dateFormat, ctx.locale));
+  input.addEventListener("input", () => {
+    // để trống thì dùng mẫu mặc định
+    v.dateFormat = input.value.trim() ? input.value : DEFAULT_DATE_FORMAT;
+    show();
+    ctx.changed("dateFormat");
+  });
+  show();
+  return row(
+    t("Định dạng ngày giờ riêng"),
+    h("div", { class: "pf-datefmt" }, input, sample),
+    t("YYYY MM DD, HH24 hoặc HH12, MI, SS, AM, MON, DAY. Chữ giữ nguyên đặt trong ngoặc kép"),
+  );
+}
+
 function editorPage(ctx: PrefsContext) {
   return [
     row(t("Tự xuống dòng"), toggle(ctx, "wrap"), t("Dòng dài tự gập theo bề ngang cửa sổ")),
@@ -195,6 +220,7 @@ function editorPage(ctx: PrefsContext) {
     row("Minimap", toggle(ctx, "minimap"), t("Bản thu nhỏ của file ở mép phải, bấm để nhảy tới")),
     row(t("Phím Vim"), toggle(ctx, "vim"), t("Chế độ thường / chèn / chọn như Vim")),
     row(t("Tự tải lại khi file đổi trên đĩa"), toggle(ctx, "autoReload"), t("Con trỏ ở cuối file thì luôn bám theo cuối, tiện xem log (tail -f)")),
+    dateFormatRow(ctx),
   ];
 }
 
