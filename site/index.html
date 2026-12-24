@@ -326,7 +326,8 @@
       <p class="lead" style="margin-bottom:0">Free for macOS, Windows and Linux.</p>
       <div class="cta">
         <a class="btn btn-primary" href="https://oxpad.app/download/mac"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.528V3a1 1 0 0 1 1-1h0"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/></svg>Download for Mac</a>
-        <a class="btn btn-ghost" href="https://oxpad.app/download/windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>Windows</a>
+        <a class="btn btn-ghost" data-store href="https://apps.microsoft.com/detail/9N4N229TWNHR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>Microsoft Store</a>
+        <a class="btn btn-ghost" href="https://oxpad.app/download/windows"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>Windows (.exe)</a>
         <a class="btn btn-ghost" href="https://oxpad.app/download/linux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>Linux</a>
       </div>
     </div>
@@ -339,6 +340,13 @@
     <p><a href="https://github.com/BoxiBoxi/oxpad">Open source (MIT) on GitHub</a> · <a href="/notepad-plus-plus-for-mac/">Notepad++ for Mac</a> · <a href="/notepad-plus-plus-for-linux/">Notepad++ for Linux</a> · <a href="/vi/" hreflang="vi" lang="vi">Tiếng Việt</a> · <a href="/privacy/">Privacy</a></p>
   </div>
 </footer>
+
+<script>
+  // Trên Windows mở thẳng ứng dụng Microsoft Store; máy khác giữ link trang web của Store
+  if (/Windows NT/.test(navigator.userAgent)) {
+    document.querySelectorAll("a[data-store]").forEach(function (a) { a.href = "ms-windows-store://pdp/?productid=9N4N229TWNHR"; });
+  }
+</script>
 
 </body>
 </html>
